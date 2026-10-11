@@ -331,9 +331,9 @@ INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmrc7t.vf
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmr8r.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmr8r.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmr7t.vf
+INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmr7t.vf
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmri7t.vf
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmri8r.tfm
-INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmr7t.vf
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -444,6 +444,8 @@ INPUT ./figure/component_ablation.pdf
 INPUT ./figure/component_ablation.pdf
 INPUT ./figure/component_ablation.pdf
 INPUT ./figure/component_ablation.pdf
+INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmb7t.vf
+INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmb8r.tfm
 INPUT ./figure/runtime_latency.pdf
 INPUT ./figure/runtime_latency.pdf
 INPUT ./figure/runtime_latency.pdf
@@ -453,8 +455,6 @@ INPUT ./relatedwork.tex
 INPUT ./relatedwork.tex
 INPUT ./relatedwork.tex
 INPUT relatedwork.tex
-INPUT e:/Program/texlive/2024/texmf-dist/fonts/vf/adobe/times/ptmb7t.vf
-INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmb8r.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmbc7t.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmr7t.tfm
 INPUT e:/Program/texlive/2024/texmf-dist/fonts/tfm/adobe/times/ptmb7t.tfm

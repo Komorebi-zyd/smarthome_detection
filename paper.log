@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.11.4)  11 OCT 2026 16:00
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.11.4)  11 OCT 2026 16:14
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -662,7 +662,7 @@ Package pdftex.def Info: figure/Introduction_Example.pdf  used on input line 13.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.39 
+l.35 
       <./figure/Introduction_Example.pdf>]
 LaTeX Font Info:    Trying to load font information for U+msa on input line 54.
  (e:/Program/texlive/2024/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -697,22 +697,22 @@ Package pdftex.def Info: figure/overall_design_runtime_monitoring.png  used on i
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.136 
-       <./figure/overall_design_runtime_monitoring.png (PNG copy)>] [5
+l.121 \end{equation}
+                     <./figure/overall_design_runtime_monitoring.png (PNG copy)>] [5
 pdfTeX warning (ext4): destination with the same identifier (name{table.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.248 
+l.244 
       
 pdfTeX warning (ext4): destination with the same identifier (name{table.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.248 
+l.244 
       
 pdfTeX warning (ext4): destination with the same identifier (name{table.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.248 
+l.244 
       ]) (./evaluation.tex
 <figure/large_scale_concentration.pdf, id=211, 417.91257pt x 207.78879pt>
 File: figure/large_scale_concentration.pdf Graphic file (type pdf)
@@ -748,13 +748,13 @@ Package pdftex.def Info: figure/ha_fp_fn_errors.pdf  used on input line 206.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.220 T
-       he direct-condition-disable interaction R16$\rightarrow$R06 shows the...
+l.216 
+      
 pdfTeX warning (ext4): destination with the same identifier (name{figure.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.220 T
-       he direct-condition-disable interaction R16$\rightarrow$R06 shows the... <./figure/large_scale_concentration.pdf> <./figure/large_scale_type_distribution.pdf>]
+l.216 
+       <./figure/large_scale_concentration.pdf> <./figure/large_scale_type_distribution.pdf>]
 <figure/iotmediator_t1_fp_fn_errors.pdf, id=248, 478.99126pt x 223.05746pt>
 File: figure/iotmediator_t1_fp_fn_errors.pdf Graphic file (type pdf)
 <use figure/iotmediator_t1_fp_fn_errors.pdf>
@@ -776,22 +776,23 @@ File: figure/component_ablation.pdf Graphic file (type pdf)
 <use figure/component_ablation.pdf>
 Package pdftex.def Info: figure/component_ablation.pdf  used on input line 303.
 (pdftex.def)             Requested size: 252.0pt x 118.69955pt.
-<figure/runtime_latency.pdf, id=259, 493.65793pt x 214.71028pt>
+ [8
+pdfTeX warning (ext4): destination with the same identifier (name{table.6}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.327 
+      
+pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.327 
+       <./figure/evaluation_f1_heatmap.pdf>]
+<figure/runtime_latency.pdf, id=283, 493.65793pt x 214.71028pt>
 File: figure/runtime_latency.pdf Graphic file (type pdf)
 <use figure/runtime_latency.pdf>
 Package pdftex.def Info: figure/runtime_latency.pdf  used on input line 332.
 (pdftex.def)             Requested size: 252.0pt x 109.60234pt.
-) (./relatedwork.tex [8
-pdfTeX warning (ext4): destination with the same identifier (name{table.6}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.8 
-    
-pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.8 
-     <./figure/evaluation_f1_heatmap.pdf>]
+) (./relatedwork.tex
 Underfull \hbox (badness 7468) in paragraph at lines 53--54
  \OT1/ptm/m/it/10 b) Rule in-ter-ac-tion anal-y-sis.: [][] \OT1/ptm/m/n/10 IoT-Com [[]8[]], [[]16[]],
  []
@@ -800,18 +801,21 @@ Underfull \hbox (badness 7468) in paragraph at lines 53--54
 pdfTeX warning (ext4): destination with the same identifier (name{figure.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.70 
-     
+l.65 \paragraph
+               {Multi-platform dynamic detection.}
 pdfTeX warning (ext4): destination with the same identifier (name{table.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.70 
-      <./figure/ha_fp_fn_errors.pdf>]
+l.65 \paragraph
+               {Multi-platform dynamic detection.} <./figure/ha_fp_fn_errors.pdf>]
 Underfull \hbox (badness 2790) in paragraph at lines 77--78
  \OT1/ptm/m/it/10 e) Fea-ture in-ter-ac-tions.: [][] \OT1/ptm/m/n/10 Feature-interaction re-search
  []
 
-) (./conclusion.tex [10
+) (./conclusion.tex
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [10
 pdfTeX warning (ext4): destination with the same identifier (name{figure.8}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -846,9 +850,9 @@ Here is how much of TeX's memory you used:
  44454 multiletter control sequences out of 15000+600000
  609946 words of font info for 135 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 84i,16n,87p,1865b,444s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,16n,87p,1865b,450s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex7.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmss9.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmti7.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><e:/Program/texlive/2024/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on paper.pdf (11 pages, 2500513 bytes).
+Output written on paper.pdf (11 pages, 2500731 bytes).
 PDF statistics:
  528 PDF objects out of 1000 (max. 8388607)
  415 compressed objects within 5 object streams
