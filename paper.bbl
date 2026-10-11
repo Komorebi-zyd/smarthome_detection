@@ -20,32 +20,50 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{celik2018soteria}
-Z.~B. Celik, P.~McDaniel, and G.~Tan, ``Soteria: Automated iot safety and security analysis,'' in \emph{2018 USENIX annual technical conference (USENIX ATC 18)}, 2018, pp. 147--158.
-
-\bibitem{celik2019iotguard}
-Z.~B. Celik, G.~Tan, and P.~D. McDaniel, ``Iotguard: Dynamic enforcement of security and safety policy in commodity iot.'' in \emph{NDSS}, 2019.
+\bibitem{chi2020cross}
+H.~Chi, Q.~Zeng, X.~Du, and J.~Yu, ``Cross-app interference threats in smart homes: Categorization, detection and handling,'' in \emph{2020 50th Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 411--423.
 
 \bibitem{ding2021iotsafe}
 W.~Ding, H.~Hu, and L.~Cheng, ``Iotsafe: Enforcing safety and security policy withreal iot physical interaction discovery,'' in \emph{Network and Distributed System Security Symposium}, 2021.
 
-\bibitem{trimananda2020understanding}
-R.~Trimananda, S.~A.~H. Aqajari, J.~Chuang, B.~Demsky, G.~H. Xu, and S.~Lu, ``Understanding and automatically detecting conflicting interactions between smart home iot applications,'' in \emph{Proceedings of the 28th ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering}, 2020, pp. 1215--1227.
+\bibitem{celik2019iotguard}
+Z.~B. Celik, G.~Tan, and P.~D. McDaniel, ``Iotguard: Dynamic enforcement of security and safety policy in commodity iot.'' in \emph{NDSS}, 2019.
 
-\bibitem{chi2023detecting}
-H.~Chi, Q.~Zeng, and X.~Du, ``Detecting and handling iot interaction threats in multi-platform multi-control-channel smart homes,'' in \emph{32nd USENIX Security Symposium (USENIX Security 23)}, 2023, pp. 1559--1576.
+\bibitem{ding2018safety}
+W.~Ding and H.~Hu, ``On the safety of iot device physical interaction control,'' in \emph{Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security}, 2018, pp. 832--846.
 
-\bibitem{huang2023survey}
-B.~Huang, D.~Chaki, A.~Bouguettaya, and K.-Y. Lam, ``A survey on conflict detection in iot-based smart homes,'' \emph{ACM Computing Surveys}, vol.~56, no.~5, pp. 1--40, 2023.
-
-\bibitem{chi2020cross}
-H.~Chi, Q.~Zeng, X.~Du, and J.~Yu, ``Cross-app interference threats in smart homes: Categorization, detection and handling,'' in \emph{2020 50th Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 411--423.
+\bibitem{hsu2019safechain}
+K.-H. Hsu, Y.-H. Chiang, and H.-C. Hsiao, ``Safechain: Securing trigger-action programming from attack chains,'' \emph{IEEE Transactions on Information Forensics and Security}, vol.~14, no.~10, pp. 2607--2622, 2019.
 
 \bibitem{alhanahnah2020scalable}
 M.~Alhanahnah, C.~Stevens, and H.~Bagheri, ``Scalable analysis of interaction threats in iot systems,'' in \emph{Proceedings of the 29th ACM SIGSOFT international symposium on software testing and analysis}, 2020, pp. 272--285.
 
+\bibitem{li2020diac}
+X.~Li, L.~Zhang, and X.~Shen, ``Diac: An inter-app conflicts detector for open iot systems,'' \emph{ACM Transactions on Embedded Computing Systems (TECS)}, vol.~19, no.~6, pp. 1--25, 2020.
+
+\bibitem{nakamura2005feature}
+M.~Nakamura, H.~Igaki, and K.-i. Matsumoto, ``Feature interactions in integrated services of networked home appliances,'' in \emph{Proc. of Int’l. Conf. on Feature Interactions in Telecommunication Networks and Distributed Systems (ICFI’05)}.\hskip 1em plus 0.5em minus 0.4em\relax Citeseer, 2005, pp. 236--251.
+
+\bibitem{ibrhim2020formal}
+H.~Ibrhim, S.~Khattab, K.~Elsayed, A.~Badr, and E.~Nabil, ``A formal methods-based rule verification framework for end-user programming in campus building automation systems,'' \emph{Building and Environment}, vol. 181, p. 106983, 2020.
+
+\bibitem{yu2022tapinspector}
+Y.~Yu and J.~Liu, ``Tapinspector: Safety and liveness verification of concurrent trigger-action iot systems,'' \emph{IEEE Transactions on Information Forensics and Security}, vol.~17, pp. 3773--3788, 2022.
+
+\bibitem{chaki2020fine}
+D.~Chaki and A.~Bouguettaya, ``Fine-grained conflict detection of iot services,'' in \emph{2020 IEEE International Conference on Services Computing (SCC)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 321--328.
+
+\bibitem{chi2023detecting}
+H.~Chi, Q.~Zeng, and X.~Du, ``Detecting and handling iot interaction threats in multi-platform multi-control-channel smart homes,'' in \emph{32nd USENIX Security Symposium (USENIX Security 23)}, 2023, pp. 1559--1576.
+
+\bibitem{trimananda2020understanding}
+R.~Trimananda, S.~A.~H. Aqajari, J.~Chuang, B.~Demsky, G.~H. Xu, and S.~Lu, ``Understanding and automatically detecting conflicting interactions between smart home iot applications,'' in \emph{Proceedings of the 28th ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering}, 2020, pp. 1215--1227.
+
 \bibitem{wyzelabs2026rulerecommendation}
 {Wyze Labs}, ``{Wyze Rule Recommendation Dataset},'' \url{https://huggingface.co/datasets/wyzelabs/RuleRecommendation}, 2026, accessed: 2026-08-20. Licensed under CC BY-NC-ND 4.0.
+
+\bibitem{celik2018soteria}
+Z.~B. Celik, P.~McDaniel, and G.~Tan, ``Soteria: Automated iot safety and security analysis,'' in \emph{2018 USENIX annual technical conference (USENIX ATC 18)}, 2018, pp. 147--158.
 
 \bibitem{nguyen2018iotsan}
 D.~T. Nguyen, C.~Song, Z.~Qian, S.~V. Krishnamurthy, E.~J. Colbert, and P.~McDaniel, ``Iotsan: Fortifying the safety of iot systems,'' in \emph{Proceedings of the 14th International Conference on emerging Networking EXperiments and Technologies}, 2018, pp. 191--203.
@@ -59,23 +77,11 @@ Q.~Wang, P.~Datta, W.~Yang, S.~Liu, A.~Bates, and C.~A. Gunter, ``Charting the a
 \bibitem{li2026pacr}
 R.~Li, Z.~Liang, Y.~Xiao, Q.~Ye, and H.~Hu, ``Pacr: An agentic preference-aligned tap conflict handling,'' \emph{IEEE Internet of Things Journal}, 2026.
 
-\bibitem{hsu2019safechain}
-K.-H. Hsu, Y.-H. Chiang, and H.-C. Hsiao, ``Safechain: Securing trigger-action programming from attack chains,'' \emph{IEEE Transactions on Information Forensics and Security}, vol.~14, no.~10, pp. 2607--2622, 2019.
-
-\bibitem{yu2022tapinspector}
-Y.~Yu and J.~Liu, ``Tapinspector: Safety and liveness verification of concurrent trigger-action iot systems,'' \emph{IEEE Transactions on Information Forensics and Security}, vol.~17, pp. 3773--3788, 2022.
-
 \bibitem{alhanahnah2022iotcom}
 M.~Alhanahnah, C.~Stevens, B.~Chen, Q.~Yan, and H.~Bagheri, ``Iotcom: Dissecting interaction threats in iot systems,'' \emph{IEEE Transactions on Software Engineering}, vol.~49, no.~4, pp. 1523--1539, 2022.
 
-\bibitem{li2020diac}
-X.~Li, L.~Zhang, and X.~Shen, ``Diac: An inter-app conflicts detector for open iot systems,'' \emph{ACM Transactions on Embedded Computing Systems (TECS)}, vol.~19, no.~6, pp. 1--25, 2020.
-
 \bibitem{xiao2019a3id}
 D.~Xiao, Q.~Wang, M.~Cai, Z.~Zhu, and W.~Zhao, ``A3id: an automatic and interpretable implicit interference detection method for smart home via knowledge graph,'' \emph{IEEE Internet of Things Journal}, vol.~7, no.~3, pp. 2197--2211, 2019.
-
-\bibitem{nakamura2005feature}
-M.~Nakamura, H.~Igaki, and K.-i. Matsumoto, ``Feature interactions in integrated services of networked home appliances,'' in \emph{Proc. of Int’l. Conf. on Feature Interactions in Telecommunication Networks and Distributed Systems (ICFI’05)}.\hskip 1em plus 0.5em minus 0.4em\relax Citeseer, 2005, pp. 236--251.
 
 \bibitem{igaki2010modeling}
 H.~Igaki and M.~Nakamura, ``Modeling and detecting feature interactions among integrated services of home network systems,'' \emph{IEICE transactions on information and systems}, vol.~93, no.~4, pp. 822--833, 2010.
@@ -88,9 +94,6 @@ M.~Shehata, A.~Eberlein, and A.~Fapojuwo, ``Using semi-formal methods for detect
 
 \bibitem{sun2014conflict}
 Y.~Sun, X.~Wang, H.~Luo, and X.~Li, ``Conflict detection scheme based on formal rule model for smart building systems,'' \emph{IEEE Transactions on Human-Machine Systems}, vol.~45, no.~2, pp. 215--227, 2014.
-
-\bibitem{ibrhim2020formal}
-H.~Ibrhim, S.~Khattab, K.~Elsayed, A.~Badr, and E.~Nabil, ``A formal methods-based rule verification framework for end-user programming in campus building automation systems,'' \emph{Building and Environment}, vol. 181, p. 106983, 2020.
 
 \bibitem{pradeep2021automating}
 P.~Pradeep, A.~Pal, and K.~Kant, ``Automating conflict detection and mitigation in large-scale iot systems,'' in \emph{2021 IEEE/ACM 21st International Symposium on Cluster, Cloud and Internet Computing (CCGrid)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2021, pp. 535--544.

@@ -2,30 +2,31 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{celik2018soteria,celik2019iotguard,ding2021iotsafe,trimananda2020understanding,chi2023detecting}
-\citation{huang2023survey}
-\citation{chi2023detecting}
+\citation{chi2020cross,ding2021iotsafe,celik2019iotguard,ding2018safety,hsu2019safechain}
+\citation{celik2019iotguard}
+\citation{chi2020cross}
+\citation{ding2021iotsafe}
+\citation{alhanahnah2020scalable,li2020diac,nakamura2005feature,ibrhim2020formal,celik2019iotguard,yu2022tapinspector,chaki2020fine,chi2023detecting}
+\citation{nakamura2005feature,ibrhim2020formal,celik2019iotguard,chi2023detecting}
 \providecommand \oddpage@label [2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:introduction}{{I}{1}{Introduction}{section.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces A rule interaction between two timed rules. At 15:00, Rule A starts a robot vacuum. At 15:30, Rule B opens a window when motion is detected. The robot's movement can satisfy Rule B's condition.}}{1}{figure.1}\protected@file@percent }
-\newlabel{fig:introduction-example}{{1}{1}{A rule interaction between two timed rules. At 15:00, Rule A starts a robot vacuum. At 15:30, Rule B opens a window when motion is detected. The robot's movement can satisfy Rule B's condition}{figure.1}{}}
-\citation{ding2021iotsafe}
-\citation{chi2023detecting}
 \citation{chi2023detecting}
 \citation{trimananda2020understanding,chi2020cross,chi2023detecting}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces A rule interaction between two rules. At 15:00, Rule A starts a robot vacuum. At 15:30, Rule B opens a window when motion is detected. The robot's movement can satisfy Rule B's condition.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:introduction-example}{{1}{2}{A rule interaction between two rules. At 15:00, Rule A starts a robot vacuum. At 15:30, Rule B opens a window when motion is detected. The robot's movement can satisfy Rule B's condition}{figure.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {II}Background and Problem Statement}{2}{section.2}\protected@file@percent }
 \newlabel{sec:background}{{II}{2}{Background and Problem Statement}{section.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Rules and Environmental Effects}{2}{subsection.2.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Threat Model}{2}{subsection.2.2}\protected@file@percent }
 \newlabel{sec:threat-model}{{\mbox  {II-B}}{2}{Threat Model}{subsection.2.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Problem Statement}{2}{subsection.2.3}\protected@file@percent }
 \citation{ding2021iotsafe}
 \citation{celik2019iotguard}
 \citation{alhanahnah2020scalable}
 \citation{trimananda2020understanding}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces A seemingly benign bedroom-lighting rule can disable a night-monitoring rule through a cross-zone illuminance channel. Bedroom motion activates a bedroom light; the configured light effect reaches the balcony illuminance sensor and invalidates the low-illuminance condition required to start the outdoor camera at night.}}{3}{figure.2}\protected@file@percent }
 \newlabel{fig:motivating-example}{{2}{3}{A seemingly benign bedroom-lighting rule can disable a night-monitoring rule through a cross-zone illuminance channel. Bedroom motion activates a bedroom light; the configured light effect reaches the balcony illuminance sensor and invalidates the low-illuminance condition required to start the outdoor camera at night}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Problem Statement}{3}{subsection.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}Motivating Example}{3}{section.3}\protected@file@percent }
 \newlabel{sec:motivating}{{III}{3}{Motivating Example}{section.3}{}}
 \citation{ding2021iotsafe}
@@ -47,15 +48,15 @@
 \newlabel{eq:interaction}{{3}{4}{RIG Construction}{equation.5.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces TCAE-based rule-interaction types. $a_s$ is a source action, $t_t$ is a target trigger, $c_t$ is a target condition, and $a_t$ is a target action.}}{5}{table.1}\protected@file@percent }
 \newlabel{tab:interaction-types}{{I}{5}{TCAE-based rule-interaction types. $a_s$ is a source action, $t_t$ is a target trigger, $c_t$ is a target condition, and $a_t$ is a target action}{table.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces USTG extraction predicates. $\rho _\tau (r_s,r_t)$ is a RIG interaction. $q$ is a safety predicate.}}{5}{table.2}\protected@file@percent }
-\newlabel{tab:ustg-retention}{{II}{5}{USTG extraction predicates. $\rho _\tau (r_s,r_t)$ is a RIG interaction. $q$ is a safety predicate}{table.2}{}}
 \newlabel{eq:rig}{{4}{5}{RIG Construction}{equation.5.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}USTG Extraction}{5}{subsection.5.4}\protected@file@percent }
 \newlabel{sec:ustg-extraction}{{\mbox  {V-D}}{5}{USTG Extraction}{subsection.5.4}{}}
 \newlabel{eq:entity-security-configuration}{{5}{5}{USTG Extraction}{equation.5.5}{}}
+\newlabel{eq:ustg}{{7}{5}{USTG Extraction}{equation.5.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces USTG extraction predicates. $\rho _\tau (r_s,r_t)$ is a RIG interaction. $q$ is a safety predicate.}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:ustg-retention}{{II}{5}{USTG extraction predicates. $\rho _\tau (r_s,r_t)$ is a RIG interaction. $q$ is a safety predicate}{table.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Assertion-verification predicates for USTG interaction types. $A_s$ is the observed source action.}}{5}{table.3}\protected@file@percent }
 \newlabel{tab:runtime-assertions}{{III}{5}{Assertion-verification predicates for USTG interaction types. $A_s$ is the observed source action}{table.3}{}}
-\newlabel{eq:ustg}{{7}{5}{USTG Extraction}{equation.5.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Runtime Detection}{5}{subsection.5.5}\protected@file@percent }
 \newlabel{sec:runtime-event-monitoring}{{\mbox  {V-E}}{5}{Runtime Detection}{subsection.5.5}{}}
 \citation{wyzelabs2026rulerecommendation}
@@ -137,31 +138,32 @@
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {VII-}0e}Feature interactions.}{10}{paragraph.7.0.0.5}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{paper}
-\bibcite{celik2018soteria}{1}
-\bibcite{celik2019iotguard}{2}
-\bibcite{ding2021iotsafe}{3}
-\bibcite{trimananda2020understanding}{4}
-\bibcite{chi2023detecting}{5}
-\bibcite{huang2023survey}{6}
-\bibcite{chi2020cross}{7}
-\bibcite{alhanahnah2020scalable}{8}
-\bibcite{wyzelabs2026rulerecommendation}{9}
-\bibcite{nguyen2018iotsan}{10}
-\bibcite{chen2019multi}{11}
-\bibcite{wang2019charting}{12}
-\bibcite{li2026pacr}{13}
-\bibcite{hsu2019safechain}{14}
-\bibcite{yu2022tapinspector}{15}
-\bibcite{alhanahnah2022iotcom}{16}
-\bibcite{li2020diac}{17}
-\bibcite{xiao2019a3id}{18}
-\bibcite{nakamura2005feature}{19}
-\bibcite{igaki2010modeling}{20}
-\bibcite{leelaprute2008detecting}{21}
-\bibcite{shehata2007using}{22}
-\bibcite{sun2014conflict}{23}
-\bibcite{ibrhim2020formal}{24}
-\bibcite{pradeep2021automating}{25}
+\bibcite{chi2020cross}{1}
+\bibcite{ding2021iotsafe}{2}
+\bibcite{celik2019iotguard}{3}
+\bibcite{ding2018safety}{4}
+\bibcite{hsu2019safechain}{5}
+\bibcite{alhanahnah2020scalable}{6}
+\bibcite{li2020diac}{7}
+\bibcite{nakamura2005feature}{8}
+\bibcite{ibrhim2020formal}{9}
+\bibcite{yu2022tapinspector}{10}
+\bibcite{chaki2020fine}{11}
+\bibcite{chi2023detecting}{12}
+\bibcite{trimananda2020understanding}{13}
+\bibcite{wyzelabs2026rulerecommendation}{14}
+\bibcite{celik2018soteria}{15}
+\bibcite{nguyen2018iotsan}{16}
+\bibcite{chen2019multi}{17}
+\bibcite{wang2019charting}{18}
+\bibcite{li2026pacr}{19}
+\bibcite{alhanahnah2022iotcom}{20}
+\bibcite{xiao2019a3id}{21}
+\bibcite{igaki2010modeling}{22}
+\bibcite{leelaprute2008detecting}{23}
+\bibcite{shehata2007using}{24}
+\bibcite{sun2014conflict}{25}
+\bibcite{pradeep2021automating}{26}
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{11}{section.8}\protected@file@percent }
 \newlabel{sec:conclusion}{{VIII}{11}{Conclusion}{section.8}{}}
 \@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Open Science}{11}{section*.1}\protected@file@percent }
@@ -169,4 +171,4 @@
 \@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Ethical Considerations}{11}{section*.2}\protected@file@percent }
 \newlabel{app:ethics}{{B}{11}{\appendixname \nobreakspace \thesectiondis \\* Ethical Considerations}{section*.2}{}}
 \@writefile{toc}{\contentsline {section}{References}{11}{section*.3}\protected@file@percent }
-\gdef \@abspage@last{11}
+\gdef \@abspage@last{12}
