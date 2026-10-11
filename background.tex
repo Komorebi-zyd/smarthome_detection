@@ -1,4 +1,4 @@
-\section{Background and Problem Statement}
+\section{Background}
 
 % 背景与问题陈述
 
@@ -22,44 +22,72 @@ Rules interact through direct state dependencies and environmental effects. Rule
 
 \label{sec:threat-model}
 
-We consider a smart home in which residents install rules from one or more public rule platforms. Unexpected state transitions can arise from benign rule composition: a resident may combine individually plausible rules without accounting for their joint effect. We additionally consider an adversary who injects or promotes a malicious rule through a public rule platform for users to download and install. The adversarial rule may appear benign in isolation and may use only the permissions needed for its advertised functionality; its risk arises after composition with rules already deployed in the home~\cite{chi2023detecting}.
+We consider a smart home in which residents can configure rules themselves or install rules from public rule platforms. Unexpected state transitions can arise from benign rule composition: a resident may combine individually plausible rules without accounting for their joint effects. We also consider an adversary who injects or promotes a malicious rule through a public rule platform for users to download and install. The malicious rule may appear benign in isolation and may use only the permissions needed for its advertised functionality; its risk arises after composition with rules already deployed in the home~\cite{chi2023detecting}. Attackers that directly compromise devices are outside the threat model.
 
-% 我们考虑这样一种智能家居场景：住户可以自己设置规则，也可以从公共规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该恶意规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限；其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。
+% 我们考虑这样一种智能家居场景：住户可以自己设置规则，也可以从公共规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该恶意规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限，其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。所有对设备进行直接攻击的攻击者均被排除在威胁模型之外。
 
-An malicious rule can influence a trusted event, device state, environmental condition, or later rule. Its effects propagate through the following path:
+A malicious rule can execute normally and generate trusted events. By altering device states, it can affect physical channels and subsequent rules, ultimately causing unexpected state transitions. Its effects propagate along the following path:
 
-% 恶意规则能够影响可信事件、设备状态、环境条件或后续规则。其影响沿如下路径传播：
+% 恶意规则能够正常执行并产生可信的事件，通过影响设备的状态，来对物理环境与后续规则产生影响，最终导致非预期状态转换。其影响沿如下路径传播：
 
 \[
 \begin{aligned}
     \text{rule action}
-    &\rightarrow \text{device/environment state}\\
+    &\rightarrow \text{device state}\\
+    &(\rightarrow \text{environment state})\\
     &\rightarrow \text{later rule}\\
     &\rightarrow \text{unexpected state transition}
 \end{aligned}
 \]
 
-% 规则动作 $\rightarrow$ 设备/环境状态 $\rightarrow$ 后续规则 $\rightarrow$ 非预期状态转移。
+% 规则动作 $\rightarrow$ 设备状态 ($\rightarrow$ 环境状态) $\rightarrow$ 后续规则 $\rightarrow$ 非预期状态转移。
 
-For example, a presence-related rule can change home mode to the ``security mode'' when the user is at home, while a camera-control rule can turn off a living-room camera when motion is observed by motion sensor while that home mode is not ``security mode''. If an untrusted indication changes the home mode from ``security mode'', it can satisfy the camera-control rule's condition and enable camera closure. This composition creates a risk-relevant effect.
+For example, Rule A is configured to switch the home mode to ``Away Mode'' when the user is away. Rule B is defined to turn off the living-room camera when a motion sensor detects motion and the home mode is ``In Home Mode''. If an untrusted indication changes the home mode from ``Away Mode'' to ``In Home Mode'', it can satisfy the condition of the camera-control rule and cause the camera to be turned off. For example, an attacker can inject a malicious Rule C that switches the home mode to ``In Home Mode'' and starts the living-room robot vacuum when a door or window sensor becomes open. This combination produces a risk-relevant effect.
 
-% 例如，一条与在场状态相关的规则可以在用户在家时将家庭模式切换为“安全模式”；而一条摄像头控制规则可以在运动传感器观测到运动且家庭模式不是“安全模式”时关闭客厅摄像头。如果一个不可信的指示将家庭模式从“安全模式”改变，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
+% 例如，规则A设置当用户不在家时，将家庭模式切换为``Away Mode''；而规则B定义为，当运动传感器观测到运动，且家庭模式是``In Home Mode''时，关闭客厅摄像头。如果一个不可信的指示（例如攻击者注入的恶意规则C：当门窗传感器变为打开的状态，将家庭模式切换为``In Home Mode''并启动客厅的扫地机器人）将家庭模式从``Away Mode''改变为``In Home Mode''，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
 
-\subsection{Problem Statement}
+\subsection{Motivating Example}
 
-% 问题陈述
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{motivating_example_figure.pdf}
+    \caption{Rule A activates the bedroom light when motion is detected in the bedroom; the light affects the balcony illuminance sensor, causing Rule B's condition to become unsatisfied.}
 
-% 结合规则语义与具体的部署语义（zone、channel、direction）
-Existing work has identified useful interaction patterns, including common control, conflicting actions, chained execution, and condition changes~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}. The patterns are often defined independently, and their semantic information can overlap or omit environmental effects. A systematic rule-interaction taxonomy is needed for direct state interactions and zone-scoped environmental interactions. For example, an action that raises water flow and a rule that responds to water flow form an environment-trigger interaction. Two devices that both lower room temperature can form a cumulative-effect indirect-action interaction. In addition to rule semantic information, these interactions require deployment-specific environmental information.
+% 规则A在卧室运动激活卧室灯；灯光照明影响到阳台照度传感器，使得规则B的条件失效。
 
-% 现有工作已经识别出若干有用的交互模式，包括共同控制、冲突动作、链式执行和条件变化~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}。这些模式通常被独立定义，其语义信息可能相互重叠，或遗漏环境效应。对于直接状态交互和受区域范围约束的环境交互，需要建立系统化的规则交互分类法。例如，提高水流的动作与响应水流的规则构成环境触发交互；两个都会降低室温的设备能够形成累积效应的间接动作交互。除规则语义信息外，这些交互还需要部署特定的环境信息。
+    \label{fig:motivating-example}
+\end{figure}
 
-% 更关注安全风险，低误报
-Static analysis can identify a large number of potential interactions. The majority of these may only exist in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary rule interactions rather than risk-relevant ones. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions, triggering cyclically through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
+Consider the two rules in Figure~\ref{fig:motivating-example}. Rule A specifies, ``turn on the bedroom light when the bedroom motion sensor is triggered.'' Rule B specifies, ``at 19:00, start the outdoor camera if the illuminance sensor located on the balcony is below a configured threshold.'' At the platform level, the two rules appear unrelated: Rule A controls a bedroom light, whereas Rule B reads an illuminance sensor located on the balcony and controls an outdoor camera. They neither write to the same entity nor have a direct device-state dependency.
 
-% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而非与风险相关的交互。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
+% 考虑图~\ref{fig:motivating-example} 中的两条规则。规则A规定``当卧室运动传感器被触发时打开卧室灯''。规则B规定``当时间为19:00，如果光照亮度传感器（位于阳台）低于配置阈值，启动室外摄像头''。在平台层面，这两条规则看似无关：规则 A 控制一盏卧室灯，而规则 B 读取位于阳台的光照传感器并控制室外摄像头。它们既不写入同一实体，也没有直接的设备状态依赖关系。
 
-% 易维护
-Runtime monitoring can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution context. The cost grows with the number of monitored rules and candidates. When physical effects are represented through calibrated environmental models, additional parameter computation, testing, or training can be required~\cite{ding2021iotsafe}. Updating devices, room layouts, openings, or external conditions can make such parameters stale. Since user home deployments are not static, a solution that achieves low-user-effort deployment and low-cost updates and maintenance is necessary.
+In a home layout such as that shown in Figure~\ref{fig:motivating-example}, this rule interaction can create a security risk and is therefore regarded as an unexpected state transition. Rule A controls a bedroom light, but its effect range includes both the bedroom and the balcony, and it has a positive effect on the illuminance physical channel within this range. Therefore, if Rule A is triggered before 19:00 and turns on the bedroom light, the illuminance on the balcony may increase and cause Rule B's condition to become false. Rule B then does not execute its camera-start action, meaning that the outdoor camera is not turned on at night as expected by the resident. The resulting path is:
 
-% 运行时监测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。其成本会随被监测规则和候选项数量的增加而增长。当通过经校准的环境模型表示物理效应时，还可能需要额外的参数计算、测试或训练~\cite{ding2021iotsafe}。设备、房间布局、开口或外部条件的更新都会使这些参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。
+\[
+\begin{aligned}
+    \text{bedroom motion detected}
+    &\rightarrow \text{bedroom light on}\\
+    &\rightarrow \text{balcony illuminance increases}\\
+    &\rightarrow \text{Rule B's condition becomes false}\\
+    &\rightarrow \text{Rule B's action is cancelled}
+\end{aligned}
+\]
+
+% 在类似~\ref{fig:motivating-example}展示的家庭布局中，该规则交互可能会引发安全风险，因此被视为非预期状态转换。规则A的执行动作包含卧室灯，但是其影响范围却是卧室与阳台，能对影响范围的光照强度这一参数产生正面影响（使光照亮度升高）。因此，若在19:00之前,规则A被触发，控制卧室灯被打开，阳台的光照强度随之增加，就可能使规则 B 的条件变为假。规则 B 便不会执行其启动摄像头的动作，即室外摄像头未按照用户期望，在夜间开启。由此形成的路径为：卧室运动 $\rightarrow$ 卧室灯打开 $\rightarrow$ 阳台光照强度增加 $\rightarrow$ 规则B条件变为假 $\rightarrow$ 规则B的执行动作被取消。
+
+The unexpected state transition described above may result from a user's misconfiguration of one rule after ignoring the effects of physical interactions among devices in the home, or from a user installing a rule set published on a public platform. For example, an attacker can publish the two rules above as part of a ``smart-home rule set.'' Once a user downloads and uses these rules, Rule A and Rule B can interact under the user's home layout, causing the camera to remain inactive without the user's awareness rather than being turned on as expected.
+
+% 以上非预期状态转换之所以发生，可能可能是因为用户忽视了设备在家庭中的物理交互的影响对其中某一条规则的错误配置，也可能是因为用户安装了公共平台发布的规则集合。例如，攻击者可以发布以上两条规则到``智能家居规则集合''中，一旦用户下载并使用这些规则，在当前用户的家庭布局下，规则A与规则B将发生交互，并在用户不知情的情况下，没有按照预期开启摄像头。
+
+The example reveals three requirements. First, a detector must identify potential unexpected state transitions caused by cross-zone physical effects. In this example, the increase in illuminance caused by Rule A can affect the balcony, thereby disabling Rule B's ``low-illuminance'' condition and ultimately preventing the outdoor camera from being turned on as expected.
+
+% 该示例揭示了三项需求。第一，检测器必须识别由跨区域环境效应造成的潜在非预期状态转移。在此例中，规则 A 导致的光照强度升高可以影响到达阳台，从而禁用规则 B 的``低照度''条件，最终使得室外摄像头没有按照预期被开启。
+
+Second, a systematic rule-interaction taxonomy is needed to distinguish this cross-zone, direction-sensitive condition-disable interaction from other forms of interaction evidence. IoTGuard~\cite{celik2019iotguard} relies on specified policies; without a relevant safety policy, it cannot detect this type of unexpected state transition. IoTCom~\cite{alhanahnah2020scalable} and IoTCheck~\cite{trimananda2020understanding} are similar in this respect. Although IoTCom defines physical channels, neither method defines the rule-interaction type associated with the example above.
+
+% 第二，需要一套系统化的规则交互分类法，以将这种跨区域、方向敏感的条件禁用交互与其他形式的交互证据区分开来。IoTGuard~\cite{celik2019iotguard}依赖于提供的策略，如果没有配置相关安全策略，它将无法检测该类型的非预期状态转换。IoTCom~\cite{alhanahnah2020scalable}和IoTCheck~\cite{trimananda2020understanding}类似，虽然IoTCom定义了物理通道，但两者都没有定义与上述示例相关的规则交互类型。
+
+Third, static analysis may observe many rule interactions, most of which represent normal behavior rather than unexpected state transitions. For example, a detector may observe many rule interactions that account for physical effects but do not necessarily cause unexpected state transitions. If multiple rules control the activation or deactivation of various lights in a home, different rules can interact indirectly through the illuminance physical channel, producing $n^2$-scale rule-interaction reports. However, not all of these rule interactions cause unexpected state transitions. Moreover, these interactions may not occur in an actual home. For example, the rule interaction shown in Figure~\ref{fig:motivating-example} may not occur in another home layout where no bedroom light can affect the illuminance sensor used by Rule B.
+
+% 第三，静态分析可能观察到许多规则交互，其中大多数表示正常行为而不是非预期状态转换。例如检测器可能观察到许多考虑环境效应的规则交互，这些交互不一定导致非预期状态转换，例如多个规则控制开启或关闭房屋内的多种灯光，不同规则在光照强度这个物理通道上产生间接交互，会导致产生$n^2$级别数量的规则交互报告，但是这些规则交互并非全部都会导致非预期状态转换。而且这些交互不一定会在真实世界中发生，例如~\ref{fig:motivating-example}示例的规则交互在另一个家庭布局中（例如任意卧室灯无法影响到规则B的光照传感器的家庭布局）则可能不会发生。

@@ -29,3 +29,21 @@ A RIG records general rule interactions, including ordinary control structure th
 Environmental interactions require deployment-specific information about where an effect can reach and in which direction it changes a physical channel. Obtaining precise effect models through device testing, physical modeling, or calibration can impose substantial deployment and maintenance cost~\cite{ding2021iotsafe}. When residents add or remove devices and rules, move devices, change room layouts, or encounter seasonal environmental changes, such models can become stale and require retesting, retraining, or recalibration before the detector can be updated. The challenge is to obtain environmental-effect information that residents can supply and revise with low effort while retaining the semantic distinctions needed for detection. This work uses device deployment information consisting of zones and reachable zones, physical channels, and effect directions; it does not require automatically calibrated effect magnitudes.
 
 % 环境交互需要部署特定的信息，用于描述一种效应能够到达何处，以及它沿何种方向改变物理通道。通过设备测试、物理建模或校准获取精确效应模型，可能带来显著的部署和维护成本~\cite{ding2021iotsafe}。当住户新增或移除设备和规则、移动设备、改变房间布局，或面临季节性环境变化时，这类模型可能过时；检测器更新前可能需要重新测试、训练或校准。挑战在于获得住户可以低投入提供和修改的环境效应信息，同时保留检测所需的语义区分。本研究使用由区域及可达区域、物理通道和效应方向组成的设备部署信息；无需自动校准的效应幅度。
+
+
+\subsection{Design Challenges}
+
+% % 结合规则语义与具体的部署语义（zone、channel、direction）
+% Existing work has identified useful interaction patterns, including common control, conflicting actions, chained execution, and condition changes~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}. The patterns are often defined independently, and their semantic information can overlap or omit environmental effects. A systematic rule-interaction taxonomy is needed for direct state interactions and zone-scoped environmental interactions. For example, an action that raises water flow and a rule that responds to water flow form an environment-trigger interaction. Two devices that both lower room temperature can form a cumulative-effect indirect-action interaction. In addition to rule semantic information, these interactions require deployment-specific environmental information.
+
+% % 现有工作已经识别出若干有用的交互模式，包括共同控制、冲突动作、链式执行和条件变化~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}。这些模式通常被独立定义，其语义信息可能相互重叠，或遗漏环境效应。对于直接状态交互和受区域范围约束的环境交互，需要建立系统化的规则交互分类法。例如，提高水流的动作与响应水流的规则构成环境触发交互；两个都会降低室温的设备能够形成累积效应的间接动作交互。除规则语义信息外，这些交互还需要部署特定的环境信息。
+
+% 更关注安全风险，低误报
+Static analysis can identify a large number of potential interactions. The majority of these may only exist in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary rule interactions rather than risk-relevant ones. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions, triggering cyclically through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
+
+% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而非与风险相关的交互。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
+
+% 易维护
+Runtime monitoring can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution context. The cost grows with the number of monitored rules and candidates. When physical effects are represented through calibrated environmental models, additional parameter computation, testing, or training can be required~\cite{ding2021iotsafe}. Updating devices, room layouts, openings, or external conditions can make such parameters stale. Since user home deployments are not static, a solution that achieves low-user-effort deployment and low-cost updates and maintenance is necessary.
+
+% 运行时监测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。其成本会随被监测规则和候选项数量的增加而增长。当通过经校准的环境模型表示物理效应时，还可能需要额外的参数计算、测试或训练~\cite{ding2021iotsafe}。设备、房间布局、开口或外部条件的更新都会使这些参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。
