@@ -4,46 +4,16 @@
 
 \label{sec:challenges}
 
-The motivating example shows that a risk-relevant transition can depend on rule composition, deployment-specific semantic information, and an execution trace. This work addresses three design challenges.
+The motivating example shows that both rule configurations and smart-home deployments can affect the occurrence of unexpected state transitions. We discuss the challenges of designing an unexpected-state-transition detection system for smart home systems.
 
-% 激励性示例表明，与风险相关的状态转移可能取决于规则组合、部署特定的语义信息和执行轨迹。本研究应对三项设计挑战。
-
-% 取下这一条
-% \paragraph{C1: Systematic rule-interaction taxonomy with environment-aware semantic information.}
-% C1：具有环境感知语义信息的系统化规则交互分类法。
-% A rule-level representation must distinguish direct device-state propagation from environmental effects on triggers and conditions. It must also capture interactions between actions on different entities when they have opposed effects or risk-relevant cumulative effects through a shared reachable physical channel. The representation therefore needs to retain the affected zone, physical channel, and direction/polarity without requiring an exact physical-effect magnitude for every deployment. This work includes these facts in the environmental component $E$ of Trigger--Condition--Action--Environment (TCAE): a zone configuration includes its reachable zones, while a physical channel and direction/polarity describe the configured effect. The resulting TCAE evidence supports the eight typed rule interactions recorded in the rule interaction graph (RIG).
-% 规则级表示必须区分直接设备状态传播与环境对触发器和条件造成的效应。当不同实体上的动作通过共享且可达的物理通道产生相反效应或与风险相关的累积效应时，该表示还必须捕获这些动作之间的交互。因此，这一表示需要保留受影响区域、物理通道和方向/极性，而不要求为每一种部署提供精确的物理效应幅度。本研究将这些事实纳入“触发器--条件--动作--环境”（TCAE）的环境组件 $E$：区域配置包括其可达区域，物理通道与方向/极性则描述配置的效应。由此得到的 TCAE 证据支持记录在规则交互图（RIG）中的八种类型化规则交互。
-
-\paragraph{C1: Filtering general interactions into transitions requiring runtime confirmation.}
-
-% C1：将一般交互筛选为需要运行时确认的状态转移。
-
-A RIG records general rule interactions, including ordinary control structure that does not concern a home's safety objective. Sending every RIG interaction to runtime detection would expand state retrieval, event matching, execution-context maintenance, and subsequent review. The challenge is to define the safety criterion while preserving the interaction evidence needed for audit. This work uses the entity security configuration to specify safety-sensitive entities or protection functions, expected safe states or ranges, and applicable contexts. Interaction-specific extraction predicates then extract the unexpected state transition graph (USTG) from the RIG. The USTG contains the static detection results used in runtime detection.
-
-% RIG 记录一般规则交互，其中包括与家庭安全目标无关的普通控制结构。若将每个 RIG 交互都送入运行时检测，将扩大状态获取、事件匹配、执行上下文维护及后续审查的规模。挑战在于：在保留审计所需交互证据的同时，定义安全判据。本研究使用实体安全配置指定安全敏感实体或保护功能、预期安全状态或范围，以及适用上下文；随后，交互特定的提取谓词从 RIG 中提取非预期状态转移图（USTG）。USTG 包含运行时检测所使用的静态检测结果。
-
-\paragraph{C2: Low-effort acquisition and maintenance of environmental-effect information.}
-
-% C2：低投入地获取和维护环境效应信息。
-
-Environmental interactions require deployment-specific information about where an effect can reach and in which direction it changes a physical channel. Obtaining precise effect models through device testing, physical modeling, or calibration can impose substantial deployment and maintenance cost~\cite{ding2021iotsafe}. When residents add or remove devices and rules, move devices, change room layouts, or encounter seasonal environmental changes, such models can become stale and require retesting, retraining, or recalibration before the detector can be updated. The challenge is to obtain environmental-effect information that residents can supply and revise with low effort while retaining the semantic distinctions needed for detection. This work uses device deployment information consisting of zones and reachable zones, physical channels, and effect directions; it does not require automatically calibrated effect magnitudes.
-
-% 环境交互需要部署特定的信息，用于描述一种效应能够到达何处，以及它沿何种方向改变物理通道。通过设备测试、物理建模或校准获取精确效应模型，可能带来显著的部署和维护成本~\cite{ding2021iotsafe}。当住户新增或移除设备和规则、移动设备、改变房间布局，或面临季节性环境变化时，这类模型可能过时；检测器更新前可能需要重新测试、训练或校准。挑战在于获得住户可以低投入提供和修改的环境效应信息，同时保留检测所需的语义区分。本研究使用由区域及可达区域、物理通道和效应方向组成的设备部署信息；无需自动校准的效应幅度。
-
-
-\subsection{Design Challenges}
-
-% % 结合规则语义与具体的部署语义（zone、channel、direction）
-% Existing work has identified useful interaction patterns, including common control, conflicting actions, chained execution, and condition changes~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}. The patterns are often defined independently, and their semantic information can overlap or omit environmental effects. A systematic rule-interaction taxonomy is needed for direct state interactions and zone-scoped environmental interactions. For example, an action that raises water flow and a rule that responds to water flow form an environment-trigger interaction. Two devices that both lower room temperature can form a cumulative-effect indirect-action interaction. In addition to rule semantic information, these interactions require deployment-specific environmental information.
-
-% % 现有工作已经识别出若干有用的交互模式，包括共同控制、冲突动作、链式执行和条件变化~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}。这些模式通常被独立定义，其语义信息可能相互重叠，或遗漏环境效应。对于直接状态交互和受区域范围约束的环境交互，需要建立系统化的规则交互分类法。例如，提高水流的动作与响应水流的规则构成环境触发交互；两个都会降低室温的设备能够形成累积效应的间接动作交互。除规则语义信息外，这些交互还需要部署特定的环境信息。
+% motivating example表明，规则配置和智能家居部署都会影响非预期状态转的发生。我们讨论在设计智能家居非预期状态转换检测系统时面临的挑战。
 
 % 更关注安全风险，低误报
-Static analysis can identify a large number of potential interactions. The majority of these may only exist in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary rule interactions rather than risk-relevant ones. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions, triggering cyclically through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
+Static analysis can identify a large number of potential interactions, most of which may exist only in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary interactions rather than causing unexpected state transitions. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions and are cyclically triggered through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
 
-% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而非与风险相关的交互。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
+% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而不会引发非预期状态转换。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
 
 % 易维护
-Runtime monitoring can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution context. The cost grows with the number of monitored rules and candidates. When physical effects are represented through calibrated environmental models, additional parameter computation, testing, or training can be required~\cite{ding2021iotsafe}. Updating devices, room layouts, openings, or external conditions can make such parameters stale. Since user home deployments are not static, a solution that achieves low-user-effort deployment and low-cost updates and maintenance is necessary.
+Runtime detection can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution contexts. In addition, modeling and analyzing the physical environment can enable a detector to observe associations between rules through physical channels, but it requires additional training~\cite{ding2021iotsafe}. The cost of these approaches increases with the number of rules in a smart home system. When devices are added or removed, room layouts are changed, or external conditions change---for example, across seasons or when homes in different climates share their rule sets---physical-environment model parameters can become stale. Since home deployments are not static, a solution that enables low-effort deployment and low-cost updates and maintenance is necessary.
 
-% 运行时监测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。其成本会随被监测规则和候选项数量的增加而增长。当通过经校准的环境模型表示物理效应时，还可能需要额外的参数计算、测试或训练~\cite{ding2021iotsafe}。设备、房间布局、开口或外部条件的更新都会使这些参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。
+% 运行时检测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。除此之外，对物理环境进行建模分析虽然能够使得检测器观察到规则间通过物理通道的关联，但是它需要额外的训练~\cite{ding2021iotsafe}。以上工作的成本会随被智能家居系统中的规则数量的增加而增长。当家庭增减设备、更改房间布局、或外部条件的更新（如季节更新，或者不同气候的家庭之前相互分享各自的规则集）都会环境模型参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。
