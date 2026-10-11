@@ -8,13 +8,13 @@
 
 % 规则与环境效应
 
-A smart-home rule is commonly represented by a trigger, optional conditions, and one or more actions. Let a rule be $r=\langle T,C,A\rangle$, where $T$ is an subscribed event, $C$ is a conjunction of state predicates, and $A$ is a set of device commands. A platform evaluates $C$ after $T$ occurs and executes $A$ when the $C$ hold. This representation demonstrates that the $A$ of a rule can interact with other rules, or even with itself, by controlling device states: for example, a command that turns on a porch light can generate the event subscribed to by a rule whose trigger is ``porch light turns on.''
+A rule in smart home is commonly represented by a trigger, optional conditions, and one or more actions. Let a rule be $r=\langle T,C,A\rangle$, where $T$ is a subscribed event, $C$ is a conjunction of state predicates, and $A$ is a set of device commands. A platform evaluates $C$ after $T$ occurs and executes $A$ when $C$ holds. This representation demonstrates that the $A$ of a rule can interact with other rules, or even with itself, either directly or indirectly by controlling device states. For example, if the action of one rule is to turn on a porch light, this action triggers another rule whose trigger is ``porch light turns on.''
 
-% 智能家居规则通常由一个触发器、可选条件以及一个或多个动作表示。令一条规则为 $r=\langle T,C,A\rangle$，其中 $T$ 是一个已订阅事件，$C$ 是状态谓词的合取，$A$ 是一组设备命令。平台在 $T$ 发生后对 $C$ 进行求值，并在 $C$ 成立时执行 $A$。该表示表明，一条规则的 $A$ 可以通过控制设备状态与其他规则、甚至与其自身交互：例如，打开门廊灯的命令能够生成一条以“门廊灯打开”为触发器的规则所订阅的事件。
+% 智能家居的自动化规则通常由一个触发器、可选条件以及一个或多个动作表示。令一条规则为 $r=\langle T,C,A\rangle$，其中 $T$ 是一个已订阅事件，$C$ 是状态谓词的合取，$A$ 是一组设备命令。平台在 $T$ 发生后对 $C$ 进行求值，并在 $C$ 成立时执行 $A$。该表示表明，一条规则的 $A$ 可以通过控制设备状态以直接或者间接的形式与其他规则、甚至与其自身交互：例如，如果有一个规则的执行动作是``打开门廊灯''，该执行动作将触发另一条以“门廊灯打开”为触发器的规则。
 
 Rules interact through direct state dependencies and environmental effects. Rules can directly alter device states, which may trigger events subscribed to by other rules, cause the condition predicates of other rules to become satisfied or unsatisfied, or lead to multiple rules controlling the same device to perform different actions. In addition, a rule's action may affect environmental physical quantities—such as temperature, illumination, humidity, water flow, motion, or others—by controlling devices. The resulting state may subsequently trigger an event subscribed to by another rule, or cause the condition of another rule to become satisfied or unsatisfied. Alternatively, two different devices may exert opposed or cumulative effects on a shared physical channel. Observing these rule interactions requires an observer to possess both rule semantic information and deployment-specific environmental information.
 
-% 规则通过直接状态依赖和环境效应发生交互。规则能够直接改变设备状态，从而可能触发其他规则所订阅的事件，使其他规则的条件谓词满足或不满足，或者导致多条规则控制同一设备执行不同动作。此外，规则的动作还可通过控制设备影响温度、照度、湿度、水流、运动等环境物理量。由此产生的状态随后可能触发另一条规则所订阅的事件，或使另一条规则的条件满足或不满足。又或者，两个不同设备可以在共享物理通道上产生相反或累积的效应。观测此类规则交互，要求观察者同时具备规则语义信息和部署特定的环境信息。
+% 规则通过直接状态依赖和环境影响发生交互。规则能够直接改变设备状态，从而可能触发其他规则所订阅的事件，或者使其他规则的条件谓词满足或不满足，或者导致多条规则控制同一设备执行不同动作。此外，规则的动作还可通过控制设备影响温度、光照、湿度、水流量、运动等环境物理量，由此产生的状态随后可能触发另一条规则所订阅的事件，或使另一条规则的条件谓词满足或不满足。又或者，两个不同设备可以在共享物理通道上产生相反或累积的效应。为了发现此类规则交互，要求检测系统能够同时分析规则语义信息和特定的环境信息。
 
 \subsection{Threat Model}
 
@@ -24,11 +24,11 @@ Rules interact through direct state dependencies and environmental effects. Rule
 
 We consider a smart home in which residents install rules from one or more public rule platforms. Unexpected state transitions can arise from benign rule composition: a resident may combine individually plausible rules without accounting for their joint effect. We additionally consider an adversary who injects or promotes a malicious rule through a public rule platform for users to download and install. The adversarial rule may appear benign in isolation and may use only the permissions needed for its advertised functionality; its risk arises after composition with rules already deployed in the home~\cite{chi2023detecting}.
 
-% 我们考虑这样一种智能家居场景：住户从一个或多个公开规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该对抗性规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限；其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。
+% 我们考虑这样一种智能家居场景：住户可以自己设置规则，也可以从公共规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该恶意规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限；其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。
 
-An adversarial rule can influence a trusted event, device state, environmental condition, or later rule. Its effects propagate through the following path:
+An malicious rule can influence a trusted event, device state, environmental condition, or later rule. Its effects propagate through the following path:
 
-% 对抗性规则能够影响可信事件、设备状态、环境条件或后续规则。其影响沿如下路径传播：
+% 恶意规则能够影响可信事件、设备状态、环境条件或后续规则。其影响沿如下路径传播：
 
 \[
 \begin{aligned}
