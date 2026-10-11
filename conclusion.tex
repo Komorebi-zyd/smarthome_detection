@@ -1,0 +1,17 @@
+\section{Conclusion}
+
+% 结论
+
+\label{sec:conclusion}
+
+This work detects risk-relevant rule interactions in smart homes. It uses TCAE to represent triggers, conditions, actions, zones, physical channels, and effect directions. Static analysis builds a RIG and extracts a USTG with the entity security configuration. Runtime detection monitors USTG interactions and uses assertion verification to identify unexpected state transitions.
+
+% 本研究检测智能家居中与风险相关的规则交互。我们使用 TCAE 表示触发器、条件、动作、区域、物理通道和效应方向。静态分析构建 RIG，并结合实体安全配置提取 USTG。运行时检测监控 USTG 交互，并使用断言验证识别非预期状态转移。
+
+We evaluate this work on 2,028 homes, a Home Assistant testbed, and the released IoTMediator T1 testbed. The large rule set contains 688,831 RIG interactions and 5,534 USTG results. On the Home Assistant testbed, this work detects all 12 typed static interactions and all 11 runtime incidents. It does not report additional results or warnings. On IoTMediator T1, this work matches all 21 released CAI candidate pairs and detects all 79 positive released event-operation cases. The ablation results show that TCAE improves coverage, the entity security configuration removes ordinary interactions, and assertion verification removes inactive interactions. The server-received-event-to-detection P95 is 5.866~ms.
+
+% 我们在 2,028 个家庭、一个 Home Assistant 测试平台以及已发布的 IoTMediator T1 测试平台上评估本研究。该大规模规则集包含 688,831 个 RIG 交互和 5,534 个 USTG 结果。在 Home Assistant 测试平台上，本方法检测到全部 12 种类型化静态交互和全部 11 起运行时事件，且未报告额外结果或警告。在 IoTMediator T1 上，本方法匹配全部 21 组已发布的 CAI 候选对，并检测到全部 79 个已发布的正例事件--操作案例。消融结果表明，TCAE 提升了覆盖范围，实体安全配置移除了普通交互，断言验证移除了未激活交互。从服务器接收事件到完成检测的 P95 为 5.866~ms。
+
+Future work can add handling policies after an unexpected state transition is detected. It can also update deployment information as devices, rules, and home layouts change.
+
+% 未来工作可在检测到非预期状态转移后加入处置策略，也可随着设备、规则和家庭布局的变化更新部署信息。

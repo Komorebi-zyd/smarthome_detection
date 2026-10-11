@@ -1,0 +1,10 @@
+\begin{abstract}
+As the Internet of Things(IoT) becomes increasingly widespread, smart homes enable residents to automate appliances and devices by configuring automation rules (rules). Rules can be associated with one another, and the devices they control can also interact with the physical channel. These interactions can change safety-sensitive entities and cause unexpected state transitions. This work combines static analysis and runtime detection. It represents each rule using Trigger--Condition--Action--Environment (TCAE) information that includes zones, physical channels, and effect directions. Static analysis constructs a rule interaction graph (RIG) and extracts an unexpected state transition graph (USTG) with the entity security configuration. Runtime detection monitors the rule interactions in the USTG and uses assertion verification to determine whether an unexpected state transition occurs.
+
+% 随着物联网的快速发展，智能家居走进越来越多人的家庭，用户可以通过配置自动化规则实现家电和设备的自动化控制。自动化规则之间可能存在相互关联，同时自动化控制的设备也可能与物理环境产生相互作用。这些交互可能会改变安全敏感实体，进而引发非预期的状态转移。本研究将静态分析与运行时检测相结合：采用“触发器-条件-动作-环境”（TCAE）信息来表征每条规则及其涵盖区域、物理通道以及作用方向；通过静态分析构建规则交互图（RIG），并结合实体安全配置提取出非预期状态转移图（USTG）；运行时检测则负责监控非预期状态转移图中规则的交互过程，并利用断言验证来判定是否发生了非预期的状态转移。
+
+We evaluate this work on public datasets containing 2,028 homes with 57,371 rules and identify 2,765 rule pairs with unexpected state transitions. We construct an 18-rule Home Assistant testbed with rule interactions. This work detects all 12 typed static unexpected state transitions and all 11 runtime unexpected state transitions. On the released IoTMediator T1 dataset, it discoveries all 21 released CAI candidate pairs and detects all positive cases. In the runtime-detection performance evaluation over 52 automation-rule events, the server-received-event-to-detection latency has a 2.168~ms median and a 5.866~ms P95.
+
+% 我们在公开的 2,028 户家庭规则数据集（57,371 条规则）上进行了测试，识别出 2,765 个存在非预期状态转换的规则对。我们基于 Home Assistant 构建了包含规则交互的 18 条自动化规则数据集，该方法成功检测出全部 12 种类型化静态非预期状态转换和全部 11 起运行时非预期状态转换。使用 IoTMediator 公开的 T1 数据集进行测试，该方法成功发现了全部 21 组已发布的 CAI 候选对并检测出所有阳性示例。在运行时检测的性能测试评估中，在 52 条自动化规则事件上，从服务器接收事件到完成检测的延迟中位数为 2.168~ms，95 分位数（P95）为 5.866~ms。
+
+\end{abstract}

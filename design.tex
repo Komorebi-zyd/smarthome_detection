@@ -1,0 +1,249 @@
+\section{Design}
+
+% 设计
+
+\label{sec:design}
+
+\subsection{Overview}
+
+% 概述
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{overall_design_runtime_monitoring.png}
+    \caption{Overview of the method. Static analysis builds the RIG and extracts the USTG. Runtime detection monitors USTG interactions and produces a reviewable report.}
+
+% 方法概览。静态分析构建 RIG 并提取 USTG；运行时检测监控 USTG 交互并生成可审查报告。
+% 规则配置、设备部署信息和实体安全配置输入静态分析。静态分析执行规则建模、RIG 构建和 USTG 提取；运行时检测执行运行时事件监控、断言验证和 UST 报告。
+
+    \label{fig:architecture}
+\end{figure}
+
+Figure~\ref{fig:architecture} shows the method. Static analysis takes rule configuration, device deployment information, and the entity security configuration. It builds TCAE records, constructs a rule interaction graph (RIG), and extracts an unexpected state transition graph (USTG). The USTG contains the interactions that require runtime detection. Runtime detection monitors rule events and device states, checks the corresponding USTG interactions, and produces a reviewable report.
+
+% 图~\ref{fig:architecture} 展示了该方法。静态分析接收规则配置、设备部署信息和实体安全配置，构建 TCAE 记录与规则交互图（RIG），并提取非预期状态转移图（USTG）。USTG 包含需要运行时检测的交互。运行时检测监控规则事件和设备状态，检查相应的 USTG 交互，并生成可审查报告。
+
+\subsection{Rule Modeling}
+
+% 规则建模
+
+\label{sec:tcae}
+
+We represent each rule $r_i\in\mathcal{R}$ as
+
+% 我们将每条规则 $r_i\in\mathcal{R}$ 表示为
+
+\begin{equation}
+ r_i=\langle T_i,C_i,A_i,E_i^T,E_i^C,E_i^A\rangle,
+\label{eq:tcae}
+\end{equation}
+
+% 其中，$T_i$ 为触发器，$C_i$ 为条件集合，$A_i$ 为动作集合；$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别描述触发器、条件和动作的环境信息。
+
+where $T_i$ is the trigger, $C_i$ is the set of conditions, and $A_i$ is the set of actions. $E_i^T$, $E_i^C$, and $E_i^A$ describe environmental information for triggers, conditions, and actions.
+
+% 其中，$T_i$ 为触发器，$C_i$ 为条件集合，$A_i$ 为动作集合。$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别描述触发器、条件和动作的环境信息。
+
+An environmental attribute is
+
+% 一个环境属性表示为
+
+\begin{equation}
+ e=\langle z,\chi,\pi\rangle,
+\label{eq:environment}
+\end{equation}
+
+% 其中，$z$ 为一个区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。物理通道可以是温度、照度、水流、湿度或运动。例如，空调在其可达区域内具有负向温度效应，而加热器具有正向温度效应。
+
+where $z$ is a zone or a reachable zone, $\chi$ is a physical channel, and $\pi$ is an effect direction. A physical channel can be temperature, illumination, water flow, humidity, or motion. For example, an air conditioner has a negative temperature effect in its reachable zone, while a heater has a positive temperature effect.
+
+% 其中，$z$ 为一个区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。物理通道可以是温度、照度、水流、湿度或运动。例如，空调在其可达区域内具有负向温度效应，而加热器具有正向温度效应。
+
+Device deployment information maps rule elements to these attributes. For a trigger or condition $x$, $\mathsf{state}(x)$ is its required state and $\mathsf{env}(x)$ is its environmental information. For an action $a$, $\mathsf{post}(a)$ is its direct post-state and $\mathsf{env}(a)$ is its environmental effect. We write $e\rightsquigarrow x$ when an effect supports the direction required by $x$, and $e\dashv x$ when it supports the opposite direction.
+
+% 设备部署信息将规则元素映射到这些属性。对于触发器或条件 $x$，$\mathsf{state}(x)$ 为其所需状态，$\mathsf{env}(x)$ 为其环境信息；对于动作 $a$，$\mathsf{post}(a)$ 为其直接后置状态，$\mathsf{env}(a)$ 为其环境效应。当某效应支持 $x$ 所需方向时，记为 $e\rightsquigarrow x$；当其支持相反方向时，记为 $e\dashv x$。
+
+\subsection{RIG Construction}
+
+% RIG 构建
+
+\label{sec:rig-construction}
+
+The RIG records typed interactions between rules. Each interaction is
+
+% RIG 记录规则之间的类型化交互。每个交互表示为
+
+\begin{equation}
+ \rho=\langle r_s,r_t,\tau,\omega\rangle,
+\label{eq:interaction}
+\end{equation}
+
+% 其中，$r_s$ 和 $r_t$ 分别为源规则和目标规则，$\tau$ 为交互类型，$\omega$ 为支持该交互的规则与环境证据。触发器和条件交互是有向的；直接动作和间接动作交互同时保留源端与目标端证据。评估时，同一动作交互的相反方向只计数一次。
+
+where $r_s$ and $r_t$ are source and target rules, $\tau$ is the interaction type, and $\omega$ is the supporting rule and environmental evidence. Trigger and condition interactions are directed. Direct-action and indirect-action interactions retain both source and target evidence. Opposite directions of the same action interaction are counted once during evaluation.
+
+% 其中，$r_s$ 和 $r_t$ 分别为源规则和目标规则，$\tau$ 为交互类型，$\omega$ 为支持该交互的规则与环境证据。触发器和条件交互是有向的；直接动作和间接动作交互同时保留源端与目标端证据。评估时，同一动作交互的相反方向只计数一次。
+
+\begin{table*}[t]
+\caption{TCAE-based rule-interaction types. $a_s$ is a source action, $t_t$ is a target trigger, $c_t$ is a target condition, and $a_t$ is a target action.}
+\label{tab:interaction-types}
+\centering
+\small
+\begin{tabular}{p{0.21\textwidth}p{0.26\textwidth}p{0.43\textwidth}}
+\toprule
+\textbf{Type} & \textbf{Static predicate} & \textbf{Meaning}\\
+\midrule
+Direct-trigger & $\exists a_s\in A_s: \mathsf{post}(a_s)\Rightarrow t_t$ & A source action directly generates the target trigger event.\\
+Environment-trigger & $\exists e\in\mathsf{env}(A_s): e\rightsquigarrow t_t$ & A source action changes a reachable physical channel in the direction required by the target trigger.\\
+Direct-condition-allow & $\exists a_s\in A_s: \mathsf{post}(a_s)\Rightarrow c_t$ & A source action makes a target condition true.\\
+Direct-condition-disable & $\exists a_s\in A_s: \mathsf{post}(a_s)\Rightarrow\neg c_t$ & A source action makes a target condition false.\\
+Indirect-condition-allow & $\exists e\in\mathsf{env}(A_s):e\rightsquigarrow c_t$ & A source environmental effect makes a target condition true.\\
+Indirect-condition-disable & $\exists e\in\mathsf{env}(A_s):e\dashv c_t$ & A source environmental effect makes a target condition false.\\
+Direct-action & $\exists a_s,a_t: \mathsf{target}(a_s)=\mathsf{target}(a_t)\wedge \mathsf{post}(a_s)\neq\mathsf{post}(a_t)$ & Two rules write opposite states to the same safety-sensitive entity.\\
+Indirect-action & $\exists e_s\in\mathsf{env}(A_s),e_t\in\mathsf{env}(A_t): \mathsf{compatible}(e_s,e_t)$ & Actions on different entities have opposed effects or cumulative effects through a shared reachable physical channel.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% 基于 TCAE 的规则交互类型。$a_s$ 为源动作，$t_t$ 为目标触发器，$c_t$ 为目标条件，$a_t$ 为目标动作。表中三列依次为“类型”“静态谓词”和“含义”：直接触发表示源动作直接生成目标触发事件；环境触发表示源动作沿目标触发器所需方向改变可达物理通道；直接条件允许/禁用表示源动作分别使目标条件为真/假；间接条件允许/禁用表示源环境效应分别使目标条件为真/假；直接动作表示两条规则向同一安全敏感实体写入相反状态；间接动作表示不同实体上的动作通过共享可达物理通道产生相反或累积效应。
+
+Direct-trigger, direct-condition-allow, and direct-condition-disable use device states. Environment-trigger and the two indirect-condition types use physical channels. Direct-action uses opposed writes to one safety-sensitive entity. Indirect-action has two forms. Opposed-effect interactions move a channel in opposite directions. Cumulative-effect interactions move a channel in the same direction. For example, an open window and an air conditioner can both lower bedroom temperature.
+
+% 直接触发、直接条件允许和直接条件禁用使用设备状态。环境触发和两种间接条件交互使用物理通道。直接动作使用对同一安全敏感实体的相反写入。间接动作有两种形式：相反效应交互沿相反方向改变通道，累积效应交互沿相同方向改变通道。例如，打开的窗户和空调都能够降低卧室温度。
+
+The RIG is
+
+% RIG 定义为
+
+\begin{equation}
+ G_{\mathit{RIG}}=(V,E_{\mathit{RIG}}),
+\label{eq:rig}
+\end{equation}
+
+% 其中，$V=\mathcal{R}$，$E_{\mathit{RIG}}$ 包含所有类型化规则交互。
+
+where $V=\mathcal{R}$ and $E_{\mathit{RIG}}$ contains all typed rule interactions.
+
+% 其中，$V=\mathcal{R}$，$E_{\mathit{RIG}}$ 包含所有类型化规则交互。
+
+\subsection{USTG Extraction}
+
+% USTG 提取
+
+\label{sec:ustg-extraction}
+
+The RIG contains both ordinary and risk-relevant interactions. The entity security configuration selects the interactions that can change a safety-sensitive entity or protection function. It contains safety predicates
+
+% RIG 同时包含普通交互和与风险相关的交互。实体安全配置选择可能改变安全敏感实体或保护功能的交互。它包含如下安全谓词
+
+\begin{equation}
+ q=\langle \eta,\sigma^{\mathit{safe}},\kappa\rangle,
+\label{eq:entity-security-configuration}
+\end{equation}
+
+% 其中，$\eta$ 是安全敏感实体、保护功能或受保护的物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。上下文可包含区域、安全模式、时间、交互类型或保护状态。
+
+where $\eta$ is a safety-sensitive entity, protection function, or guarded physical channel. $\sigma^{\mathit{safe}}$ is its expected state or range. $\kappa$ is the context in which the predicate applies. A context can include a zone, security mode, time, interaction type, or protection state.
+
+% 其中，$\eta$ 是安全敏感实体、保护功能或受保护的物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。上下文可包含区域、安全模式、时间、交互类型或保护状态。
+
+For a target rule $r_t$, $\mathsf{riskA}(r_t,q)$ holds when its action can produce the transition selected by $q$. For an action interaction, $\mathsf{riskPair}(r_s,r_t,q)$ holds when the two actions jointly produce that transition. The configuration also defines $\mathsf{guard}(\chi,z,q)$ for a physical channel $\chi$ in zone $z$. It selects physical effects that require review. $\mathsf{dir}(e,x)$ means that $e$ supports the direction required by $x$. $\mathsf{inv}(e,x)$ means that $e$ supports the opposite direction. $\mathsf{co}(e_s,e_t)$ and $\mathsf{cum}(e_s,e_t)$ denote opposed and cumulative effects.
+
+% 对于目标规则 $r_t$，当其动作能够产生由 $q$ 选定的状态转移时，$\mathsf{riskA}(r_t,q)$ 成立。对于动作交互，当两个动作共同产生该状态转移时，$\mathsf{riskPair}(r_s,r_t,q)$ 成立。该配置还为区域 $z$ 中的物理通道 $\chi$ 定义 $\mathsf{guard}(\chi,z,q)$，用于选择需要审查的物理效应。$\mathsf{dir}(e,x)$ 表示 $e$ 支持 $x$ 所需方向；$\mathsf{inv}(e,x)$ 表示 $e$ 支持相反方向；$\mathsf{co}(e_s,e_t)$ 和 $\mathsf{cum}(e_s,e_t)$ 分别表示相反效应和累积效应。
+
+\begin{table}[t]
+\caption{USTG extraction predicates. $\rho_\tau(r_s,r_t)$ is a RIG interaction. $q$ is a safety predicate.}
+\label{tab:ustg-retention}
+\centering
+\scriptsize
+\begin{tabular}{p{0.30\columnwidth}p{0.60\columnwidth}}
+\toprule
+\textbf{Interaction type} & \textbf{USTG extraction predicate}\\
+\midrule
+Direct-trigger & $\rho_{\mathit{DT}}(r_s,r_t)\wedge\mathsf{riskA}(r_t,q)$\\
+Environment-trigger & $\rho_{\mathit{ET}}(r_s,r_t)\wedge\mathsf{dir}(e_s,T_t)\wedge\mathsf{riskA}(r_t,q)$\\
+Direct-condition-allow & $\rho_{\mathit{DCA}}(r_s,r_t)\wedge\mathsf{allow}(a_s,C_t)\wedge\mathsf{riskA}(r_t,q)$\\
+Direct-condition-disable & $\rho_{\mathit{DCD}}(r_s,r_t)\wedge\mathsf{disable}(a_s,C_t)\wedge\mathsf{protect}(r_t,q)$\\
+Indirect-condition-allow & $\rho_{\mathit{ICA}}(r_s,r_t)\wedge\mathsf{dir}(e_s,C_t)\wedge\mathsf{riskA}(r_t,q)$\\
+Indirect-condition-disable & $\rho_{\mathit{ICD}}(r_s,r_t)\wedge\mathsf{inv}(e_s,C_t)\wedge\mathsf{protect}(r_t,q)$\\
+Direct-action & $\rho_{\mathit{DA}}(r_s,r_t)\wedge\mathsf{riskPair}(r_s,r_t,q)$\\
+Indirect-action & $\rho_{\mathit{IA}}(r_s,r_t)\wedge\mathsf{guard}(\chi,z,q)\wedge\bigl(\mathsf{co}(e_s,e_t)\vee\mathsf{cum}(e_s,e_t)\bigr)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% USTG 提取谓词。$\rho_\tau(r_s,r_t)$ 是一条 RIG 交互，$q$ 是安全谓词。表中给出了不同交互类型的保留条件：直接触发要求目标规则动作具风险性；环境触发还要求源效应方向支持目标触发器；直接或间接条件允许要求目标规则动作具风险性；直接或间接条件禁用要求目标规则承担保护功能；直接动作要求该规则对共同导致风险转移；间接动作要求相关物理通道在指定区域受到保护且两效应相反或累积。
+
+Let $\mathsf{extract}_{\tau}(\rho,q)$ be the predicate in Table~\ref{tab:ustg-retention}. Static analysis extracts
+
+% 令 $\mathsf{extract}_{\tau}(\rho,q)$ 为表~\ref{tab:ustg-retention} 中的谓词。静态分析提取
+
+\begin{align}
+ E_{\mathit{U}}
+ &= \bigl\{\rho\in E_{\mathit{RIG}} \;\bigm|\;
+     \exists q\in\mathcal{Q}:\mathsf{extract}_{\tau}(\rho,q)\bigr\},\\
+ G_{\mathit{USTG}}
+ &= \bigl(V_{\mathit{U}},E_{\mathit{U}}\bigr),
+\label{eq:ustg}
+\end{align}
+
+% 其中，$V_{\mathit{U}}$ 包含由 $E_{\mathit{U}}$ 连接的规则。每条 USTG 交互包含源规则、目标规则、交互类型、TCAE 证据以及被选定的安全谓词。
+
+where $V_{\mathit{U}}$ contains the rules connected by $E_{\mathit{U}}$. Each USTG interaction contains the source rule, target rule, interaction type, TCAE evidence, and the selected safety predicate.
+
+% 其中，$V_{\mathit{U}}$ 包含由 $E_{\mathit{U}}$ 连接的规则。每条 USTG 交互包含源规则、目标规则、交互类型、TCAE 证据以及被选定的安全谓词。
+
+\subsection{Runtime Detection}
+
+% 运行时检测
+
+\label{sec:runtime-event-monitoring}
+
+Runtime detection monitors rule events and device states. When a source rule executes, the detector retrieves its outgoing USTG interactions. It then observes the target trigger, target condition, target action, and environmental state required by each interaction.
+
+% 运行时检测监控规则事件和设备状态。当源规则执行时，检测器检索其出向 USTG 交互，随后观测每个交互所需的目标触发器、目标条件、目标动作和环境状态。
+
+Let $X_s$ be the source-rule execution, $T_t$ be the target trigger, $C_t^{+}$ and $C_t^{-}$ be a satisfied and unsatisfied target condition, and $A_t$ be a target action that can execute. $E_t$ is the observed environmental state. $M_\rho$ checks the source post-state, effect direction, and safety context stored with $\rho$.
+
+% 令 $X_s$ 表示源规则执行，$T_t$ 表示目标触发器，$C_t^{+}$ 和 $C_t^{-}$ 分别表示满足和不满足的目标条件，$A_t$ 表示可执行的目标动作。$E_t$ 是观测到的环境状态。$M_\rho$ 检查与 $\rho$ 一起存储的源后置状态、效应方向和安全上下文。
+
+\begin{table}[t]
+\caption{Assertion-verification predicates for USTG interaction types. $A_s$ is the observed source action.}
+\label{tab:runtime-assertions}
+\centering
+\scriptsize
+\begin{tabular}{p{0.30\columnwidth}p{0.60\columnwidth}}
+\toprule
+\textbf{Interaction type} & \textbf{Assertion-verification predicate}\\
+\midrule
+Direct-trigger & $\Phi_{\mathit{DT}}=X_s\wedge T_t\wedge C_t^{+}\wedge M_\rho$\\
+Environment-trigger & $\Phi_{\mathit{ET}}=X_s\wedge E_t\wedge T_t\wedge C_t^{+}\wedge M_\rho$\\
+Direct-condition-allow & $\Phi_{\mathit{DCA}}=X_s\wedge C_t^{+}\wedge A_t\wedge M_\rho$\\
+Direct-condition-disable & $\Phi_{\mathit{DCD}}=X_s\wedge C_t^{-}\wedge M_\rho$\\
+Indirect-condition-allow & $\Phi_{\mathit{ICA}}=X_s\wedge E_t\wedge C_t^{+}\wedge A_t\wedge M_\rho$\\
+Indirect-condition-disable & $\Phi_{\mathit{ICD}}=X_s\wedge E_t\wedge C_t^{-}\wedge M_\rho$\\
+Direct-action & $\Phi_{\mathit{DA}}=X_s\wedge A_t\wedge\mathsf{oppPost}(A_s,A_t)\wedge M_\rho$\\
+Indirect-action & $\Phi_{\mathit{IA}}=X_s\wedge A_t\wedge\mathsf{shared}(A_s,A_t,\chi,z)\wedge M_\rho$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% USTG 交互类型的断言验证谓词，$A_s$ 是观测到的源动作。直接触发要求源规则执行、目标触发、满足的目标条件和匹配检查同时成立；环境触发额外要求观测到环境状态；直接/间接条件允许要求相应的满足条件和可执行目标动作；直接/间接条件禁用要求不满足的目标条件；直接动作要求源规则执行、目标动作、相反后置状态及匹配检查；间接动作要求源规则执行、目标动作、共享物理通道和区域以及匹配检查。
+
+Assertion verification checks the predicate for each retrieved interaction. It reports an unexpected state transition when the required source, target, environmental, and safety observations occur in the same trace. For direct-action, $\mathsf{oppPost}(A_s,A_t)$ checks opposite post-states on one entity. For indirect-action, $\mathsf{shared}(A_s,A_t,\chi,z)$ checks the shared physical channel and zone. $M_\rho$ checks opposed or cumulative effects in the selected context.
+
+% 断言验证检查每个已检索交互的谓词。当所需的源端、目标端、环境和安全观测出现在同一条轨迹中时，它报告一次非预期状态转移。对于直接动作，$\mathsf{oppPost}(A_s,A_t)$ 检查同一实体上的相反后置状态；对于间接动作，$\mathsf{shared}(A_s,A_t,\chi,z)$ 检查共享物理通道和区域；$M_\rho$ 则检查所选上下文中的相反或累积效应。
+
+\subsection{UST Reporting}
+
+% UST 报告
+
+\label{sec:ust-reporting}
+
+UST reporting produces a reviewable report for every detected unexpected state transition. The report contains the source rule, target rule, interaction type, source action, target trigger, condition or action, TCAE evidence, safety predicate, and assertion result.
+
+% UST 报告为每一次检测到的非预期状态转移生成一份可审查报告。该报告包括源规则、目标规则、交互类型、源动作、目标触发器、条件或动作、TCAE 证据、安全谓词和断言结果。
+
+One trace can match more than one interaction type for the same rule pair. For example, cooling can both activate a heater trigger and create an opposed temperature effect. The report includes both interaction types and their evidence. The trace is counted once as one runtime incident.
+
+% 对于同一规则对，一条轨迹可以匹配多种交互类型。例如，降温既可激活加热器触发器，也可产生相反的温度效应。报告会包括这两种交互类型及其证据；该轨迹仅作为一次运行时事件计数。

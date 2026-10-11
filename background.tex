@@ -1,0 +1,65 @@
+\section{Background and Problem Statement}
+
+% 背景与问题陈述
+
+\label{sec:background}
+
+\subsection{Rules and Environmental Effects}
+
+% 规则与环境效应
+
+A smart-home rule is commonly represented by a trigger, optional conditions, and one or more actions. Let a rule be $r=\langle T,C,A\rangle$, where $T$ is an subscribed event, $C$ is a conjunction of state predicates, and $A$ is a set of device commands. A platform evaluates $C$ after $T$ occurs and executes $A$ when the $C$ hold. This representation demonstrates that the $A$ of a rule can interact with other rules, or even with itself, by controlling device states: for example, a command that turns on a porch light can generate the event subscribed to by a rule whose trigger is ``porch light turns on.''
+
+% 智能家居规则通常由一个触发器、可选条件以及一个或多个动作表示。令一条规则为 $r=\langle T,C,A\rangle$，其中 $T$ 是一个已订阅事件，$C$ 是状态谓词的合取，$A$ 是一组设备命令。平台在 $T$ 发生后对 $C$ 进行求值，并在 $C$ 成立时执行 $A$。该表示表明，一条规则的 $A$ 可以通过控制设备状态与其他规则、甚至与其自身交互：例如，打开门廊灯的命令能够生成一条以“门廊灯打开”为触发器的规则所订阅的事件。
+
+Rules interact through direct state dependencies and environmental effects. Rules can directly alter device states, which may trigger events subscribed to by other rules, cause the condition predicates of other rules to become satisfied or unsatisfied, or lead to multiple rules controlling the same device to perform different actions. In addition, a rule's action may affect environmental physical quantities—such as temperature, illumination, humidity, water flow, motion, or others—by controlling devices. The resulting state may subsequently trigger an event subscribed to by another rule, or cause the condition of another rule to become satisfied or unsatisfied. Alternatively, two different devices may exert opposed or cumulative effects on a shared physical channel. Observing these rule interactions requires an observer to possess both rule semantic information and deployment-specific environmental information.
+
+% 规则通过直接状态依赖和环境效应发生交互。规则能够直接改变设备状态，从而可能触发其他规则所订阅的事件，使其他规则的条件谓词满足或不满足，或者导致多条规则控制同一设备执行不同动作。此外，规则的动作还可通过控制设备影响温度、照度、湿度、水流、运动等环境物理量。由此产生的状态随后可能触发另一条规则所订阅的事件，或使另一条规则的条件满足或不满足。又或者，两个不同设备可以在共享物理通道上产生相反或累积的效应。观测此类规则交互，要求观察者同时具备规则语义信息和部署特定的环境信息。
+
+\subsection{Threat Model}
+
+% 威胁模型
+
+\label{sec:threat-model}
+
+We consider a smart home in which residents install rules from one or more public rule platforms. Unexpected state transitions can arise from benign rule composition: a resident may combine individually plausible rules without accounting for their joint effect. We additionally consider an adversary who injects or promotes a malicious rule through a public rule platform for users to download and install. The adversarial rule may appear benign in isolation and may use only the permissions needed for its advertised functionality; its risk arises after composition with rules already deployed in the home~\cite{chi2023detecting}.
+
+% 我们考虑这样一种智能家居场景：住户从一个或多个公开规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该对抗性规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限；其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。
+
+An adversarial rule can influence a trusted event, device state, environmental condition, or later rule. Its effects propagate through the following path:
+
+% 对抗性规则能够影响可信事件、设备状态、环境条件或后续规则。其影响沿如下路径传播：
+
+\[
+\begin{aligned}
+    \text{rule action}
+    &\rightarrow \text{device/environment state}\\
+    &\rightarrow \text{later rule}\\
+    &\rightarrow \text{unexpected state transition}
+\end{aligned}
+\]
+
+% 规则动作 $\rightarrow$ 设备/环境状态 $\rightarrow$ 后续规则 $\rightarrow$ 非预期状态转移。
+
+For example, a presence-related rule can change home mode to the ``security mode'' when the user is at home, while a camera-control rule can turn off a living-room camera when motion is observed by motion sensor while that home mode is not ``security mode''. If an untrusted indication changes the home mode from ``security mode'', it can satisfy the camera-control rule's condition and enable camera closure. This composition creates a risk-relevant effect.
+
+% 例如，一条与在场状态相关的规则可以在用户在家时将家庭模式切换为“安全模式”；而一条摄像头控制规则可以在运动传感器观测到运动且家庭模式不是“安全模式”时关闭客厅摄像头。如果一个不可信的指示将家庭模式从“安全模式”改变，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
+
+\subsection{Problem Statement}
+
+% 问题陈述
+
+% 结合规则语义与具体的部署语义（zone、channel、direction）
+Existing work has identified useful interaction patterns, including common control, conflicting actions, chained execution, and condition changes~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}. The patterns are often defined independently, and their semantic information can overlap or omit environmental effects. A systematic rule-interaction taxonomy is needed for direct state interactions and zone-scoped environmental interactions. For example, an action that raises water flow and a rule that responds to water flow form an environment-trigger interaction. Two devices that both lower room temperature can form a cumulative-effect indirect-action interaction. In addition to rule semantic information, these interactions require deployment-specific environmental information.
+
+% 现有工作已经识别出若干有用的交互模式，包括共同控制、冲突动作、链式执行和条件变化~\cite{trimananda2020understanding,chi2020cross,chi2023detecting}。这些模式通常被独立定义，其语义信息可能相互重叠，或遗漏环境效应。对于直接状态交互和受区域范围约束的环境交互，需要建立系统化的规则交互分类法。例如，提高水流的动作与响应水流的规则构成环境触发交互；两个都会降低室温的设备能够形成累积效应的间接动作交互。除规则语义信息外，这些交互还需要部署特定的环境信息。
+
+% 更关注安全风险，低误报
+Static analysis can identify a large number of potential interactions. The majority of these may only exist in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary rule interactions rather than risk-relevant ones. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions, triggering cyclically through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
+
+% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而非与风险相关的交互。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
+
+% 易维护
+Runtime monitoring can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution context. The cost grows with the number of monitored rules and candidates. When physical effects are represented through calibrated environmental models, additional parameter computation, testing, or training can be required~\cite{ding2021iotsafe}. Updating devices, room layouts, openings, or external conditions can make such parameters stale. Since user home deployments are not static, a solution that achieves low-user-effort deployment and low-cost updates and maintenance is necessary.
+
+% 运行时监测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。其成本会随被监测规则和候选项数量的增加而增长。当通过经校准的环境模型表示物理效应时，还可能需要额外的参数计算、测试或训练~\cite{ding2021iotsafe}。设备、房间布局、开口或外部条件的更新都会使这些参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。

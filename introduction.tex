@@ -1,0 +1,65 @@
+\section{Introduction}
+
+% 引言
+
+\label{sec:introduction}
+
+Smart-home platforms allow residents to compose automation rules (rules) that connect trigger events, conditions, and device actions. A rule that turns on a light after motion is observed is simple in isolation. A home, however, can contain many rules that residents create over time through custom configurations, platform recommendations, and downloads from third-party rule platforms. The action of one rule can change a device state, satisfy or disable a condition of another rule, or change an environmental quantity that later activates another rule. These rule interactions can change execution outcomes. When an interaction moves a safety-sensitive entity away from its expected state, it can produce an undesirable or dangerous outcome. We call such a risk-relevant outcome an \emph{unexpected state transition}(UST).
+
+% 智能家居平台允许住户组合连接触发事件、条件和设备动作的自动化规则（以下简称“规则”）。单独来看，一条在观测到运动后打开灯光的规则很简单。然而，一个家庭可能包含住户经由自定义配置、平台推荐以及从第三方规则平台下载而随时间创建的许多规则。一条规则的动作能够改变设备状态，满足或禁用另一条规则的条件，或者改变随后会激活另一条规则的环境量。这些规则交互会改变执行结果。当一种交互使安全敏感实体偏离其预期状态时，便可能产生不期望或危险的后果。我们将这种与风险相关的结果称为\emph{非预期状态转移}（unexpected state transition，UST）。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\columnwidth]{Introduction_Example.pdf}
+    \caption{A rule interaction between two timed rules. At 15:00, Rule A starts a robot vacuum. At 15:30, Rule B opens a window when motion is detected. The robot's movement can satisfy Rule B's condition.}
+
+% 两条定时规则之间的规则交互。15:00 时，规则 A 启动扫地机器人；15:30 时，规则 B 在检测到运动时打开窗户。机器人的移动能够满足规则 B 的条件。
+% 智能家居中的两条定时规则。规则 A 于 15:00 启动扫地机器人；规则 B 于 15:30 在检测到运动时打开窗户。机器人的移动满足了规则 B 的条件。
+
+    \label{fig:introduction-example}
+\end{figure}
+
+Figure~\ref{fig:introduction-example} illustrates the problem. Rule A starts a robot vacuum at 15:00. The robot's movement can satisfy the motion-detected condition of Rule B, which opens a window at 15:30. The interaction can therefore open the window without the resident's awareness. This example demonstrates the necessity of reviewing rule interactions to prevent smart-home systems from entering unexpected states.
+
+% 图~\ref{fig:introduction-example} 展示了该问题。规则 A 在 15:00 启动扫地机器人。机器人的移动能够满足规则 B 的“检测到运动”条件，而规则 B 会在 15:30 打开窗户。因此，这种交互可能在住户不知情的情况下打开窗户。该示例说明，为防止智能家居系统进入非预期状态，有必要审查规则交互。
+
+Prior work detects UST safety and security through policy checking, static code analysis, physical-channel modeling, and runtime verification~\cite{celik2018soteria,celik2019iotguard,ding2021iotsafe,trimananda2020understanding,chi2023detecting}. However three issues remain important for UST detection.
+
+% 既有工作通过策略检查、静态代码分析、物理通道建模和运行时验证来检测 UST 相关的安全与安保问题~\cite{celik2018soteria,celik2019iotguard,ding2021iotsafe,trimananda2020understanding,chi2023detecting}。然而，对于 UST 检测而言，仍有三个重要问题尚待解决。
+
+First, smart homes require a systematic rule-interaction taxonomy. Existing pattern taxonomies include Actuation conflict, preference conflict, state impact conflict, and environment conflict~\cite{huang2023survey}. Some patterns overlap; for example, action revert is a chained-execution special case in IoTMediator~\cite{chi2023detecting}. Current pattern taxonomies also often overlook the role of physical channels in rule interactions.
+
+% 第一，智能家居需要一套系统化的规则交互分类法。现有模式分类包括执行器冲突、偏好冲突、状态影响冲突和环境冲突~\cite{huang2023survey}。一些模式彼此重叠；例如，在 IoTMediator 中，动作撤销是链式执行的一种特殊情形~\cite{chi2023detecting}。当前的模式分类也常常忽略物理通道在规则交互中的作用。
+
+Second, static detection can produce false alerts. A shared entity or opposed actions identify a rule interaction, not a runtime incident. For example, two rules can be scheduled at the same virtual time: one opens a bedroom window when bedroom motion is on, and the other closes it when bedroom motion is off. An opposite-write pattern can report the pair, even though the two conditions are mutually exclusive in one execution state. More generally, whether conditions can co-occur depends on the semantic information of the installed devices, which is difficult to determine with a general static model. Treating every rule interaction as a runtime alert therefore creates unnecessary monitoring and review work.
+
+% 第二，静态检测可能产生误报。共享实体或相反动作只能识别出规则交互，而不是运行时事件。例如，可以将两条规则安排在同一虚拟时间：一条在卧室检测到运动时打开卧室窗户，另一条在卧室未检测到运动时关闭该窗户。即使这两个条件在同一个执行状态中相互排斥，反向写入模式仍可能报告这一规则对。更一般地，条件能否同时成立取决于已安装设备的语义信息，而一般静态模型难以确定这一点。因此，将每一种规则交互都视为运行时告警会造成不必要的监测和审查工作。
+
+Third, runtime detection has deployment and operating cost. Monitoring a broad rule population requires state retrieval, event matching, and maintenance of execution context. IoTSafe, for example, discovers physical interactions through device testing and physical modeling~\cite{ding2021iotsafe}. When devices, rules, layouts, or environmental conditions change, the measurements and model parameters may require retesting or recalibration.
+
+% 第三，运行时检测存在部署与运行成本。监测大规模规则集合需要状态获取、事件匹配和执行上下文维护。例如，IoTSafe 通过设备测试和物理建模发现物理交互~\cite{ding2021iotsafe}。当设备、规则、布局或环境条件发生变化时，测量结果和模型参数可能需要重新测试或校准。
+
+This work addresses the three issues through static analysis and runtime detection. It extends the Trigger--Condition--Action representation with an environmental component and defines rule-interaction types over zones, physical channels, and effect directions. Static analysis constructs a rule interaction graph (RIG) that preserves direct and environmental interaction evidence. The entity security configuration then extracts an unexpected state transition graph (USTG) containing risk-relevant rule interactions as static detection results. Runtime detection monitors USTG interactions, traverses the interactions relevant to an observed source-rule event, and applies assertion verification on observed rule events and device states. UST reporting converts the confirmed evidence into a reviewable report.
+
+% 本研究通过静态分析和运行时检测解决上述三个问题。我们在“触发器--条件--动作”表示中扩展了环境组件，并基于区域、物理通道和效应方向定义规则交互类型。静态分析构建规则交互图（rule interaction graph，RIG），保留直接交互和环境交互的证据；随后，实体安全配置从中提取包含风险相关规则交互的非预期状态转移图（unexpected state transition graph，USTG），作为静态检测结果。运行时检测监控 USTG 中的交互，遍历与观测到的源规则事件有关的交互，并对观测到的规则事件和设备状态进行断言验证。UST 报告将经确认的证据转换为可审查的报告。
+
+% Residents provide interpretable deployment facts such as zones, channels, reachability, and effect directions. Static analysis uses these deployment facts, and runtime detection uses observed rule events and device states. Environmental channels can also reflect weather, occupancy, openings, and other devices; runtime detection therefore confirms that a configured interaction is activated on a trace.
+% 住户提供区域、通道、可达性和效应方向等可解释的部署事实。静态分析使用这些部署事实，运行时检测则利用观测到的规则事件和设备状态。环境通道还可以反映天气、人员在场情况、开口以及其他设备；因此，运行时检测需要确认所配置的交互是否在某条轨迹上被激活。
+
+We evaluate the approach in three complementary settings. First, a large-scale analysis of 2,028 homes containing 57,371 rules measures the structural scale of RIG and USTG static detection results. Second, an Home Assistant testbed constructed for this work evaluates static detection against 12 expected rule interactions and runtime detection against 11 expected runtime incidents. Third, we use the IoTMediator T1 testbed~\cite{chi2023detecting}---14 rules, its CAI candidate inventory, and released event-operation logs---to assess portability on a multi-platform rule configuration. Finally it also supports the server-received-event-to-detection latency measurement over 52 Home Assistant rule events.
+
+% 我们在三种互补场景中评估该方法。第一，对包含 57,371 条规则的 2,028 个家庭进行大规模分析，以衡量 RIG 和 USTG 静态检测结果的结构规模。第二，使用为本研究构建的 Home Assistant 测试平台，针对 12 个预期规则交互评估静态检测，并针对 11 起预期运行时事件评估运行时检测。第三，我们使用 IoTMediator T1 测试平台~\cite{chi2023detecting}——包括 14 条规则、其 CAI 候选清单和已发布的事件--操作日志——评估该方法在多平台规则配置上的可移植性。最后，还在 52 个 Home Assistant 规则事件上测量从服务器接收事件到完成检测的延迟。
+
+\begin{itemize}
+    \item We introduce a systematic rule-interaction taxonomy covering direct, environmental, condition, and action interactions. Static analysis constructs a RIG from these interactions and extracts a USTG through interaction-specific semantic information in the entity security configuration.
+
+% 我们提出一套系统化的规则交互分类法，涵盖直接交互、环境交互、条件交互和动作交互。静态分析根据这些交互构建 RIG，并利用实体安全配置中的交互特定语义信息提取 USTG。
+
+    \item We design runtime detection that monitors rule events and device states, traverses USTG interactions, and applies assertion verification to observed traces. UST reporting converts interaction evidence, environmental evidence, safety predicates, and runtime observations into a reviewable report.
+
+% 我们设计了运行时检测机制：监控规则事件和设备状态，遍历 USTG 交互，并对观测轨迹执行断言验证。UST 报告将交互证据、环境证据、安全谓词和运行时观测转换为可审查报告。
+
+    \item We evaluate our work on 2,028 homes with 57,371 rules, static and runtime detection on the constructed Home Assistant testbed, and portability through replay on the released IoTMediator T1 testbed. We also measure server-side runtime-detection latency and validate the contribution of each component through ablation.
+
+% 我们在拥有 57,371 条规则的 2,028 个家庭上评估本工作，在所构建的 Home Assistant 测试平台上评估静态和运行时检测，并通过在已发布的 IoTMediator T1 测试平台上回放验证可移植性。我们还测量服务器端运行时检测延迟，并通过消融实验验证各组件的贡献。
+\end{itemize}

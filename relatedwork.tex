@@ -1,0 +1,79 @@
+\section{Related Work}
+
+% 相关工作
+
+\label{sec:related-work}
+
+Research on smart-home safety and security includes policy checking, rule interaction analysis, physical-channel analysis, and runtime detection. This work combines rule interactions, deployment information, and runtime traces. It constructs a RIG, extracts a USTG, and verifies selected interactions at runtime.
+
+% 智能家居安全与安保研究包括策略检查、规则交互分析、物理通道分析和运行时检测。本研究结合规则交互、部署信息和运行时轨迹，构建 RIG、提取 USTG，并在运行时验证选定交互。
+
+\begin{table}[t]
+    \centering
+    \caption{Representative approaches. \textbf{DUST}: distinguishes ordinary interactions from unexpected state transitions; \textbf{PEC}: uses physical or environmental channels; \textbf{RTC}: checks runtime traces.}
+
+% 代表性方法。\textbf{DUST}：区分普通交互与非预期状态转移；\textbf{PEC}：使用物理或环境通道；\textbf{RTC}：检查运行时轨迹。
+
+    \label{tab:relatedwork-comparison}
+    \small
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular*}{0.90\columnwidth}{@{\extracolsep{\fill}} lccc @{} }
+        \toprule
+        \textbf{Work} & \textbf{DUST} & \textbf{PEC} & \textbf{RTC}\\
+        \midrule
+        Soteria~\cite{celik2018soteria} & $\checkmark$ & $\times$ & $\times$\\
+        IoTSan~\cite{nguyen2018iotsan} & $\checkmark$ & $\times$ & $\times$\\
+        IoTIE~\cite{chen2019multi} & $\times$ & $\times$ & $\times$\\
+        iRuler~\cite{wang2019charting} & $\times$ & $\times$ & $\times$\\
+        HomeGuard~\cite{chi2020cross} & $\times$ & $\times$ & $\times$\\
+        IoTSafe~\cite{ding2021iotsafe} & $\checkmark$ & $\checkmark$ & $\times$\\
+        IoTGuard~\cite{celik2019iotguard} & $\checkmark$ & $\times$ & $\checkmark$\\
+        IoTMediator~\cite{chi2023detecting} & $\times$ & $\times$ & $\checkmark$\\
+        PaCR~\cite{li2026pacr} & $\checkmark$ & $\times$ & $\times$\\
+        \midrule
+        \textbf{This work} & \textbf{$\checkmark$} & \textbf{$\checkmark$} & \textbf{$\checkmark$}\\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+% 代表性方法对比。列“工作”“DUST”“PEC”“RTC”分别表示方法名称、是否区分普通交互与非预期状态转移、是否使用物理或环境通道、是否检查运行时轨迹。Soteria、IoTSan、IoTSafe、IoTGuard 和 PaCR 支持 DUST；IoTSafe 和本方法支持 PEC；IoTGuard、IoTMediator 和本方法支持 RTC。本方法同时支持这三项能力。
+
+\paragraph{Safety and policy checking.}
+
+% 安全性与策略检查。
+
+Soteria~\cite{celik2018soteria}, IoTSan~\cite{nguyen2018iotsan}, IoTGuard~\cite{celik2019iotguard}, SafeChain~\cite{hsu2019safechain}, and TAPInspector~\cite{yu2022tapinspector} check safety, security, or liveness properties of IoT applications. IoTGuard monitors events, actions, and guards, then checks supplied policies before an action. Its result depends on the available policy. In our evaluation, we apply all published IoTGuard policies that have a strict mapping to the testbed. The remaining policies are N/A because their required entities, states, or user parameters are absent.
+
+% Soteria~\cite{celik2018soteria}、IoTSan~\cite{nguyen2018iotsan}、IoTGuard~\cite{celik2019iotguard}、SafeChain~\cite{hsu2019safechain} 和 TAPInspector~\cite{yu2022tapinspector} 检查物联网应用的安全性、安保性或活性属性。IoTGuard 监控事件、动作和守卫条件，并在动作执行前检查所提供的策略。其结果依赖于可用策略。在我们的评估中，我们应用所有能够与测试平台严格映射的已发布 IoTGuard 策略；其余策略因缺少所需实体、状态或用户参数而标记为 N/A。
+
+\paragraph{Rule interaction analysis.}
+
+% 规则交互分析。
+
+IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}, IoTIE~\cite{chen2019multi}, DIAC~\cite{li2020diac}, A3ID~\cite{xiao2019a3id}, and IoTCheck~\cite{trimananda2020understanding} analyze interactions between applications. DIAC builds an IA-Graph and checks strong and weak conflicts. IoTCheck explores device and global-variable write conflicts. It reports physical-medium interactions as warnings. IoTCom uses behavioral rule graphs and shared channels to identify coordination threats. These methods identify useful candidate interactions. They do not use the zone, reachable-zone, and effect-direction information used by this work.
+
+% IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}、IoTIE~\cite{chen2019multi}、DIAC~\cite{li2020diac}、A3ID~\cite{xiao2019a3id} 和 IoTCheck~\cite{trimananda2020understanding} 分析应用之间的交互。DIAC 构建 IA-Graph 并检查强冲突和弱冲突；IoTCheck 探索设备和全局变量写冲突，并将物理介质交互报告为警告；IoTCom 使用行为规则图和共享通道识别协调威胁。这些方法能够识别有用的候选交互，但未使用本研究采用的区域、可达区域和效应方向信息。
+
+\paragraph{Physical environment interactions.}
+
+% 物理环境交互。
+
+iRuler~\cite{wang2019charting} analyzes attack paths created by trigger-action rules. IoTSafe~\cite{ding2021iotsafe} discovers physical interactions through device testing and physical models. This work uses resident-supplied zones, reachable zones, physical channels, and effect directions. These inputs can be updated when the home changes. The method does not require calibrated physical-effect magnitudes.
+
+% iRuler~\cite{wang2019charting} 分析由触发--动作规则形成的攻击路径。IoTSafe~\cite{ding2021iotsafe} 通过设备测试和物理模型发现物理交互。本研究使用住户提供的区域、可达区域、物理通道和效应方向；当家庭发生变化时，这些输入可以更新。该方法不需要经校准的物理效应幅度。
+
+\paragraph{Multi-platform dynamic detection.}
+
+% 多平台动态检测。
+
+IoTMediator~\cite{chi2023detecting} detects CAI and CMAI patterns and verifies interaction threats through event and state assertions. Its CAI patterns include condition enabling, condition disabling, race conditions, chained execution, action revert, infinite loops, and condition bypass. We evaluate its released T1 rules and event-operation logs. We also evaluate IoTMediator+E, which adds zone, physical-channel, and effect-direction information to the IoTMediator core. This is an external adaptation used to compare the effect of deployment information.
+
+% IoTMediator~\cite{chi2023detecting} 检测 CAI 和 CMAI 模式，并通过事件和状态断言验证交互威胁。其 CAI 模式包括条件允许、条件禁用、竞争条件、链式执行、动作撤销、无限循环和条件绕过。我们评估其已发布的 T1 规则与事件--操作日志。我们还评估 IoTMediator+E：它在 IoTMediator 核心中增加区域、物理通道和效应方向信息，是用于比较部署信息影响的一种外部适配实现。
+
+\paragraph{Feature interactions.}
+
+% 特征交互。
+
+Feature-interaction research studies dependencies between services, devices, and policies~\cite{nakamura2005feature,igaki2010modeling,leelaprute2008detecting,shehata2007using}. Formal approaches model trigger-action programs or building rules to identify incompatible behavior~\cite{sun2014conflict,ibrhim2020formal,pradeep2021automating}. This work focuses on rule interactions that can change safety-sensitive entities or protection functions. It connects static results with runtime incidents through assertion verification.
+
+% 特征交互研究探讨服务、设备和策略之间的依赖关系~\cite{nakamura2005feature,igaki2010modeling,leelaprute2008detecting,shehata2007using}。形式化方法通过建模触发--动作程序或建筑规则来识别不兼容行为~\cite{sun2014conflict,ibrhim2020formal,pradeep2021automating}。本研究聚焦于可能改变安全敏感实体或保护功能的规则交互，并通过断言验证将静态结果与运行时事件关联起来。
