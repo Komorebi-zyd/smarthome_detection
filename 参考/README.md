@@ -143,19 +143,20 @@ ZH.md`：大规模重分析指标。
 
 ## 3. 已确认的术语与写作约束
 
-1. 禁止将研究对象统称为 **rule conflict** 或 **rule interaction**。统一使用：
+1. 正文中“智能家居系统”统一使用 **smart home system**；按语境使用复数 **smart home systems**。`smart home` 仅用于指代智能家居/家庭、标题或一般居住场景，不能替代 `smart home system`。
+2. 禁止将研究对象统称为 **rule conflict** 或 **rule interaction**。统一使用：
    - **rule association（规则关联）**：静态层发现的直接或经环境传播的规则关系；
    - **unexpected state transition（非预期状态转换）**：在安全语义下值得在运行时确认的关联；
    - **static detection results（静态检测结果）**：静态 USTG 输出的总称，不能称“非预期状态转换候选”。
-2. 允许在 related work 中准确复述已有论文的原始术语，如 IoTMediator 的 CAI / potential race condition；不得把其术语扩展为本工作的总概念。
-3. 图模型统一以**有向、带类型的 rule association / USTG association**叙述。
-4. `direct-action` 与 `indirect-action`：静态存储可使用有向表示以保留证据；**检测/incident 汇总不按方向重复计数**。动态日志保留两个方向的实际执行分析，供未来处理策略选择；本稿不实现或评估处理。
-5. 不得主张 HomeAgent 目前实现 CMAI、手动控制优先级或运行时拦截/回滚。当前动态服务器只返回 `default`。
-6. 不得将静态关系或 testbed positive 直接称为现实中“已确认危害”；动态轨迹证明的是受控 HA 轨迹中的 incident 复现。
-7. IoTMediator+Channel+Zone 为 **external adaptation baseline**，不是原生 IoTMediator 功能。
-8. 性能节只报告本工作测量值与边界，不做 IoTMediator 性能优劣比较。
-9. 禁止 AI 式“先否定、再肯定”对照句式；使用直接、可核验的陈述。
-10. 禁止使用旧的“消除九个 IoTMediator FP”、17-rule/32-device/7-zone、DeepSeek 外部审计、旧合成性能曲线等结论。
+3. 允许在 related work 中准确复述已有论文的原始术语，如 IoTMediator 的 CAI / potential race condition；不得把其术语扩展为本工作的总概念。
+4. 图模型统一以**有向、带类型的 rule association / USTG association**叙述。
+5. `direct-action` 与 `indirect-action`：静态存储可使用有向表示以保留证据；**检测/incident 汇总不按方向重复计数**。动态日志保留两个方向的实际执行分析，供未来处理策略选择；本稿不实现或评估处理。
+6. 不得主张 HomeAgent 目前实现 CMAI、手动控制优先级或运行时拦截/回滚。当前动态服务器只返回 `default`。
+7. 不得将静态关系或 testbed positive 直接称为现实中“已确认危害”；动态轨迹证明的是受控 HA 轨迹中的 incident 复现。
+8. IoTMediator+Channel+Zone 为 **external adaptation baseline**，不是原生 IoTMediator 功能。
+9. 性能节只报告本工作测量值与边界，不做 IoTMediator 性能优劣比较。
+10. 禁止 AI 式“先否定、再肯定”对照句式；使用直接、可核验的陈述。
+11. 禁止使用旧的“消除九个 IoTMediator FP”、17-rule/32-device/7-zone、DeepSeek 外部审计、旧合成性能曲线等结论。
 
 ## 4. 初步重写蓝图（待用户逐项确认）
 

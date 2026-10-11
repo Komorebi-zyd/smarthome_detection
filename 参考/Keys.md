@@ -7,6 +7,7 @@
 | 概念 | 英文固定写法 | 中文含义 | 使用规则 |
 |---|---|---|---|
 | 系统 | **this work** | 本文提出的检测框架 | 论文中不用 HomeAgent 名称；不引入 agent 概念。 |
+| 智能家居系统 | **smart home system** | 由设备、自动化规则和运行状态组成的智能家居系统 | 正文中“智能家居系统”统一使用 `smart home system`；按语境使用复数 `smart home systems`。`smart home` 仅用于指代智能家居/家庭、标题或一般居住场景，不能替代 system。 |
 | 规则交互 | **rule interaction** | 一条规则的动作与另一条规则的触发器、条件或动作之间形成的直接/环境交互 | 本文静态分析的基础对象。本文统一使用 rule interaction。 |
 | 风险相关规则交互 | **risk-relevant rule interaction** | 由 the entity security configuration 从 rule interactions 中筛出的、需要运行时确认的关联子集 | 静态检测的目标对象；覆盖 safety 和 security 语义。 |
 | 非预期状态转换 | **unexpected state transition** | risk-relevant rule interaction 在观测轨迹中被激活时呈现的状态结果 | 用于描述 runtime incident 的运行时表现，而非静态检测的总对象。 |
