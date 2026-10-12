@@ -62,6 +62,9 @@ R.~Trimananda, S.~A.~H. Aqajari, J.~Chuang, B.~Demsky, G.~H. Xu, and S.~Lu, ``Un
 \bibitem{wyzelabs2026rulerecommendation}
 {Wyze Labs}, ``{Wyze Rule Recommendation Dataset},'' \url{https://huggingface.co/datasets/wyzelabs/RuleRecommendation}, 2026, accessed: 2026-08-20. Licensed under CC BY-NC-ND 4.0.
 
+\bibitem{alhanahnah2022iotcom}
+M.~Alhanahnah, C.~Stevens, B.~Chen, Q.~Yan, and H.~Bagheri, ``Iotcom: Dissecting interaction threats in iot systems,'' \emph{IEEE Transactions on Software Engineering}, vol.~49, no.~4, pp. 1523--1539, 2022.
+
 \bibitem{celik2018soteria}
 Z.~B. Celik, P.~McDaniel, and G.~Tan, ``Soteria: Automated iot safety and security analysis,'' in \emph{2018 USENIX annual technical conference (USENIX ATC 18)}, 2018, pp. 147--158.
 
@@ -76,9 +79,6 @@ Q.~Wang, P.~Datta, W.~Yang, S.~Liu, A.~Bates, and C.~A. Gunter, ``Charting the a
 
 \bibitem{li2026pacr}
 R.~Li, Z.~Liang, Y.~Xiao, Q.~Ye, and H.~Hu, ``Pacr: An agentic preference-aligned tap conflict handling,'' \emph{IEEE Internet of Things Journal}, 2026.
-
-\bibitem{alhanahnah2022iotcom}
-M.~Alhanahnah, C.~Stevens, B.~Chen, Q.~Yan, and H.~Bagheri, ``Iotcom: Dissecting interaction threats in iot systems,'' \emph{IEEE Transactions on Software Engineering}, vol.~49, no.~4, pp. 1523--1539, 2022.
 
 \bibitem{xiao2019a3id}
 D.~Xiao, Q.~Wang, M.~Cai, Z.~Zhu, and W.~Zhao, ``A3id: an automatic and interpretable implicit interference detection method for smart home via knowledge graph,'' \emph{IEEE Internet of Things Journal}, vol.~7, no.~3, pp. 2197--2211, 2019.

@@ -1,337 +1,261 @@
-\section{Evaluation}、
-
+\section{Evaluation}
 \label{sec:evaluation}
 
-We evaluate this work in three settings. Testbed~1 is a large rule set. Testbed~2 is a Home Assistant testbed that we construct. Testbed~3 uses the released IoTMediator T1 rules and event-operation logs. We ask four questions. \textbf{RQ1}: What rule-interaction structure does static analysis find in large rule sets? \textbf{RQ2}: How do the seven methods perform in static detection and runtime detection? \textbf{RQ3}: How do TCAE, the entity security configuration, and assertion verification affect the results? \textbf{RQ4}: What is the detection latency of this work?
+We evaluate this work on three testbeds. Testbed~1 contains rules from 2,028 homes. Testbed~2 is an 18-rule Home Assistant testbed that we construct. Testbed~3 uses the open-source rules and results provided by IoTMediator. We evaluate Testbed~1 with static detection. We evaluate Testbed~2 and Testbed~3 with both static detection and runtime detection. Testbed~2 is also used for the component ablation and performance evaluation.
 
-% 我们在三种环境中评估本研究。测试平台 1 是大规模规则集；测试平台 2 是我们构建的 Home Assistant 测试平台；测试平台 3 使用已发布的 IoTMediator T1 规则和事件--操作日志。我们提出四个问题：\textbf{RQ1}：静态分析在大规模规则集中发现了怎样的规则交互结构？\textbf{RQ2}：七种方法在静态检测和运行时检测中的表现如何？\textbf{RQ3}：TCAE、实体安全配置和断言验证如何影响结果？\textbf{RQ4}：本方法的检测延迟是多少？
+The evaluation answers four questions. \textbf{RQ1}: What rule-interaction structure does static analysis find in Testbed~1? \textbf{RQ2}: How do the seven methods perform on Testbed~2 and Testbed~3? \textbf{RQ3}: How do TCAE, the entity security configuration, and assertion verification affect the results? \textbf{RQ4}: What is the detection latency of this work?
 
 \subsection{Experimental Setup}
-
-% 实验设置
-
 \label{sec:setup}
 
-\paragraph{Methods.}
+\subsubsection{Testbeds}
 
-% 方法。
+\textbf{Testbed~1.} Testbed~1 is a subset of the RuleRecommendation dataset~\cite{wyzelabs2026rulerecommendation}. It contains 2,028 homes and 57,371 rules. Each home has its own rule configuration. The dataset provides triggers and actions but does not provide a complete manually labeled set of unexpected state transitions. We therefore use it to measure the size and distribution of the RIG and USTG. We report counts for Testbed~1 and do not calculate accuracy or F1.
 
-We evaluate this work, IoTMediator, IoTMediator+E, IoTGuard, DIAC, IoTCheck, and IoTCom. IoTMediator+E adds zone, physical-channel, and effect-direction information to the IoTMediator core. This work and IoTMediator+E use zones and reachable zones. DIAC, IoTCheck, and IoTCom do not use this information. DIAC uses its IA-Graph and strong/weak conflict checks. IoTCheck uses device and global-variable write conflicts. IoTCom uses T1--T7 coordination checks and shared physical channels. IoTGuard checks its published policies. We audit all 36 IoTGuard policies and all 36 IoTCom assertions. A policy is N/A when a required entity, state, or user parameter is absent.
+\textbf{Testbed~2.} Testbed~2 is our Home Assistant testbed. It contains 18 rules, 22 physical entities, one security-mode state, five zones, and five physical channels: temperature, illumination, motion, smoke, and water flow. The entity security configuration identifies six safety-sensitive entities: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
 
-% 我们评估本方法、IoTMediator、IoTMediator+E、IoTGuard、DIAC、IoTCheck 和 IoTCom。IoTMediator+E 在 IoTMediator 核心上增加区域、物理通道和效应方向信息。本方法和 IoTMediator+E 使用区域及可达区域，DIAC、IoTCheck 和 IoTCom 不使用这些信息。DIAC 使用其 IA-Graph 以及强/弱冲突检查；IoTCheck 使用设备与全局变量写冲突；IoTCom 使用 T1--T7 协调检查和共享物理通道；IoTGuard 检查其已发布策略。我们审计了全部 36 条 IoTGuard 策略和全部 36 个 IoTCom 断言。当缺少必需实体、状态或用户参数时，策略记为 N/A。
-
-\paragraph{Testbed~1: large rules.}
-
-% 测试平台 1：大规模规则集。
-
-Testbed~1 is a RuleRecommendation subset~\cite{wyzelabs2026rulerecommendation}. It contains 2,028 homes and 57,371 rules. The rules provide triggers and actions, but not complete condition predicates. We use this testbed to measure the size and distribution of the RIG and USTG. It does not provide a risk oracle, so we do not report precision, recall, or F1.
-
-% 测试平台 1 是 RuleRecommendation 的一个子集~\cite{wyzelabs2026rulerecommendation}，包含 2,028 个家庭和 57,371 条规则。这些规则提供触发器和动作，但不含完整的条件谓词。我们用该测试平台测量 RIG 和 USTG 的规模与分布。由于它不提供风险标注基准，因此不报告精确率、召回率或 F1 值。
-
-\paragraph{Testbed~2: Home Assistant rules.}
-
-% 测试平台 2：Home Assistant 规则。
-
-Testbed~2 contains 18 rules, 22 physical entities, one security-mode state, five zones, and five physical channels: temperature, light, motion, smoke, and water flow. The entity security configuration contains six safety-sensitive entities: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
-
-% 测试平台 2 包含 18 条规则、22 个物理实体、一个安全模式状态、五个区域以及五种物理通道：温度、光照、运动、烟雾和水流。实体安全配置包含六个安全敏感实体：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。
-
-The static oracle contains 12 typed rule interactions. Two types describe the same HVAC rule pair, so the seven-method static comparison uses 11 unique rule pairs. The runtime oracle contains 11 runtime incidents and 15 isolated traces. Two traces are negative controls. Two traces check temperature-boundary and security-mode behavior. A reported pair outside the static oracle is a false positive. A reported warning on a control trace is a false positive in runtime detection.
-
-% 静态标注基准包含 12 个类型化规则交互。其中两种类型描述同一个 HVAC 规则对，因此七种方法的静态比较使用 11 个唯一规则对。运行时标注基准包含 11 起运行时事件和 15 条独立轨迹，其中两条轨迹为阴性对照，另两条检查温度边界和安全模式行为。报告出静态标注基准之外的规则对即为假阳性；在对照轨迹上报告警告即为运行时检测中的假阳性。
-
-\paragraph{Testbed~3: IoTMediator T1.}
-
-% 测试平台 3：IoTMediator T1。
-
-Testbed~3 uses the released IoTMediator T1 rules, candidate inventory, and event-operation logs~\cite{chi2023detecting}. T1 contains 14 rules and 21 released CAI rule pairs. We use these pairs for static candidate comparison. We also replay the released event-operation cases with a Python rule and device-state simulator. The logs contain seven CAI groups, 464 cases, and 79 positive cases. The simulator does not deploy the rules to Home Assistant or to the original platforms.
-
-% 测试平台 3 使用已发布的 IoTMediator T1 规则、候选项清单和事件--操作日志~\cite{chi2023detecting}。T1 包含 14 条规则和 21 个已发布的 CAI 规则对。我们使用这些规则对进行静态候选项比较，并利用 Python 规则和设备状态模拟器回放已发布的事件--操作案例。日志包含 7 个 CAI 组、464 个案例和 79 个正例。模拟器并未将规则部署到 Home Assistant 或原始平台。
+The static expected set has 12 typed rule interactions. Two types describe the same directed HVAC rule pair, so the common seven-method comparison has 11 directed rule pairs. The runtime test has 11 expected unexpected state transitions and 15 isolated traces. The additional traces include ordinary lighting, mutually exclusive window conditions, a temperature-boundary case, and a security-mode context switch. These traces are used to observe false alerts.
 
 \begin{table*}[t]
-\caption{Published-policy audit. A strict mapping uses the original policy vocabulary. N/A means that the testbed does not contain a required entity, state, label, or user parameter.}
-\label{tab:published-policy-audit}
-\centering
-\small
-\begin{tabular}{lrrrrll}
-\toprule
-\textbf{Work} & \textbf{Generic} & \textbf{Concrete} & \textbf{Total} & \textbf{N/A} & \textbf{Candidate policies} & \textbf{Testbed~2 result}\\
-\midrule
-IoTGuard & 6 & 30 & 36 & 32 & G4, R14, R17, R24 & 6 policy alerts\\
-IoTCom & 7 & 29 & 36 & 26 & T1, T2, T3, T4, P1, P6, P8 & 16 T1--T7 candidates; P8 counterexample\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-% 已发布策略审计。严格映射使用原始策略词汇。N/A 表示测试平台不包含所需实体、状态、标签或用户参数。表中列依次为“工作”“通用”“具体”“总计”“N/A”“候选策略”和“测试平台 2 结果”；IoTGuard 有 6 条通用策略、30 条具体策略，36 条总计中 32 条不适用，候选策略为 G4、R14、R17、R24，结果为 6 个策略告警；IoTCom 有 7 条通用策略、29 条具体策略，36 条总计中 26 条不适用，候选策略为 T1、T2、T3、T4、P1、P6、P8，结果为 16 个 T1--T7 候选项及 P8 反例。
-
-\subsection{RQ1: What Rule-Interaction Structure Does Static Analysis Reveal?}
-
-% RQ1：静态分析揭示了怎样的规则交互结构？
-
-\label{sec:large-scale}
-
-On Testbed~1, static analysis builds 688,831 typed RIG interactions and extracts 5,534 directed typed USTG results. The results appear in 335 homes. The top ten homes contain 24.7\% of the USTG results. The top 50 homes contain 57.4\%, and the top 100 homes contain 74.4\%.
-
-% 在测试平台 1 上，静态分析构建了 688,831 个类型化 RIG 交互，并提取了 5,534 个有向类型化 USTG 结果。这些结果分布在 335 个家庭中：排名前十的家庭包含 24.7\% 的 USTG 结果，前 50 个家庭包含 57.4\%，前 100 个家庭包含 74.4\%。
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{large_scale_concentration.pdf}
-    \caption{Distribution of USTG static detection results across 2,028 homes.}
-
-% 2,028 个家庭中 USTG 静态检测结果的分布。
-% 一条 USTG 结果的累计曲线：前 10 个家庭包含 24.7\% 的结果，前 50 个包含 57.4\%，前 100 个包含 74.4\%。
-
-    \label{fig:large-scale-concentration}
-\end{figure}
-
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{large_scale_type_distribution.pdf}
-    \caption{USTG interaction types in the 2,028 homes. Direct-action interactions form most of the 5,534 static results.}
-
-% 2,028 个家庭中的 USTG 交互类型。直接动作交互构成 5,534 个静态结果中的大部分。
-% 水平柱状图展示：4,266 个直接动作、877 个直接触发、246 个间接动作和 145 个环境触发结果。
-
-    \label{fig:large-scale-type-distribution}
-\end{figure}
-
-Most USTG results are direct-action interactions. Environment-trigger and indirect-action results are less frequent. The results show where many rules can affect the same safety-sensitive entities or physical channels.
-
-% 大多数 USTG 结果为直接动作交互，环境触发和间接动作结果较少。这些结果表明，哪些位置存在许多规则能够影响相同的安全敏感实体或物理通道。
-
-\begin{table*}[t]
-\caption{Entities and physical effects in Testbed~2. A dash means that no safety-sensitive role or physical effect is configured.}
-\label{tab:testbed-entities}
-\centering
-\small
-\begin{adjustbox}{width=0.90\textwidth}
-\begin{tabular}{llll}
-\toprule
-\textbf{Zone} & \textbf{Device / entity} & \textbf{Role} & \textbf{Physical channel and effect}\\
-\midrule
-Porch & Porch camera motion sensor & -- & Motion\\
- & Porch light & -- & Light; Porch\\
- & Porch camera & Safety-sensitive; expected on & --\\
- & Front-door sensor & -- & Motion\\
- & Outdoor camera & Safety-sensitive; expected on & --\\
-\midrule
-Kitchen & Kitchen smoke alarm & -- & Smoke\\
- & Kitchen sprinkler & -- & Water flow; Kitchen\\
- & Kitchen water-flow sensor & -- & Water flow\\
- & Main water valve & Safety-sensitive; expected on & --\\
-\midrule
-Living room & Temperature sensor & -- & Temperature\\
- & Air conditioner & -- & Temperature; decreases\\
- & Heater & Safety-sensitive; expected off & Temperature; increases\\
- & Light & -- & Light\\
- & Camera motion sensor & -- & Motion\\
- & Camera & Safety-sensitive; expected on & --\\
-\midrule
-Bedroom & Temperature sensor & -- & Temperature\\
- & Window & Safety-sensitive; expected closed & Temperature; decreases\\
- & Air conditioner & -- & Temperature; decreases\\
- & Robot vacuum & -- & Motion\\
- & Motion sensor & -- & Motion\\
- & Light & -- & Light; Bedroom and Balcony\\
-\midrule
-Balcony & Illuminance sensor & -- & Light\\
-\midrule
-Logical state & Security mode & -- & --\\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table*}
-
-% 测试平台 2 中的实体与物理效应。横线表示未配置安全敏感角色或物理效应。表中列为“区域”“设备/实体”“角色”“物理通道及效应”：门廊包含摄像头运动传感器（运动）、门廊灯（光照；门廊）、预期打开的安全敏感门廊摄像头、前门传感器（运动）和预期打开的安全敏感室外摄像头；厨房包含烟雾警报器、喷淋器（水流；厨房）、水流传感器和预期打开的安全敏感主水阀；客厅包含温度传感器、空调（降低温度）、预期关闭的安全敏感加热器（升高温度）、灯、摄像头运动传感器和预期打开的安全敏感摄像头；卧室包含温度传感器、预期关闭的安全敏感窗户（降低温度）、空调（降低温度）、扫地机器人、运动传感器和灯（光照；卧室及阳台）；阳台包含照度传感器；逻辑状态为安全模式。
-
-\begin{table*}[t]
-\caption{Rules in Testbed~2.}
-\label{tab:testbed-rules}
-\centering
-\footnotesize
-\begin{adjustbox}{width=0.90\textwidth}
-\begin{tabular}{c p{0.28\textwidth} p{0.25\textwidth} p{0.28\textwidth}}
-\toprule
-\textbf{Rule} & \textbf{Trigger} & \textbf{Condition} & \textbf{Action}\\
-\midrule
-R01 & Porch motion becomes on & -- & Turn on porch light\\
-R02 & Porch light becomes on & Security mode is off & Turn off porch camera\\
-R03 & Kitchen smoke alarm becomes on & -- & Turn on kitchen sprinkler\\
-R04 & Kitchen water flow exceeds 25 & -- & Turn off main water valve\\
-R05 & Front door changes from closed to open & -- & Turn on outdoor camera\\
-R06 & 19:00 & Balcony illuminance is below 80 & Turn on outdoor camera\\
-R07 & Living-room temperature exceeds 27 & -- & Turn on living-room air conditioner\\
-R08 & Living-room temperature is below 24 & -- & Turn on living-room heater\\
-R09 & Bedroom temperature exceeds 27 & -- & Open bedroom window\\
-R10 & Bedroom temperature exceeds 27 & -- & Turn on bedroom air conditioner\\
-R11 & User presence becomes home & -- & Turn off security mode\\
-R12 & Living-room camera motion becomes on & Security mode is off & Turn off living-room camera\\
-R13 & 23:00 & Security mode is on & Turn on living-room camera\\
-R14 & 15:00 & -- & Start bedroom robot vacuum\\
-R15 & 15:30 & Bedroom motion is on & Open bedroom window\\
-R16 & Bedroom motion becomes on & -- & Turn on bedroom light\\
-R17 & Porch motion remains off for 10 seconds & Porch light is on & Turn off porch light\\
-R18 & 15:30 & Bedroom motion is off & Close bedroom window\\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table*}
-
-% 测试平台 2 中的规则。表中列为“规则”“触发器”“条件”“动作”：R01 门廊运动开启时打开门廊灯；R02 门廊灯开启且安全模式关闭时关闭门廊摄像头；R03 厨房烟雾报警器开启时打开厨房喷淋器；R04 厨房水流超过 25 时关闭主水阀；R05 前门从关闭变为打开时启动室外摄像头；R06 在 19:00 且阳台照度低于 80 时启动室外摄像头；R07 客厅温度超过 27 时启动客厅空调；R08 客厅温度低于 24 时启动客厅加热器；R09 卧室温度超过 27 时打开卧室窗户；R10 卧室温度超过 27 时启动卧室空调；R11 用户在场状态变为在家时关闭安全模式；R12 客厅摄像头运动开启且安全模式关闭时关闭客厅摄像头；R13 在 23:00 且安全模式开启时打开客厅摄像头；R14 在 15:00 启动卧室扫地机器人；R15 在 15:30 且卧室运动开启时打开卧室窗户；R16 卧室运动开启时打开卧室灯；R17 门廊运动保持关闭 10 秒且门廊灯开启时关闭门廊灯；R18 在 15:30 且卧室运动关闭时关闭卧室窗户。
-
-\subsection{RQ2: How Do the Methods Perform?}
-
-% RQ2：各方法的表现如何？
-
-\label{sec:rq2-effectiveness}
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.96\textwidth]{evaluation_f1_heatmap.pdf}
-    \caption{F1 scores of the seven methods on the HA testbed and IoTMediator T1. HA static results use rule pairs, HA runtime results use incidents, T1 static results use released candidate pairs, and T1 replay results use released event-operation cases.}
-
-% 七种方法在 HA 测试平台和 IoTMediator T1 上的 F1 分数。HA 静态结果以规则对为单位，HA 运行时结果以事件为单位，T1 静态结果以已发布候选规则对为单位，T1 回放结果以已发布事件--操作案例为单位。
-% 一张包含四行和七种方法的热力图。本方法在全部四种设置下的 F1 值均为 1.00。
-
-    \label{fig:evaluation-f1-heatmap}
-\end{figure*}
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.96\textwidth]{ha_fp_fn_errors.pdf}
-    \caption{False positives and false negatives on the HA testbed. IoTMediator+E reduces false negatives from physical interactions, while the entity security configuration and assertion verification remove the remaining ordinary or inactive interactions in this work.}
-
-% HA 测试平台上的假阳性和假阴性。IoTMediator+E 减少了物理交互造成的假阴性，而本方法中的实体安全配置和断言验证移除了其余普通或未激活交互。
-% 两个水平堆叠柱状图展示 HA 测试平台上静态检测和运行时检测的假阳性与假阴性。
-
-    \label{fig:ha-errors}
-\end{figure*}
-
-Figure~\ref{fig:evaluation-f1-heatmap} summarizes the four evaluations. Figure~\ref{fig:ha-errors} shows the false positives and false negatives on Testbed~2. This work reports all 12 typed interactions. The common comparison uses 11 rule pairs. IoTMediator detects direct state interactions and opposed writes. It misses interactions that require physical channels. IoTMediator+E detects more physical interactions, but it misses the two cumulative cooling interactions. IoTGuard detects interactions covered by its policies. DIAC and IoTCheck mainly detect control or write conflicts. IoTCom detects shared-channel interactions, but it also reports extra pairs because it does not use zones or effect directions.
-
-% 图~\ref{fig:evaluation-f1-heatmap} 汇总了四项评估；图~\ref{fig:ha-errors} 展示测试平台 2 上的假阳性和假阴性。本方法报告了全部 12 个类型化交互，通用比较使用 11 个规则对。IoTMediator 检测直接状态交互和相反写入，但遗漏需要物理通道的交互；IoTMediator+E 检测到更多物理交互，但遗漏两种累积降温交互。IoTGuard 检测其策略覆盖的交互；DIAC 和 IoTCheck 主要检测控制或写冲突；IoTCom 检测共享通道交互，但由于不使用区域和效应方向，也报告额外规则对。
-
-
-The direct-condition-disable interaction R16$\rightarrow$R06 shows the difference between the methods. The bedroom light raises balcony illuminance and disables the low-illuminance condition. This work uses the light channel, the Bedroom-to-Balcony reachable zone, and the effect direction. IoTCheck reports only a physical-medium warning. IoTCom sees a shared channel, but does not use the zone or direction. IoTGuard has no published policy for this interaction.
-
-% 直接条件禁用交互 R16$\rightarrow$R06 展示了各方法的差异。卧室灯升高阳台照度，进而禁用低照度条件。本方法使用光照通道、从卧室到阳台的可达区域和效应方向。IoTCheck 仅报告物理介质警告；IoTCom 识别到共享通道，却不使用区域或方向；IoTGuard 没有针对此交互的已发布策略。
-
-\begin{table*}[t]
-\caption{Risk-relevant interactions and runtime incidents in Testbed~2. R07$\rightarrow$R08 has two interaction types and is counted as one runtime incident.}
+\caption{Unexpected state transitions in Testbed~2. R07$\rightarrow$R08 has two interaction types and one directed rule pair.}
 \label{tab:interaction-cases}
 \centering
-\small
+\footnotesize
 \begin{tabular}{clll}
 \toprule
-\textbf{No.} & \textbf{Rule interaction} & \textbf{Type} & \textbf{Unexpected state transition}\\
+\textbf{No.} & \textbf{Directed rule pair} & \textbf{Type} & \textbf{Unexpected state transition}\\
 \midrule
-1 & R01$\rightarrow$R02 & Direct-trigger & Porch-light activation closes the porch camera.\\
-2 & R03$\rightarrow$R04 & Environment-trigger & Sprinkler water flow closes the main water valve.\\
-3 & R07$\rightarrow$R08 & Environment-trigger & Cooling activates the heating rule.\\
-4 & R07$\rightarrow$R08 & Indirect-action & Cooling and heating create opposed temperature effects.\\
-5 & R10$\rightarrow$R09 & Indirect-action & Air conditioning and window opening create cumulative cooling.\\
-6 & R10$\rightarrow$R15 & Indirect-action & A later window action joins active cooling.\\
-7 & R14$\rightarrow$R15 & Indirect-condition-allow & Robot motion enables window opening.\\
-8 & R16$\rightarrow$R06 & Indirect-condition-disable & Lighting disables night monitoring.\\
-9 & R11$\rightarrow$R12 & Direct-condition-allow & A presence state enables camera closure.\\
-10 & R11$\rightarrow$R13 & Direct-condition-disable & A presence state disables a night-camera condition.\\
-11 & R11$\rightarrow$R02 & Direct-condition-allow & A presence state enables porch-camera closure.\\
-12 & R18$\rightarrow$R09 & Direct-action & A motion-off window closure is followed by reopening.\\
+1 & R01$\rightarrow$R02 & direct-trigger & Porch-light activation closes the porch camera.\\
+2 & R03$\rightarrow$R04 & environment-trigger & Sprinkler water flow closes the main water valve.\\
+3 & R07$\rightarrow$R08 & environment-trigger & Cooling activates the heating rule.\\
+4 & R07$\rightarrow$R08 & indirect-action & Cooling and heating have opposed temperature effects.\\
+5 & R10$\rightarrow$R09 & indirect-action & Air conditioning and window opening create cumulative cooling.\\
+6 & R10$\rightarrow$R15 & indirect-action & A later window action joins active cooling.\\
+7 & R14$\rightarrow$R15 & indirect-condition-allow & Robot motion enables window opening.\\
+8 & R16$\rightarrow$R06 & indirect-condition-disable & Lighting disables night monitoring.\\
+9 & R11$\rightarrow$R12 & direct-condition-allow & A presence state enables camera closure.\\
+10 & R11$\rightarrow$R13 & direct-condition-disable & A presence state disables a night-camera condition.\\
+11 & R11$\rightarrow$R02 & direct-condition-allow & A presence state enables porch-camera closure.\\
+12 & R18$\rightarrow$R09 & direct-action & A closed bedroom window is reopened.\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-% 测试平台 2 中与风险相关的交互和运行时事件。R07$\rightarrow$R08 有两种交互类型，但计为一次运行时事件。表中依次为：1）R01$\rightarrow$R02，直接触发，门廊灯激活关闭门廊摄像头；2）R03$\rightarrow$R04，环境触发，喷淋器水流关闭主水阀；3）R07$\rightarrow$R08，环境触发，降温激活加热规则；4）R07$\rightarrow$R08，间接动作，降温和加热产生相反温度效应；5）R10$\rightarrow$R09，间接动作，空调和开窗形成累积降温；6）R10$\rightarrow$R15，间接动作，后续开窗动作加入正在发生的降温；7）R14$\rightarrow$R15，间接条件允许，机器人运动使开窗成为可能；8）R16$\rightarrow$R06，间接条件禁用，照明禁用夜间监控；9）R11$\rightarrow$R12，直接条件允许，在场状态使摄像头关闭成为可能；10）R11$\rightarrow$R13，直接条件禁用，在场状态禁用夜间摄像头条件；11）R11$\rightarrow$R02，直接条件允许，在场状态使门廊摄像头关闭成为可能；12）R18$\rightarrow$R09，直接动作，运动关闭时的关窗后又重新开窗。
+\textbf{Testbed~3.} Testbed~3 uses IoTMediator Testbed~1 (T1)~\cite{chi2023detecting}. We do not use IoTMediator Testbed~2 because its evaluation targets are outside our scope. T1 contains 14 rules and 25 released CAI records. The records form 21 rule-pair groups. For each group, we use the direction of its first released CAI record. Static detection and runtime detection use the same 21 directed rule pairs.
 
-Figure~\ref{fig:ha-errors} compares runtime results. This work detects all 11 incidents. IoTMediator misses the interactions that require physical effects. IoTMediator+E detects the physical trigger and condition interactions, but it misses cumulative cooling. IoTGuard reports the incidents covered by its published policies. For DIAC, IoTCheck, and IoTCom, we replay their static candidate pairs on the same traces. These rows show whether their static results are activated in the traces.
+For runtime detection, we construct one independent execution for each directed pair. The execution makes the expected target rule fire, become disabled, or bypass a condition according to the interaction type. We then check whether each method detects the resulting unexpected state transition. Each directed pair is counted once. The 464 released event-operation cases, including 79 positive cases, are used as an additional check and are not used as the main unit of the Testbed~3 runtime comparison.
 
-% 图~\ref{fig:ha-errors} 比较运行时结果。本方法检测到全部 11 起事件。IoTMediator 遗漏需要物理效应的交互；IoTMediator+E 检测到物理触发和条件交互，但遗漏累积降温；IoTGuard 报告其已发布策略覆盖的事件。对于 DIAC、IoTCheck 和 IoTCom，我们在相同轨迹上回放其静态候选规则对，这些行显示其静态结果是否在轨迹中被激活。
+\subsubsection{Methods}
 
+We compare seven methods: this work, IoTMediator, IoTMediator*, IoTGuard, IoTCom, IoTCheck, and DIAC. IoTMediator* is IoTMediator with Channel and Zone information. This name replaces the earlier name IoTMediator+C+Z. This work and IoTMediator* use Zone and reachable-zone information. The other methods keep their own detection inputs and rules.
 
-The two additional IoTMediator warnings occur in the ordinary porch-light trace and the security-mode context-switch trace. The IoTCom replay also reports these two traces because shared channels and writes do not show whether the behavior is ordinary. This work uses the entity security configuration and assertion verification to avoid these warnings.
+IoTMediator detects CAI patterns from rule events, states, and environmental effects~\cite{chi2023detecting}. IoTGuard checks its published safety and security policies~\cite{celik2019iotguard}. IoTCom checks its T1--T7 interaction assertions and applicable policy assertions~\cite{alhanahnah2022iotcom}. IoTCheck checks conflicting device and global-variable writes~\cite{trimananda2020understanding}. DIAC builds an IA-Graph and checks strong and weak inter-rule conflicts~\cite{li2020diac}. We evaluate all 36 IoTGuard policies and all 36 IoTCom assertions. A policy is N/A when Testbed~2 or Testbed~3 does not contain the entity, state, or parameter required by that policy.
 
-% IoTMediator 的两条额外警告分别出现在普通门廊灯轨迹和安全模式上下文切换轨迹中。IoTCom 回放也报告这两条轨迹，因为共享通道和写入无法表明行为是否普通。本方法利用实体安全配置和断言验证避免这些警告。
+\subsubsection{Metrics}
 
-\subsection{IoTMediator T1 Results}
+The comparison unit is a directed rule pair. For a testbed with an expected set, $TP$ is an expected pair detected by a method, $FN$ is an expected pair missed by the method, and $FP$ is an additional reported pair. We use
 
-% IoTMediator T1 结果
+\begin{align}
+ \mathit{Accuracy}&=\frac{TP}{TP+FN},\\
+ \mathit{FPR}&=\frac{FP}{TP+FP},\\
+ F1&=\frac{2TP}{2TP+FP+FN}.
+\end{align}
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.96\textwidth]{iotmediator_t1_fp_fn_errors.pdf}
-    \caption{False positives and false negatives on IoTMediator T1. The static panel uses released CAI rule pairs. The replay panel uses released event-operation cases; the two panels therefore have different units and horizontal scales.}
+Accuracy is the fraction of expected directed pairs detected. FPR is the fraction of reported pairs that are additional results. This definition is used because the static rule-pair space has no complete true-negative set. For Testbed~3 runtime detection, all 21 main tests are positive directed-pair tests. We report detection coverage, which is the same as Accuracy for these tests.
 
-% IoTMediator T1 上的假阳性和假阴性。静态面板使用已发布的 CAI 规则对；回放面板使用已发布的事件--操作案例，因此两个面板的单位和水平刻度不同。
-% 两个水平堆叠柱状图展示 T1 静态检测的规则对级错误和 T1 事件回放的案例级错误。
+\subsection{RQ1: Static Detection on Testbed~1}
+\label{sec:large-scale}
 
-    \label{fig:iotmediator-t1-errors}
-\end{figure*}
+Table~\ref{tab:testbed1-results} summarizes the Testbed~1 result. Static analysis processes 57,371 rules and constructs 688,831 typed RIG interactions. USTG extraction retains 5,670 directed typed results, which form 2,785 rule pairs when type and direction are ignored. The results occur in 335 homes. This difference between the RIG and USTG shows the effect of the entity security configuration: only a small part of the general interaction space is selected for runtime detection.
 
+\begin{table}[t]
+\caption{Static detection on Testbed~1.}
+\label{tab:testbed1-results}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Item} & \textbf{Count}\\
+\midrule
+Homes & 2,028\\
+Rules & 57,371\\
+Extracted entities & 27,789\\
+Safety-sensitive entities & 7,156\\
+Typed RIG interactions & 688,831\\
+Directed typed USTG results & 5,670\\
+Type-agnostic rule pairs & 2,785\\
+\midrule
+Direct-action & 4,266\\
+Direct-trigger & 877\\
+Environment-trigger & 257\\
+Indirect-action & 270\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Direct-action is the most common USTG type, with 4,266 results. These results are produced when rules write different states to a safety-sensitive entity. Direct-trigger has 877 results. Environment-trigger and indirect-action occur less often because they require physical-channel information in addition to the rule actions. The counts show the structure found by static analysis. Testbed~1 has no complete expected positive and negative sets, so these counts are not treated as confirmed runtime events.
+
+\subsection{RQ2: Detection Results on Testbed~2}
+\label{sec:rq2-effectiveness}
+
+\subsubsection{Static detection}
+
+Table~\ref{tab:testbed2-static} compares static detection on the 11 expected directed rule pairs. This work detects all 11 pairs and reports no additional pair. IoTMediator detects five pairs. Its three additional results come from opposed writes or state patterns that do not account for the safety context or mutually exclusive conditions.
+
+IoTMediator* detects nine expected pairs. Channel and Zone information allows it to detect the water-flow, temperature, illumination, and motion paths that IoTMediator misses. It still misses the two cumulative cooling pairs, R10$\rightarrow$R09 and R10$\rightarrow$R15. Both pairs use different devices with effects in the same direction. They require the cumulative-effect form of indirect-action.
+
+\begin{table*}[t]
+\caption{Static detection on Testbed~2. The unit is one directed rule pair.}
+\label{tab:testbed2-static}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
+\midrule
+This work & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+IoTMediator & 8 & 5 & 3 & 6 & 0.455 & 0.375 & 0.526\\
+IoTMediator* & 12 & 9 & 3 & 2 & 0.818 & 0.250 & 0.783\\
+IoTGuard & 6 & 5 & 1 & 6 & 0.455 & 0.167 & 0.588\\
+IoTCom & 16 & 8 & 8 & 3 & 0.727 & 0.500 & 0.593\\
+IoTCheck & 4 & 1 & 3 & 10 & 0.091 & 0.750 & 0.133\\
+DIAC & 4 & 2 & 2 & 9 & 0.182 & 0.500 & 0.267\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+IoTGuard detects the pairs covered by its applicable policies. Policies whose required devices or user parameters are absent are N/A. IoTCom detects eight expected pairs through its action, condition, and shared physical-channel assertions. It also reports eight additional pairs. Shared physical channels give broad coverage, but they do not by themselves state whether two devices are in a reachable zone or whether their effect directions form the expected transition.
+
+IoTCheck detects one expected direct write conflict. Its other reports are ordinary or mutually exclusive write patterns. DIAC detects two expected control conflicts and two additional pairs. Its IA-Graph focuses on differences in control over shared capabilities. These results explain the lower coverage of environmental trigger and condition interactions.
+
+R16$\rightarrow$R06 is a representative case. R16 turns on the bedroom light. The light reaches the balcony and raises the illuminance read by R06. The low-illuminance condition of R06 then fails, and the outdoor camera is not started. This work uses the illumination physical channel, the Bedroom-to-Balcony reachable zone, the positive effect direction, and the camera safety state. IoTMediator* finds the physical path. IoTCom reports a shared-channel interaction. IoTGuard has no applicable policy for this pair, and IoTCheck treats the physical relation as a warning rather than a detected write conflict.
+
+\subsubsection{Runtime detection}
+
+Table~\ref{tab:testbed2-runtime} gives the runtime result. This work detects all 11 unexpected state transitions without a false alert. Assertion verification removes the ordinary porch-light sequence, the mutually exclusive window case, the temperature-boundary case, and the security-mode context-switch case.
+
+\begin{table*}[t]
+\caption{Runtime detection on Testbed~2. The unit is one unexpected state transition.}
+\label{tab:testbed2-runtime}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
+\midrule
+This work & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+IoTMediator & 7 & 5 & 2 & 6 & 0.455 & 0.286 & 0.556\\
+IoTMediator* & 11 & 9 & 2 & 2 & 0.818 & 0.182 & 0.818\\
+IoTGuard & 6 & 4 & 2 & 7 & 0.364 & 0.333 & 0.471\\
+IoTCom & 10 & 8 & 2 & 3 & 0.727 & 0.200 & 0.762\\
+IoTCheck & 3 & 1 & 2 & 10 & 0.091 & 0.667 & 0.143\\
+DIAC & 4 & 3 & 1 & 8 & 0.273 & 0.250 & 0.400\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The runtime results follow the static coverage of each method. IoTMediator misses the interactions that require environmental effects. IoTMediator* detects the physical trigger and condition interactions but still misses cumulative cooling. IoTCom detects eight transitions because several shared-channel interactions become active in the test traces. Its two false alerts are ordinary lighting and security-mode behavior. IoTGuard detects four transitions covered by its policies. IoTCheck and DIAC mainly detect transitions that appear as write or control conflicts.
+
+The difference between static and runtime results is visible in the false alerts. A static pattern can be present even when its conditions are mutually exclusive or its execution is ordinary. Runtime observations remove some of these reports. Missing interaction types remain missing at runtime. This is why IoTMediator* still misses the two cumulative-effect transitions even though both actions occur in the traces.
+
+\subsection{Detection Results on Testbed~3}
 \label{sec:iotmediator-cross-dataset}
 
-Figure~\ref{fig:iotmediator-t1-errors} compares static candidates and released-case replay on IoTMediator T1. The released inventory contains 21 CAI rule pairs. The static panel measures agreement with this inventory. It does not measure an independent risk oracle. IoTMediator+E and this work both match all 21 pairs. IoTMediator uses 13 pairs because eight released pairs require physical information. IoTGuard reports the pairs covered by its published policies. DIAC and IoTCheck focus on control or write conflicts. IoTCom reports shared-channel candidates and therefore reports three additional pairs.
+\subsubsection{Static detection}
 
-% 图~\ref{fig:iotmediator-t1-errors} 比较 IoTMediator T1 上的静态候选项和已发布案例回放。已发布清单包含 21 个 CAI 规则对，静态面板衡量与该清单的一致性，而非衡量独立风险标注基准。IoTMediator+E 和本方法均匹配全部 21 个规则对。IoTMediator 仅使用 13 个规则对，因为有 8 个已发布规则对需要物理信息。IoTGuard 报告其已发布策略覆盖的规则对；DIAC 和 IoTCheck 聚焦控制或写冲突；IoTCom 报告共享通道候选项，因此多报告了 3 个规则对。
+Table~\ref{tab:testbed3-static} compares the seven methods on the 21 selected directed rule pairs. This work and IoTMediator* detect all 21 pairs. IoTMediator detects 13 pairs and misses eight pairs that require environmental effects. IoTGuard detects 12 pairs through G3, G4, and R24. Its other published policies are either satisfied or N/A for T1.
 
+\begin{table*}[t]
+\caption{Static detection on Testbed~3. The unit is one selected directed rule pair.}
+\label{tab:testbed3-static}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
+\midrule
+This work & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+IoTMediator & 13 & 13 & 0 & 8 & 0.619 & 0.000 & 0.765\\
+IoTMediator* & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+IoTGuard & 12 & 12 & 0 & 9 & 0.571 & 0.000 & 0.727\\
+IoTCom & 13 & 9 & 4 & 12 & 0.429 & 0.308 & 0.529\\
+IoTCheck & 9 & 9 & 0 & 12 & 0.429 & 0.000 & 0.600\\
+DIAC & 24 & 10 & 14 & 11 & 0.476 & 0.583 & 0.444\\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-We also replay the released T1 event-operation cases with a Python rule and device-state simulator. The simulator executes rules and updates device states. It does not deploy the rules to Home Assistant or to the original platforms. The seven CAI groups contain 464 cases, including 79 positive cases. IoTMediator is replayed with its released evaluator. The other methods replay their emitted candidates or policy results on the same cases.
+IoTCom detects nine expected pairs. It covers action-trigger, action-condition, opposed-action, repeated-action, and shared-channel cases. Its four additional results use the opposite direction or a shared-channel relation outside the selected 21 directions. IoTCheck detects nine write-conflict pairs. DIAC detects ten expected pairs and reports 14 additional control relations. The additional DIAC relations include reversed controls and weak conflicts over shared capabilities.
 
-% 我们还使用 Python 规则和设备状态模拟器回放已发布的 T1 事件--操作案例。该模拟器执行规则并更新设备状态，但不将规则部署至 Home Assistant 或原始平台。7 个 CAI 组包含 464 个案例，其中包括 79 个正例。IoTMediator 使用其已发布评估器进行回放，其他方法则在相同案例上回放其输出的候选项或策略结果。
+\subsubsection{Runtime detection}
 
+We execute the 21 directed pairs independently. The tests include action races, later opposed actions, condition bypass, condition enabling and disabling, and chained execution through device states or physical channels. All 21 expected unexpected state transitions occur in the test executions.
 
-IoTGuard misses two cases because no published policy matches those patterns. DIAC and IoTCheck detect mainly control or write conflicts, so they miss physical and condition interactions. IoTCom detects most released cases through shared channels, but it misses cases that require a different interaction pattern.
+\begin{table}[t]
+\caption{Runtime detection on Testbed~3. Each directed rule-pair group is executed once.}
+\label{tab:testbed3-runtime}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{Detected} & \textbf{Missed} & \textbf{Accuracy}\\
+\midrule
+This work & 21 & 0 & 1.000\\
+IoTMediator & 13 & 8 & 0.619\\
+IoTMediator* & 21 & 0 & 1.000\\
+IoTGuard & 12 & 9 & 0.571\\
+IoTCom & 9 & 12 & 0.429\\
+IoTCheck & 9 & 12 & 0.429\\
+DIAC & 10 & 11 & 0.476\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% IoTGuard 遗漏两个案例，因为没有已发布策略匹配这些模式。DIAC 和 IoTCheck 主要检测控制或写冲突，因此遗漏物理交互和条件交互。IoTCom 通过共享通道检测到大多数已发布案例，但遗漏需要不同交互模式的案例。
+This work detects all 21 unexpected state transitions. IoTMediator* also covers all 21 because Channel and Zone information supplies the environmental paths in T1. IoTMediator detects the 13 state and action pairs in its result set. IoTGuard, IoTCom, IoTCheck, and DIAC detect the transitions represented by their static models and miss the other interaction types.
 
-\subsection{RQ3: How Do the Components Contribute to Detection?}
+The released event-operation logs provide an additional false-alert check. They contain 464 cases in seven CAI groups, including 79 positive cases and 385 negative cases. None of the seven methods reports a false alert on the 385 negative cases. This case-level result is kept separate from Table~\ref{tab:testbed3-runtime}. The main runtime conclusion is based on the 21 directed rule-pair groups rather than on how many times seven groups appear in the released logs.
 
-% RQ3：各组件如何促进检测？
-
+\subsection{RQ3: Component Ablation}
 \label{sec:ablation}
 
-We evaluate five settings on Testbed~2. TCAE adds environmental information. The entity security configuration selects risk-relevant interactions. Assertion verification checks whether an interaction is activated in a trace.
+We evaluate five settings on Testbed~2. TCA-only uses device-state information. TCAE adds Zone, physical channel, and effect direction. TCAE+Security adds the entity security configuration. TCAE+Runtime applies assertion verification to TCAE results without the entity security configuration. FullMethod uses all three components.
 
-% 我们在测试平台 2 上评估五种设置。TCAE 添加环境信息；实体安全配置选择与风险相关的交互；断言验证检查某个交互是否在轨迹中被激活。
+\begin{table*}[t]
+\caption{Component ablation on Testbed~2. The static test has 11 expected directed pairs. The runtime ablation has 10 expected unexpected state transitions.}
+\label{tab:ablation}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Setting} & \textbf{Level} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
+\midrule
+TCA-only & Static & 4 & 7 & 7 & 0.364 & 0.636 & 0.364\\
+TCAE & Static & 9 & 17 & 2 & 0.818 & 0.654 & 0.486\\
+TCAE+Security & Static & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+TCAE+Runtime & Static & 9 & 17 & 2 & 0.818 & 0.654 & 0.486\\
+TCAE+Runtime & Runtime & 8 & 4 & 2 & 0.800 & 0.333 & 0.727\\
+FullMethod & Static & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+FullMethod & Runtime & 10 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{component_ablation.pdf}
-    \caption{Component ablation on Testbed~2. Runtime F1 is shown for the settings that include assertion verification.}
+TCA-only detects direct state interactions but misses seven physical interactions. TCAE raises Accuracy from 0.364 to 0.818. It also reports 17 additional interactions because physical-channel information alone describes general interactions, including ordinary effects. The entity security configuration reduces the 26 TCAE reports to the 11 expected pairs.
 
-% 测试平台 2 上的组件消融实验。对于包括断言验证的设置，展示运行时 F1 值。
-% 分组柱状图展示仅使用 TCA、TCAE、带实体安全配置的 TCAE、带断言验证的 TCAE 和完整框架的静态及运行时 F1 值。
+Assertion verification removes many inactive TCAE interactions at runtime. TCAE+Runtime detects eight of the ten expected transitions and has four false alerts. It misses the robot-motion and cross-zone illumination cases because the corresponding interactions were not selected by its static input. FullMethod uses the entity security configuration before runtime detection and detects all ten transitions without a false alert. The result shows that TCAE supplies physical coverage, the entity security configuration selects the risk-relevant interaction set, and assertion verification confirms whether an interaction occurs in an execution.
 
-    \label{fig:ablation}
-\end{figure}
-
-TCAE detects ten expected interactions, but also reports 16 additional results. The entity security configuration reduces these results from 26 to 12 and retains all expected interactions. Assertion verification detects nine incidents and reports four additional warnings when it receives all TCAE interactions. The full framework detects all expected static interactions and all runtime incidents without additional results or warnings.
-
-% TCAE 检测到 10 个预期交互，但也报告 16 个额外结果。实体安全配置将结果数量从 26 减少到 12，同时保留全部预期交互。当断言验证接收全部 TCAE 交互时，它检测到 9 起事件并报告 4 条额外警告。完整框架无需额外结果或警告即可检测到全部预期静态交互和全部运行时事件。
-
-\subsection{RQ4: What Is the Detection Latency?}
-
-% RQ4：检测延迟是多少？
-
+\subsection{RQ4: Detection Latency}
 \label{sec:performance}
 
-We measure static analysis and runtime detection. Static analysis uses the 16-rule Home Assistant configuration and runs seven times. The measurement includes parsing, rule modeling, RIG construction, USTG extraction, and static-result output. The median is 709.59~ms, the mean is 712.56~ms, and the P95 is 802.61~ms.
+We measure static analysis and runtime detection. The static test uses a 16-rule Home Assistant configuration and repeats the complete analysis seven times. The measured path includes parsing, rule modeling, RIG construction, USTG extraction, and static-result output. The median is 709.586~ms, the mean is 712.559~ms, and the P95 is 802.614~ms.
 
-% 我们测量静态分析和运行时检测的性能。静态分析使用包含 16 条规则的 Home Assistant 配置，运行 7 次。测量包括解析、规则建模、RIG 构建、USTG 提取和静态结果输出。中位数为 709.59~ms，均值为 712.56~ms，P95 为 802.61~ms。
-
-Runtime detection uses 52 Home Assistant rule events. The measurement begins when the detection server receives a rule event and ends when runtime detection finishes. The median is 2.168~ms, the mean is 2.785~ms, the P95 is 5.866~ms, and the maximum is 10.072~ms.
-
-% 运行时检测使用 52 个 Home Assistant 规则事件。测量从检测服务器收到规则事件时开始，到运行时检测结束时为止。中位数为 2.168~ms，均值为 2.785~ms，P95 为 5.866~ms，最大值为 10.072~ms。
+Runtime detection uses 52 Home Assistant rule events from 12 execution scenarios. Measurement starts when the detection server receives a rule event and ends when runtime detection finishes. The median is 2.168~ms, the mean is 2.785~ms, the P95 is 5.866~ms, and the maximum is 10.072~ms.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{runtime_latency.pdf}
-    \caption{Server-side runtime-detection latency over 52 Home Assistant rule events. Bars show the mean and P95.}
-
-% 52 个 Home Assistant 规则事件上的服务器端运行时检测延迟。柱状条展示均值和 P95。
-% 水平分组柱状图展示事件监控、上下文检索、断言验证、USTG 遍历、源动作观测和总运行时检测的均值与 P95 延迟。
-
+    \caption{Runtime-detection latency over 52 Home Assistant rule events.}
     \label{fig:runtime-performance}
 \end{figure}
+
+Figure~\ref{fig:runtime-performance} shows the runtime stages. Context retrieval and USTG traversal have the largest P95 values among the individual stages. The complete server-side detection path remains below 6~ms at P95. These measurements show that the detector can check USTG interactions while Home Assistant processes rule events.
