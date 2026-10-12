@@ -1,78 +1,141 @@
 \section{Design}
+
+% 方案设计
+
 \label{sec:design}
 
 \subsection{Overview}
+
+% 概述
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{overall.png}
     \caption{Overall architecture of our approach.}
+
+% 本方法的总体架构。
+
     \label{fig:architecture}
 \end{figure}
 
 Figure~\ref{fig:architecture} shows the overall architecture. The approach has two stages: Static Analysis and Runtime Detection.
 
+% 图~\ref{fig:architecture} 展示了总体架构。该方法包括两个阶段：静态分析和运行时检测。
+
 Static Analysis starts from Rule Configuration and Physical Channel Configuration. Rule Configuration describes the trigger, conditions, and actions of each rule. Physical Channel Configuration describes Zones, reachable Zones, physical channels, and effect directions. Rule Modeling combines these inputs into TCAE records. RIG Construction identifies typed rule interactions from the TCAE records. Entity Security Configuration identifies safety-sensitive entities and their expected states. USTG Extraction uses this configuration to select the RIG interactions that can move a safety-sensitive entity or protection function away from its expected state.
+
+% 静态分析以规则配置和物理通道配置为输入。规则配置描述每条规则的触发器、条件和动作；物理通道配置描述区域、可达区域、物理通道和效应方向。规则建模将这些输入组合为 TCAE 记录，RIG 构建从 TCAE 记录中识别类型化规则交互。实体安全配置识别安全敏感实体及其预期状态；USTG 提取利用该配置，选择可能使安全敏感实体或保护功能偏离预期状态的 RIG 交互。
 
 The resulting USTG is passed to Runtime Detection. Runtime Event Monitoring observes rule events and device states for the interactions in the USTG. Assertion Verification checks whether a stored USTG interaction is active in the current execution. If the assertion holds, UST Reporting records the rules, interaction type, device or physical-channel evidence, and the observed state transition. The final result is a detected UST and its reviewable report.
 
+% 得到的 USTG 被传递至运行时检测。运行时事件监控观测 USTG 中交互对应的规则事件和设备状态；断言验证检查已存储的 USTG 交互是否在当前执行中被激活。若断言成立，UST 报告将记录相关规则、交互类型、设备或物理通道证据以及观测到的状态转换。最终结果为检测到的 UST 及其可审查报告。
+
 \subsection{Static Analysis}
 
+% 静态分析
+
 \subsubsection{Rule Modeling}
+
+% 规则建模
+
 \label{sec:tcae}
 
 \paragraph{TCA information.}
 
+% TCA 信息。
+
 A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) information. Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. The platform evaluates $C_i$ after $T_i$ occurs and executes $A_i$ when all required conditions hold.
+
+% 智能家居规则通常由“触发器--条件--动作”（TCA）信息表示。令 $\mathcal{R}$ 为规则集合，一条规则 $r_i\in\mathcal{R}$ 包含触发器 $T_i$、条件集合 $C_i$ 和动作集合 $A_i$。平台在 $T_i$ 发生后对 $C_i$ 求值，并在全部所需条件成立时执行 $A_i$。
 
 The rule parser reads this information from the platform configuration. For a state trigger or condition, it records the entity, operator, and required value. For a numeric trigger or condition, it also records the threshold. For an action, it records the target entity, service, parameters, and post-state. Time triggers are kept as time predicates. This representation preserves the information needed to compare a source action with a target trigger, condition, or action.
 
+% 规则解析器从平台配置中读取这些信息。对于状态触发器或条件，它记录实体、运算符和所需值；对于数值触发器或条件，还记录阈值；对于动作，记录目标实体、服务、参数和后置状态。时间触发器保留为时间谓词。该表示保留了将源动作与目标触发器、条件或动作进行比较所需的信息。
+
 TCA information describes direct device-state dependencies. It does not describe how an action changes temperature, illumination, humidity, motion, smoke, water flow, or another physical quantity. We add this information to the rule model.
+
+% TCA 信息描述直接的设备状态依赖关系，但不描述动作如何改变温度、光照强度、湿度、运动、烟雾、水流或其他物理量。我们将这些信息加入规则模型。
 
 \paragraph{TCAE information.}
 
+% TCAE 信息。
+
 We represent each rule as
+
+% 我们将每条规则表示为
 
 \begin{equation}
  r_i=\langle T_i,C_i,A_i,E_i^T,E_i^C,E_i^A\rangle,
 \label{eq:tcae}
 \end{equation}
 
+% 其中，$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别包含触发器、条件和动作的环境信息。一个环境属性表示为
+
 where $E_i^T$, $E_i^C$, and $E_i^A$ contain the environmental information of the trigger, conditions, and actions. An environmental attribute is
+
+% 其中，$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别包含触发器、条件和动作的环境信息。一个环境属性表示为
 
 \begin{equation}
  e=\langle z,\chi,\pi\rangle,
 \label{eq:environment}
 \end{equation}
 
+% 其中，$z$ 为区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。动作使物理量增加时方向为正，使物理量减小时方向为负。例如，加热器具有正向温度效应，空调具有负向温度效应；灯具有正向光照强度效应，喷淋器具有正向水流效应。
+
 where $z$ is a zone or a reachable zone, $\chi$ is a physical channel, and $\pi$ is the effect direction. The direction is positive when the action increases the physical quantity and negative when it decreases the quantity. For example, a heater has a positive temperature effect, while an air conditioner has a negative temperature effect. A light has a positive illumination effect. A sprinkler has a positive water-flow effect.
+
+% 其中，$z$ 为区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。动作使物理量增加时方向为正，使物理量减小时方向为负。例如，加热器具有正向温度效应，空调具有负向温度效应；灯具有正向光照强度效应，喷淋器具有正向水流效应。
 
 The zone states where an entity is placed. A reachable zone states where its effect can be observed. The two can be the same. They can also differ. For example, a bedroom light may also affect an illuminance sensor on a nearby balcony. The reachable-zone information records this deployment fact without requiring a calibrated physical-effect magnitude.
 
+% 区域描述实体所在的位置，可达区域描述其效应可被观测到的位置。两者可以相同，也可以不同。例如，卧室灯还可能影响邻近阳台上的照度传感器。可达区域信息记录这一部署事实，而无需经校准的物理效应幅度。
+
 For a trigger or condition $x$, $\mathsf{state}(x)$ denotes its required device state and $\mathsf{env}(x)$ denotes its environmental requirement. For an action $a$, $\mathsf{post}(a)$ denotes the direct post-state and $\mathsf{env}(a)$ denotes its environmental effect. We write $e\rightsquigarrow x$ when an effect has a reachable zone, physical channel, and direction that support $x$. We write $e\dashv x$ when the effect has the required zone and channel but changes the quantity in the opposite direction.
+
+% 对于触发器或条件 $x$，$\mathsf{state}(x)$ 表示其所需设备状态，$\mathsf{env}(x)$ 表示其环境要求。对于动作 $a$，$\mathsf{post}(a)$ 表示直接后置状态，$\mathsf{env}(a)$ 表示其环境效应。当一个效应具有支持 $x$ 的可达区域、物理通道和方向时，记为 $e\rightsquigarrow x$；当该效应具有所需区域和通道、但以相反方向改变物理量时，记为 $e\dashv x$。
 
 The deployment information can be revised when a device is moved, a wall or opening changes the reachable area, or a rule is added. The update changes the corresponding TCAE attributes. It does not require retraining the detector.
 
+% 当设备被移动、墙体或开口改变可达范围，或新增规则时，部署信息可以修改。更新会改变相应的 TCAE 属性，而无需重新训练检测器。
+
 \paragraph{Modeling example.}
+
+% 建模示例。
 
 Consider two rules. Rule A turns on a bedroom light when bedroom motion is detected. Rule B starts an outdoor camera at 19:00 when balcony illuminance is below a threshold. The TCA fields do not connect the light and the illuminance sensor because they are different entities. The TCAE action field of Rule A contains $\langle\textit{Bedroom/Balcony},\textit{illumination},+\rangle$. The condition field of Rule B contains $\langle\textit{Balcony},\textit{illumination},-\rangle$. These fields show that Rule A can make Rule B's condition false.
 
+% 考虑两条规则。规则 A 在检测到卧室运动时打开卧室灯；规则 B 在 19:00 且阳台照度低于阈值时启动室外摄像头。由于灯和照度传感器是不同实体，TCA 字段不会将它们关联起来。规则 A 的 TCAE 动作字段包含 $\langle\textit{Bedroom/Balcony},\textit{illumination},+\rangle$，规则 B 的条件字段包含 $\langle\textit{Balcony},\textit{illumination},-\rangle$。这些字段表明规则 A 可以使规则 B 的条件变为假。
+
 \subsubsection{RIG Construction}
+
+% RIG 构建
+
 \label{sec:rig-construction}
 
 The Rule Interaction Graph (RIG) records all rule interactions found from TCAE information. We define a typed interaction as
+
+% 规则交互图（RIG）记录从 TCAE 信息中发现的全部规则交互。我们将一种类型化交互定义为
 
 \begin{equation}
  \rho=\langle r_s,r_t,\tau,\omega\rangle,
 \label{eq:interaction}
 \end{equation}
 
+% 其中，$r_s$ 为源规则，$r_t$ 为目标规则，$\tau$ 为交互类型，$\omega$ 为证据。该证据包含匹配的动作、触发器、条件、实体、区域、物理通道和效应方向。每条交互均保留源端和目标端的方向信息。
+
 where $r_s$ is the source rule, $r_t$ is the target rule, $\tau$ is the interaction type, and $\omega$ is the evidence. The evidence contains the matched actions, triggers, conditions, entities, zones, physical channels, and effect directions. The source and target directions are retained for every interaction.
+
+% 其中，$r_s$ 为源规则，$r_t$ 为目标规则，$\tau$ 为交互类型，$\omega$ 为证据。该证据包含匹配的动作、触发器、条件、实体、区域、物理通道和效应方向。每条交互均保留源端和目标端的方向信息。
 
 The systematic rule-interaction taxonomy contains eight types. Table~\ref{tab:interaction-types} gives their predicates and meanings.
 
+% 系统化规则交互分类法包含八种类型。表~\ref{tab:interaction-types} 给出了它们的谓词和含义。
+
 \begin{table*}[t]
 \caption{TCAE-based rule-interaction types. $a_s$ is a source action, $t_t$ is a target trigger, $c_t$ is a target condition, and $a_t$ is a target action.}
+
+% 基于 TCAE 的规则交互类型。$a_s$ 为源动作，$t_t$ 为目标触发器，$c_t$ 为目标条件，$a_t$ 为目标动作。
+
 \label{tab:interaction-types}
 \centering
 \small
@@ -92,39 +155,69 @@ Indirect-action & $\exists e_s,e_t:\mathsf{shared}(e_s,e_t)\wedge(\mathsf{opp}(e
 \end{tabular}
 \end{table*}
 
+% 表中八种交互类型及其含义如下：直接触发表示源动作直接生成目标触发器所需事件；环境触发表示源动作沿目标触发器所需方向改变可达物理通道；直接条件允许/禁用表示源动作分别使目标条件为真/假；间接条件允许/禁用表示源环境效应分别使目标条件为真/假；直接动作表示两条规则向同一实体写入不同状态；间接动作表示不同实体上的动作在同一可达物理通道上产生相反或累积效应。
+
 Direct-trigger, direct-condition-allow, and direct-condition-disable are based on device states. Environment-trigger and the two indirect-condition types are based on physical channels. Direct-action compares actions on the same entity. Indirect-action compares actions on different entities. It has two forms. An opposed-effect interaction changes a physical quantity in opposite directions. A cumulative-effect interaction changes it in the same direction and can move the quantity beyond an expected range. For example, an open window and an air conditioner can both lower bedroom temperature.
+
+% 直接触发、直接条件允许和直接条件禁用基于设备状态；环境触发和两种间接条件类型基于物理通道。直接动作比较同一实体上的动作，间接动作比较不同实体上的动作。间接动作有两种形式：相反效应交互沿相反方向改变物理量；累积效应交互沿相同方向改变物理量，并可能使该物理量超出预期范围。例如，打开窗户和空调均可降低卧室温度。
 
 One rule pair can have more than one interaction type. A cooling rule can trigger a heater rule through the temperature channel and can also have an opposed temperature effect with the heater. The RIG retains both edges because they explain different parts of the interaction.
 
+% 一个规则对可以具有多种交互类型。一条降温规则可以通过温度通道触发加热器规则，也可以与加热器具有相反的温度效应。RIG 保留两条边，因为它们解释了该交互的不同部分。
+
 We define the RIG as
+
+% 我们将 RIG 定义为
 
 \begin{equation}
  G_{\mathit{RIG}}=(V,E_{\mathit{RIG}}),
 \label{eq:rig}
 \end{equation}
 
+% 其中，$V=\mathcal{R}$，$E_{\mathit{RIG}}$ 包含类型化交互。构建过程将每条源规则的动作与每条目标规则的触发器、条件和动作进行比较：先检查直接状态谓词，再检查区域、可达性、物理通道和效应方向。该过程在规则数量上具有二次复杂度，并对每条规则中的元素进行额外比较。
+
 where $V=\mathcal{R}$ and $E_{\mathit{RIG}}$ contains the typed interactions. The construction procedure compares the actions of each source rule with the triggers, conditions, and actions of each target rule. It first checks direct state predicates and then checks zone, reachability, physical channel, and effect direction. The procedure is quadratic in the number of rules, with additional comparisons over the elements of each rule.
 
+% 其中，$V=\mathcal{R}$，$E_{\mathit{RIG}}$ 包含类型化交互。构建过程将每条源规则的动作与每条目标规则的触发器、条件和动作进行比较：先检查直接状态谓词，再检查区域、可达性、物理通道和效应方向。该过程在规则数量上具有二次复杂度，并对每条规则中的元素进行额外比较。
+
 \subsection{USTG Extraction}
+
+% USTG 提取
+
 \label{sec:ustg-extraction}
 
 The RIG contains ordinary interactions and interactions that can cause unsafe outcomes. For example, two humidity-control rules may turn one humidifier on and off to keep humidity within a normal range. Their actions interact, but the result follows the resident's intent. Runtime detection does not need to monitor every such interaction.
 
+% RIG 包含普通交互和可能造成不安全后果的交互。例如，两条湿度控制规则可交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但结果符合住户意图。运行时检测无需监控每一个此类交互。
+
 The entity security configuration identifies the states and protection functions that require attention. It contains safety predicates of the form
+
+% 实体安全配置识别需要关注的状态和保护功能，其中包含如下形式的安全谓词
 
 \begin{equation}
  q=\langle \eta,\sigma^{\mathit{safe}},\kappa\rangle,
 \label{eq:entity-security-configuration}
 \end{equation}
 
+% 其中，$\eta$ 是安全敏感实体、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
+
 where $\eta$ is a safety-sensitive entity, protection function, or guarded physical channel, $\sigma^{\mathit{safe}}$ is its expected state or range, and $\kappa$ is the context in which the predicate applies. The context may contain a zone, time, security mode, protection state, or interaction type. Examples include ``the main water valve is open while fire protection is active,'' ``the bedroom window is closed at night,'' and ``the living-room camera is on in security mode.''
+
+% 其中，$\eta$ 是安全敏感实体、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
 
 For a target rule $r_t$, $\mathsf{riskA}(r_t,q)$ holds when its action can move $\eta$ away from $\sigma^{\mathit{safe}}$. $\mathsf{protect}(r_t,q)$ holds when the target rule provides the protection described by $q$ and the source interaction can prevent its execution. For action interactions, $\mathsf{riskPair}(r_s,r_t,q)$ holds when the two actions jointly produce the selected state transition. For physical effects, $\mathsf{guard}(\chi,z,q)$ selects a guarded physical channel and zone.
 
+% 对于目标规则 $r_t$，当其动作能使 $\eta$ 偏离 $\sigma^{\mathit{safe}}$ 时，$\mathsf{riskA}(r_t,q)$ 成立。当目标规则提供 $q$ 所描述的保护，且源交互能够阻止其执行时，$\mathsf{protect}(r_t,q)$ 成立。对于动作交互，当两个动作共同产生被选择的状态转换时，$\mathsf{riskPair}(r_s,r_t,q)$ 成立。对于物理效应，$\mathsf{guard}(\chi,z,q)$ 选择受保护的物理通道和区域。
+
 Table~\ref{tab:ustg-retention} gives the extraction predicate for each interaction type. These predicates connect the structural evidence in the RIG to the state expected by the entity security configuration.
+
+% 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词将 RIG 中的结构证据与实体安全配置所期望的状态关联起来。
 
 \begin{table}[t]
 \caption{USTG extraction predicates. $\rho_\tau(r_s,r_t)$ denotes a RIG interaction and $q$ denotes a safety predicate.}
+
+% USTG 提取谓词。$\rho_\tau(r_s,r_t)$ 表示一条 RIG 交互，$q$ 表示安全谓词。
+
 \label{tab:ustg-retention}
 \centering
 \scriptsize
@@ -144,7 +237,11 @@ Indirect-action & $\rho_{\mathit{IA}}(r_s,r_t)\wedge\mathsf{guard}(\chi,z,q)\wed
 \end{tabular}
 \end{table}
 
+% 表中列出了八种交互类型的 USTG 提取条件：直接触发要求目标规则动作具有风险；环境触发还要求源效应方向支持目标触发器；直接或间接条件允许要求目标规则动作具有风险；直接或间接条件禁用要求目标规则承担保护功能；直接动作要求该规则对共同导致风险状态转换；间接动作要求物理通道和区域受到保护，且两项效应相反或累积。
+
 Static analysis extracts
+
+% 静态分析提取
 
 \begin{align}
  E_{\mathit{U}}
@@ -155,27 +252,51 @@ Static analysis extracts
 \label{eq:ustg}
 \end{align}
 
+% 其中，$\mathsf{extract}_{\tau}$ 是表~\ref{tab:ustg-retention} 中对应的谓词，$V_{\mathit{U}}$ 包含由 $E_{\mathit{U}}$ 连接的规则。每条 USTG 边存储源规则、目标规则、交互类型、TCAE 证据和安全谓词。USTG 是静态检测结果，也是运行时检测的输入。
+
 where $\mathsf{extract}_{\tau}$ is the corresponding predicate in Table~\ref{tab:ustg-retention}. $V_{\mathit{U}}$ contains the rules connected by $E_{\mathit{U}}$. Each USTG edge stores the source rule, target rule, interaction type, TCAE evidence, and safety predicate. The USTG is the static detection result and the input to runtime detection.
+
+% 其中，$\mathsf{extract}_{\tau}$ 是表~\ref{tab:ustg-retention} 中对应的谓词，$V_{\mathit{U}}$ 包含由 $E_{\mathit{U}}$ 连接的规则。每条 USTG 边存储源规则、目标规则、交互类型、TCAE 证据和安全谓词。USTG 是静态检测结果，也是运行时检测的输入。
 
 The extraction step also reduces the runtime search space. Runtime detection only needs to track source rules and target observations that appear in the USTG. General RIG interactions remain available for review but do not enter the runtime monitor.
 
+% 提取步骤还缩小了运行时搜索空间。运行时检测只需跟踪 USTG 中出现的源规则和目标观测。一般 RIG 交互仍可供审查，但不会进入运行时监控器。
+
 \subsection{Runtime Detection}
+
+% 运行时检测
+
 \label{sec:runtime-event-monitoring}
 
 \subsubsection{Runtime event monitoring}
 
+% 运行时事件监控
+
 Runtime detection observes rule events and device states. A rule event records the rule identifier, trigger, condition result, actions, and event time. Device-state observations provide the values needed by the selected safety predicate and physical-channel assertion.
+
+% 运行时检测观测规则事件和设备状态。规则事件记录规则标识符、触发器、条件结果、动作和事件时间；设备状态观测提供被选安全谓词和物理通道断言所需的取值。
 
 When a source rule executes, the detector retrieves its outgoing USTG edges. It stores the observed source action and post-state for these edges. Some effects persist after the rule finishes. For example, an air conditioner remains on until another action turns it off. The detector therefore keeps the source observation while its post-state still holds. If a later rule or user action overwrites that state, the detector removes the observation. This step prevents an old rule execution from being matched after its effect has ended.
 
+% 当源规则执行时，检测器检索其出向 USTG 边，并为这些边存储观测到的源动作和后置状态。某些效应会在规则结束后持续存在，例如空调会保持开启，直至另一动作将其关闭。因此，只要其后置状态仍成立，检测器就保留源端观测；如果后续规则或用户动作覆盖该状态，检测器便移除该观测。这一步可防止旧规则执行在其效应结束后仍被匹配。
+
 When a target trigger or condition event arrives, the detector checks only the retrieved USTG edges with the same target rule. It then requests the device and environmental states required by those edges. This graph lookup avoids comparing the event with every installed rule.
+
+% 当目标触发器或条件事件到达时，检测器只检查已检索且具有相同目标规则的 USTG 边，随后请求这些边所需的设备和环境状态。该图查找避免将该事件与每一条已安装规则进行比较。
 
 \subsubsection{Assertion verification}
 
+% 断言验证
+
 Let $X_s$ denote the observed execution of the source rule. $T_t$ denotes the target trigger. $C_t^{+}$ and $C_t^{-}$ denote a satisfied and an unsatisfied target condition. $A_t$ denotes a target action that is ready to execute or has been observed. $E_t$ denotes the environmental state used by an environmental interaction. $M_\rho$ checks the source post-state, the stored TCAE evidence, the effect direction, and the safety context of edge $\rho$.
+
+% 令 $X_s$ 表示观测到的源规则执行，$T_t$ 表示目标触发器，$C_t^{+}$ 和 $C_t^{-}$ 分别表示满足和不满足的目标条件，$A_t$ 表示准备执行或已被观测到的目标动作，$E_t$ 表示环境交互使用的环境状态。$M_\rho$ 检查边 $\rho$ 的源后置状态、已存储 TCAE 证据、效应方向和安全上下文。
 
 \begin{table}[t]
 \caption{Assertion-verification predicates for the USTG interaction types.}
+
+% USTG 交互类型的断言验证谓词。
+
 \label{tab:runtime-assertions}
 \centering
 \scriptsize
@@ -195,13 +316,26 @@ Indirect-action & $\Phi_{\mathit{IA}}=X_s\wedge A_t\wedge\mathsf{shared}(A_s,A_t
 \end{tabular}
 \end{table}
 
+% 该表给出了八种 USTG 交互类型的断言谓词。直接触发要求源规则执行、目标触发器、满足的目标条件和 $M_\rho$ 成立；环境触发还要求环境状态；直接/间接条件允许要求满足的条件和目标动作；直接/间接条件禁用要求不满足的目标条件；直接动作要求相反的后置状态；间接动作要求动作共享物理通道和区域。
+
 Assertion verification evaluates the predicate for every applicable USTG edge. A direct-trigger assertion requires the source execution and target trigger. An environment-trigger assertion also checks the physical-channel state and direction. Condition assertions check whether the source action makes the target condition hold or fail. Direct-action checks opposed post-states on one entity. Indirect-action checks that both actions affect the same reachable physical channel and satisfy the opposed-effect or cumulative-effect predicate stored in $M_\rho$.
+
+% 断言验证对每条适用的 USTG 边计算其谓词。直接触发断言要求源规则执行和目标触发器成立；环境触发断言还检查物理通道状态和方向。条件断言检查源动作是否使目标条件成立或失效；直接动作检查同一实体上的相反后置状态；间接动作检查两个动作是否影响同一可达物理通道，并满足存储在 $M_\rho$ 中的相反效应或累积效应谓词。
 
 The detector reports an unexpected state transition when the required source, target, environmental, and safety observations hold in the same execution. The assertion is tied to the stored interaction evidence. A nearby event without the required source post-state or physical-channel evidence does not satisfy it.
 
+% 当所需的源端、目标端、环境和安全观测在同一执行中成立时，检测器报告一次非预期状态转换。该断言与已存储的交互证据绑定；缺少所需源后置状态或物理通道证据的邻近事件不能满足该断言。
+
 \subsection{UST Reporting}
+
+% UST 报告
+
 \label{sec:ust-reporting}
 
 UST reporting produces a reviewable report for every detected unexpected state transition. The report contains the source rule, target rule, interaction type, source action, target trigger, condition or action, TCAE evidence, selected safety predicate, and assertion result. Device names and rule text are included with their identifiers so that a resident or administrator can inspect the result.
 
+% UST 报告为每个检测到的非预期状态转换生成可审查报告。报告包含源规则、目标规则、交互类型、源动作、目标触发器、条件或动作、TCAE 证据、所选安全谓词和断言结果。设备名称和规则文本会与其标识符一并纳入，使住户或管理员能够检查结果。
+
 One execution can match more than one interaction type for the same directed rule pair. For example, an air conditioner can activate a low-temperature heater rule and also create an opposed temperature effect with the heater. The report contains both interaction types and separate evidence for each type. The runtime result counts the directed rule pair once while preserving all matched evidence in the report.
+
+% 对同一个有向规则对，一次执行可以匹配多种交互类型。例如，空调可以激活低温加热器规则，同时与加热器产生相反温度效应。报告会包含两种交互类型及每种类型的独立证据。运行时结果对该有向规则对只计数一次，同时在报告中保留全部匹配证据。
