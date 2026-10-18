@@ -15,9 +15,9 @@ Figure~\ref{fig:architecture} shows the overall architecture. The approach has t
 
 % 图~\ref{fig:architecture} 展示了总体架构。该方法包括两个阶段：静态分析和运行时检测。
 
-Static Analysis takes smart-home-system configurations as input, including automation-rule configurations, device deployment information, and safety-sensitive device configuration information information. The rule configuration can follow the \texttt{automations.yaml} format used by Home Assistant and contains the trigger, conditions, and actions of each rule. Device-deployment information is used to extract physical-channel information, including the zone in which a device is located, reachable zones, physical-channel types (e.g., temperature, humidity, and water flow), and effect directions (e.g., increasing temperature or decreasing humidity). safety-sensitive device configuration information information is derived from world knowledge, such as windows and doors being expected to remain closed, and from security policies extracted from prior work~\cite{celik2019iotguard}, such as cameras being expected to remain on and heaters being expected to remain off. The Rule Modeling module automatically extracts this information from the relevant configuration files and constructs a TCAE model for each rule. Based on different rule interaction patterns, the RIG Construction module uses formal analysis to identify multiple types of rule interactions from the formal representations of triggers, conditions, actions, and physical-channel effects in the TCAE model, thereby constructing the RIG. Using the safety-sensitive entities and their expected states provided by the safety-sensitive device configuration information, the USTG Extraction module prunes the RIG according to the principle of maintaining safety-sensitive entities in their expected states and extracts the USTG.
+Static Analysis takes smart home system configurations as input, including rule configurations, device-deployment information, and the safety-sensitive device configuration. The rule configuration can follow the \texttt{automations.yaml} format used by Home Assistant and contains the trigger, conditions, and actions of each rule. Device-deployment information is used to extract physical-channel information, including the zone in which a device is located, reachable zones, physical-channel types (e.g., temperature, humidity, and water flow), and effect directions (e.g., increasing temperature or decreasing humidity). The safety-sensitive device configuration specifies devices that are more sensitive to safety-relevant behavior and their expected states. Its information is derived from world knowledge, such as windows and doors being expected to remain closed, and from security policies extracted from prior work~\cite{celik2019iotguard}, such as cameras being expected to remain on and heaters being expected to remain off. The Rule Modeling module automatically extracts this information from the relevant configuration files and constructs a TCAE model for each rule. Based on different rule interaction patterns, the RIG Construction module uses formal analysis to identify multiple types of rule interactions from the formal representations of triggers, conditions, actions, and physical-channel effects in the TCAE model, thereby constructing the RIG. Using the safety-sensitive devices and their expected states specified by the safety-sensitive device configuration, the USTG Extraction module prunes the RIG according to the principle of maintaining these devices in their expected states and extracts the USTG.
 
-% 静态分析以智能家居系统的相关配置为输入，包含自动化规则与设备布局信息、安全敏感设备配置信息。规则配置中可以参考Home Assistant所采用的automations.yaml，其中包含用每条规则的触发器、条件和动作。设备布局信息终点用于提取物理通道相关信息，包含设备所在区域、可达区域、物理通道类型（例如温度、湿度、水流大小）和效应方向（例如使温度升高、使湿度降低）。安全敏感设备配置信息来源于世界知识（例如窗户、门保持关闭状态）与其他工作中安全策略中提取（例如摄像头保持开启，加热器保持关闭）。规则建模模块从相关配置文件中自动化提取相关信息，从而将规则构建为为 TCAE 模型。RIG生成模块基于不同的规则交互模式，根据 TCAE 模型中的触发器、条件、执行动作以及物理通道的影响之间的形式化表达，通过形式化分析识别得到多种类型的规则交互组成的RIG。USTG 提取模块利用安全敏感设备配置信息提供的安全敏感实体及其预期状态信息，基于使安全敏感实体保持预期状态原则，进行剪枝，从而提取出USTG。
+% 静态分析以智能家居系统的相关配置为输入，包括规则配置、设备部署信息和安全敏感设备配置。规则配置可参考 Home Assistant 使用的 \texttt{automations.yaml} 格式，其中包含每条规则的触发器、条件和动作。设备部署信息用于提取物理通道信息，包含设备所在区域、可达区域、物理通道类型（例如温度、湿度和水流）以及效应方向（例如使温度升高或使湿度降低）。安全敏感设备配置描述对安全行为更敏感的设备及其预期状态，其信息来源于世界知识（例如窗户和门应保持关闭）以及从其他工作中提取的安全策略（例如摄像头应保持开启、加热器应保持关闭）。规则建模模块从相关配置文件中自动提取这些信息，从而为每条规则构建 TCAE 模型。RIG 构建模块基于不同规则交互模式，利用 TCAE 模型中触发器、条件、动作和物理通道效应的形式化表示，通过形式化分析识别多种类型的规则交互，并构建 RIG。USTG 提取模块利用安全敏感设备配置所提供的设备及其预期状态，按照使这些设备保持预期状态的原则对 RIG 进行剪枝，并提取 USTG。
 
 The resulting USTG is passed to Runtime Detection. Runtime Event Monitoring observes rule events and device states for the interactions in the USTG. Assertion Verification checks whether a stored USTG interaction is active in the current execution. If the assertion holds, UST Reporting records the rules, interaction type, device or physical-channel evidence, and the observed state transition. The final result is a detected UST and its reviewable report.
 
@@ -177,28 +177,28 @@ The RIG contains ordinary interactions and interactions that can cause unsafe ou
 
 % RIG 包含普通交互和可能造成不安全后果的交互。例如，两条湿度控制规则可交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但结果符合住户意图。运行时检测无需监控每一个此类交互。
 
-The entity security configuration identifies the states and protection functions that require attention. It contains safety predicates of the form
+The safety-sensitive device configuration specifies devices that are more sensitive to safety-relevant behavior, their expected states, and protection functions that require attention. It contains safety predicates of the form
 
-% 实体安全配置识别需要关注的状态和保护功能，其中包含如下形式的安全谓词
+% 安全敏感设备配置描述对安全行为更敏感的设备、其预期状态以及需要关注的保护功能，其中包含如下形式的安全谓词。
 
 \begin{equation}
  q=\langle \eta,\sigma^{\mathit{safe}},\kappa\rangle,
-\label{eq:entity-security-configuration}
+\label{eq:safety-sensitive-device-configuration}
 \end{equation}
 
-% 其中，$\eta$ 是安全敏感实体、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
+% 其中，$\eta$ 是对安全行为更敏感的设备、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
 
-where $\eta$ is a safety-sensitive entity, protection function, or guarded physical channel, $\sigma^{\mathit{safe}}$ is its expected state or range, and $\kappa$ is the context in which the predicate applies. The context may contain a zone, time, security mode, protection state, or interaction type. Examples include ``the main water valve is open while fire protection is active,'' ``the bedroom window is closed at night,'' and ``the living-room camera is on in security mode.''
+where $\eta$ is a device that is more sensitive to safety-relevant behavior, a protection function, or a guarded physical channel; $\sigma^{\mathit{safe}}$ is its expected state or range; and $\kappa$ is the context in which the predicate applies. The context may contain a zone, time, security mode, protection state, or interaction type. Examples include ``the main water valve is open while fire protection is active,'' ``the bedroom window is closed at night,'' and ``the living-room camera is on in security mode.''
 
-% 其中，$\eta$ 是安全敏感实体、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
+% 其中，$\eta$ 是对安全行为更敏感的设备、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
 
 For a target rule $r_t$, $\mathsf{riskA}(r_t,q)$ holds when its action can move $\eta$ away from $\sigma^{\mathit{safe}}$. $\mathsf{protect}(r_t,q)$ holds when the target rule provides the protection described by $q$ and the source interaction can prevent its execution. For action interactions, $\mathsf{riskPair}(r_s,r_t,q)$ holds when the two actions jointly produce the selected state transition. For physical effects, $\mathsf{guard}(\chi,z,q)$ selects a guarded physical channel and zone.
 
 % 对于目标规则 $r_t$，当其动作能使 $\eta$ 偏离 $\sigma^{\mathit{safe}}$ 时，$\mathsf{riskA}(r_t,q)$ 成立。当目标规则提供 $q$ 所描述的保护，且源交互能够阻止其执行时，$\mathsf{protect}(r_t,q)$ 成立。对于动作交互，当两个动作共同产生被选择的状态转换时，$\mathsf{riskPair}(r_s,r_t,q)$ 成立。对于物理效应，$\mathsf{guard}(\chi,z,q)$ 选择受保护的物理通道和区域。
 
-Table~\ref{tab:ustg-retention} gives the extraction predicate for each interaction type. These predicates connect the structural evidence in the RIG to the state expected by the entity security configuration.
+Table~\ref{tab:ustg-retention} gives the extraction predicate for each interaction type. These predicates connect the structural evidence in the RIG to the state expected by the safety-sensitive device configuration.
 
-% 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词将 RIG 中的结构证据与实体安全配置所期望的状态关联起来。
+% 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词将 RIG 中的结构证据与安全敏感设备配置所期望的状态关联起来。
 
 \begin{table}[t]
 \caption{USTG extraction predicates. $\rho_\tau(r_s,r_t)$ denotes a RIG interaction and $q$ denotes a safety predicate.}

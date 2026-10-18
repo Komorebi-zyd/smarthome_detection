@@ -9,12 +9,12 @@
 | 系统 | **this work** | 本文提出的检测框架 | 论文中不用 HomeAgent 名称；不引入 agent 概念。 |
 | 智能家居系统 | **smart home system** | 由设备、自动化规则和运行状态组成的智能家居系统 | 正文中“智能家居系统”统一使用 `smart home system`；按语境使用复数 `smart home systems`。`smart home` 仅用于指代智能家居/家庭、标题或一般居住场景，不能替代 system。 |
 | 规则交互 | **rule interaction** | 一条规则的动作与另一条规则的触发器、条件或动作之间形成的直接/环境交互 | 本文静态分析的基础对象。本文统一使用 rule interaction。 |
-| 风险相关规则交互 | **risk-relevant rule interaction** | 由 the entity security configuration 从 rule interactions 中筛出的、需要运行时确认的关联子集 | 静态检测的目标对象；覆盖 safety 和 security 语义。 |
+| 风险相关规则交互 | **risk-relevant rule interaction** | 由 the safety-sensitive device configuration 从 rule interactions 中筛出的、需要运行时确认的关联子集 | 静态检测的目标对象；覆盖 safety 和 security 语义。 |
 | 非预期状态转换 | **unexpected state transition** | risk-relevant rule interaction 在观测轨迹中被激活时呈现的状态结果 | 用于描述 runtime incident 的运行时表现，而非静态检测的总对象。 |
-| 非预期状态转换图 | **unexpected state transition graph (USTG)** | the entity security configuration 从 RIG 导出的、承载 risk-relevant rule interactions 的有向、带类型关系图 | 图和输出称 USTG / static detection results；不称 USTG candidates。 |
+| 非预期状态转换图 | **unexpected state transition graph (USTG)** | the safety-sensitive device configuration 从 RIG 导出的、承载 risk-relevant rule interactions 的有向、带类型关系图 | 图和输出称 USTG / static detection results；不称 USTG candidates。 |
 | 规则交互图 | **rule interaction graph (RIG)** | 静态分析中承载全部 rule interactions 的有向带类型图 | 不使用 RIDG。 |
 | TCAE | **Trigger--Condition--Action--Environment (TCAE)** | 扩展规则模型 | 环境部分含 zone、channel、direction/effect。 |
-| 实体安全配置 | **the entity security configuration** | 将安全敏感实体、正常状态和语义约束显式化的配置 | 本论文特定表述；正文统一使用 the entity security configuration；小节标题可使用 Entity Security Configuration，不使用 entity security configuration 作为主名称。 |
+| 安全敏感设备配置 | **the safety-sensitive device configuration** | 描述对安全行为更敏感的设备及其预期状态、保护功能和适用上下文的配置 | 本论文特定表述；正文统一使用 the safety-sensitive device configuration；小节标题可使用 Safety-Sensitive Device Configuration。该配置不将所有实体视为同等安全敏感，而是标记需要保持预期状态或保护功能的设备。 |
 | 断言验证 | **assertion verification** | 基于规则事件与设备状态验证关联是否在运行时轨迹中成立 | 本论文动态检测的固定表述；不改称 assertion-based monitor。 |
 | 静态结果 | **static detection results** | USTG 中输出的交互 | 禁止称“unexpected-state-transition candidates”。 |
 | 动态案例 | **runtime incident** | 一个实际 HA 轨迹中应被检测的事件级安全案例 | 动态指标按 incident 计分。 |
@@ -55,7 +55,7 @@ The paper must present the following rule-interaction types as a contribution of
 4. **direct-condition-disable**: a source action directly makes a target condition unsatisfied.
 5. **indirect-condition-allow**: a source environmental effect makes a target condition satisfiable.
 6. **indirect-condition-disable**: a source environmental effect makes a target condition unsatisfied.
-7. **direct-action**: two rules write opposed states to the same safety-sensitive entity; storage may preserve direction, but detection/incident scoring is direction-neutral.
+7. **direct-action**: two rules write opposed states to the same safety-sensitive device; storage may preserve direction, but detection/incident scoring is direction-neutral.
 8. **indirect-action**: actions on different entities have opposed or risk-relevant cumulative effects through a shared reachable physical channel; storage may preserve direction, but detection/incident scoring is direction-neutral. It has two subtypes: **opposed-effect** and **cumulative-effect**.
 
 `environment-trigger` is deliberately not called “indirect-trigger” in this manuscript. This avoids ambiguity with device/state-trigger propagation and emphasizes the physical environmental bridge.
@@ -88,7 +88,7 @@ The paper must present the following rule-interaction types as a contribution of
 ### Home Assistant Testbed（最终 18-rule / 15-trace 口径）
 
 - Testbed: **18 rules**, **5 physical zones**, **22 physical entities**, one logical security-mode state, and five used physical channels: temperature, light, motion, smoke, and water flow.
-- The entity security configuration contains **six** safety-sensitive entities: porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
+- The safety-sensitive device configuration contains **six** safety-sensitive devices: porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
 - Static detection: **12** risk-relevant rule interactions. This work: **12/0/0**, P/R/F1 = **1.00/1.00/1.00**; IoTMediator external event and state adapter: **5/3/7**, **0.63/0.42/0.50**; IoTMediator+E external adapter: **10/3/2**, **0.77/0.83/0.80**.
 - Runtime detection: **11** runtime incidents over **15 isolated Home Assistant traces**. This work: **11/0/0**, P/R/F1 = **1.00/1.00/1.00**; IoTMediator external event and state adapter: **5/2/6**, **0.71/0.45/0.56**; IoTMediator+E external adapter: **9/2/2**, **0.82/0.82/0.82**.
 - **R18$\rightarrow$R09**: at 15:30, R18 closes the safety-sensitive bedroom window in its motion-off context; the later high-temperature trigger activates R09 and reopens the window. All three evaluated methods detect this risk-relevant interaction statically and its runtime incident dynamically.
@@ -113,7 +113,7 @@ The paper must present the following rule-interaction types as a contribution of
 
 - TCA-only: 11 static results; TP/FP/FN=**5/6/7**; F1=**0.43**.
 - TCAE: 26 static results; **10/16/2**; F1=**0.53**.
-- TCAE + entity security configuration: 12 static results; **12/0/0**; F1=**1.00**.
+- TCAE + safety-sensitive device configuration: 12 static results; **12/0/0**; F1=**1.00**.
 - TCAE + assertion verification: 26 static results; **10/16/2**; F1=**0.53**; 9 runtime incidents; **9/4/2**; F1=**0.75**.
 - Full framework: 12 static results; **12/0/0**; F1=**1.00**; 11 runtime incidents; **11/0/0**; F1=**1.00**.
 - The R07$\rightarrow$R08 temperature case can match `environment-trigger` and `indirect-action` in one runtime report and is counted as one runtime incident.
@@ -130,7 +130,7 @@ The paper must present the following rule-interaction types as a contribution of
 
 - **RQ1:** What rule-interaction structure does static analysis reveal in real-world smart-home configurations?
 - **RQ2:** Can static analysis and runtime detection identify the expected risk-relevant cases while limiting additional results and warnings? Report static-analysis and runtime-detection results under this one question.
-- **RQ3:** How do TCAE, the entity security configuration, and assertion verification contribute to detection?
+- **RQ3:** How do TCAE, the safety-sensitive device configuration, and assertion verification contribute to detection?
 - **RQ4:** What are the static-analysis and runtime-detection latencies of this work?
 - Performance-table labels must align with the Design modules: `Runtime event monitoring`, `Context retrieval and dispatch`, `Assertion verification`, `USTG traversal`, `Source-action observation`, and `Runtime detection total`. Do not use implementation-facing labels such as `Socket event read`, `Clock/query`, or `Action observation` alone.
 
@@ -145,7 +145,7 @@ The paper must present the following rule-interaction types as a contribution of
 
 - Do not promote internal bookkeeping terms such as `pending record`, `interaction-specific state record`, or `rule-execution episode` to method concepts. Describe runtime behavior directly through observed source rules, target events/conditions/actions, USTG traversal, and assertion verification.
 - Do not use `scoring` or `scored once` for action interactions. State that directional source/target evidence is retained for review, while opposite orientations of the same action-control interaction are **counted once in evaluation**.
-- Avoid long synthetic labels such as `entity-security-configuration-guided result set`; say that the entity security configuration extracts the USTG interaction set.
+- Avoid long synthetic labels such as `safety-sensitive-device-configuration-guided result set`; say that the safety-sensitive device configuration extracts the USTG interaction set.
 - In Design, call the second input **device deployment information** and use `physical channel`, not a bare `channel`, for $\chi$.
 - Handling or response policy is outside this work's objective. The Design section should state positively that runtime detection generates a reviewable report for a detected unexpected state transition.
 - Avoid `explicit`, `explicitly`, and related emphasis words when they do not describe a measurable distinction. State the supplied configuration fact or detection behavior directly.
@@ -173,7 +173,7 @@ The final manuscript should organize its technical rationale around these claims
 
 - **Heterogeneous interaction semantic information**: eight rule-interaction types over TCAE distinguish direct state propagation, environmental trigger/condition effects, and direct/indirect action effects.
 - **Deployment-specific physical relevance**: user-supplied zone/channel/reachability and effect direction constrain which environmental interactions are considered. The manuscript does not claim automatically calibrated effect magnitudes.
-- **Risk contextualization**: the entity security configuration maps selected interactions to risk-relevant rule interactions; an activated interaction can present an unexpected state transition on an observed trace, while a static interaction alone is not a confirmed hazard.
+- **Risk contextualization**: the safety-sensitive device configuration maps selected interactions to risk-relevant rule interactions; an activated interaction can present an unexpected state transition on an observed trace, while a static interaction alone is not a confirmed hazard.
 - **Runtime activation**: assertion verification at HA condition boundaries determine whether a USTG interaction is activated on a particular trace. This is activation confirmation, not sole-cause physical attribution.
 - **Direction-aware evidence, direction-neutral action scoring**: preserve directed evidence but merge direct-/indirect-action observations at detection and incident scoring.
 - **Evaluation separation**: large-scale data establishes structural scale; controlled static oracle establishes interaction-level effectiveness; HA traces establish runtime incident effectiveness; only this work receives a performance result.
@@ -189,18 +189,18 @@ The final manuscript should organize its technical rationale around these claims
 ### Field problems addressed by this work
 
 1. **Need for a systematic rule-interaction taxonomy**: existing pattern taxonomies can contain nested categories and omit environment-trigger, environmental-condition, and same-direction cumulative-effect semantic information. The work defines a systematic rule-interaction taxonomy over TCAE.
-2. **Large false-positive space in static detection results**: raw pattern matches and opposite actions are general rule interactions, not necessarily risk-relevant rule interactions. The entity security configuration and interaction-specific extraction predicates extract USTG from RIG.
+2. **Large false-positive space in static detection results**: raw pattern matches and opposite actions are general rule interactions, not necessarily risk-relevant rule interactions. The safety-sensitive device configuration and interaction-specific extraction predicates extract USTG from RIG.
 3. **Cost of acquiring and maintaining environmental-effect information**: environmental-awareness schemes such as IoTSafe can require device testing, physical modeling, or calibration. Adding or removing devices and rules, changing layouts or device positions, and seasonal environmental changes can make calibrated models stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable zone/reachability, physical-channel, and effect-direction information rather than automatically calibrated effect magnitudes.
 
 ### Design challenges, in design order
 
 1. **C1—Systematic rule-interaction taxonomy with environment-aware semantic information**: the TCAE environmental component $E$ includes `zone` (with reachable zones), `channel`, and `direction/polarity`; no separate appended reachability/direction modules in the paper. The systematic rule-interaction taxonomy supplies the interaction predicates used to construct RIG. No magnitude prediction / exclusive causation claim.
-2. **C2—Filtering general interactions into risk-relevant rule interactions requiring runtime confirmation**: the entity security configuration and interaction-specific extraction predicates extract USTG from RIG; only USTG interactions receive runtime detection.
+2. **C2—Filtering general interactions into risk-relevant rule interactions requiring runtime confirmation**: the safety-sensitive device configuration and interaction-specific extraction predicates extract USTG from RIG; only USTG interactions receive runtime detection.
 3. **C3—Low-effort acquisition and maintenance of environmental-effect information**: device testing, physical modeling, and calibration can make environmental-effect information expensive to deploy and maintain. Adding or removing devices and rules, moving devices, changing layouts, or seasonal environmental changes can make a calibrated model stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable `zone`/reachable-zone, physical-channel, and effect-direction information; it does not claim automatically calibrated effect magnitudes.
 
 ### Contributions
 
-1. TCAE-supported rule-interaction semantic information, RIG construction, and USTG extraction through the entity security configuration.
+1. TCAE-supported rule-interaction semantic information, RIG construction, and USTG extraction through the safety-sensitive device configuration.
 2. Runtime detection through runtime event monitoring, USTG traversal, assertion verification, and UST reporting that produces a reviewable report. USTG limits runtime monitoring to risk-relevant rule interactions. No instrumentation or code-level implementation path is a method contribution; no automatic resolution claim or untested usability-performance claim.
 3. Evidence-separated evaluation: 2,028 homes / 57,371 rules for static structure; controlled interaction and incident oracles for effectiveness; performance for this work only.
 
@@ -208,9 +208,9 @@ The final manuscript should organize its technical rationale around these claims
 ## C.4 Confirmed formal-method revision (2026-08-20)
 
 - The Design section follows the overall-design modules in order: `Rule Modeling → RIG Construction → USTG Extraction → Runtime Event Monitoring → Assertion Verification → UST Reporting`. The static-analysis modules are Rule Modeling, RIG Construction, and USTG Extraction; the runtime-detection modules are Runtime Event Monitoring, Assertion Verification, and UST Reporting.
-- A safety predicate is formalized as $q=\langle\eta,\sigma^{safe},\kappa\rangle$: safety-sensitive entity/protection function, selected safe state/range, and deployment context.
+- A safety predicate is formalized as $q=\langle\eta,\sigma^{safe},\kappa\rangle$: safety-sensitive device/protection function, selected safe state/range, and deployment context.
 - USTG retention is interaction-specific. The manuscript gives an explicit predicate for all eight types: direct-trigger, environment-trigger, direct-condition-allow, direct-condition-disable, indirect-condition-allow, indirect-condition-disable, direct-action, and indirect-action.
-- The indirect-action predicate explicitly distinguishes `co(e_s,e_t)` (opposed effect) and `cum(e_s,e_t)` (same-direction cumulative effect), then applies the entity security configuration channel/zone guard.
+- The indirect-action predicate explicitly distinguishes `co(e_s,e_t)` (opposed effect) and `cum(e_s,e_t)` (same-direction cumulative effect), then applies the safety-sensitive device configuration channel/zone guard.
 - Runtime detection provides one assertion predicate for each of the eight USTG types. It uses source execution, target event/condition/action-ready observations, environmental state where applicable, and interaction-specific predicate $M_\rho$ used in assertion verification. It uses no universal fixed time threshold.
 - Avoid retrospective manuscript prose such as `earlier draft`, `previous version`, `safety score`, or `intime(\cdot,\delta)`.
 - Avoid rhetorical “first negate, then affirm” prose. Keep factual scope boundaries, but state the implemented positive mechanism directly.
@@ -244,7 +244,7 @@ The final manuscript should organize its technical rationale around these claims
 | rule conflict / rule association / relation（用于本工作对象） | rule interaction；unexpected state transition；runtime incident（按语境） |
 | RIDG | RIG |
 | RCDG | USTG |
-| Entity Safety Configuration | the entity security configuration |
+| Safety-Sensitive Device Configuration | the safety-sensitive device configuration |
 | candidate rule conflict | static detection result / interaction requiring runtime confirmation |
 | eliminate nine false positives | 使用新的、可审计的 static/dynamic FP 数字 |
 | detects all confirmed conflicts | detects all predefined incidents in the controlled HA Testbed |

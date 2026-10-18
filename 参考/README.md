@@ -73,7 +73,7 @@ Appendix: Open Science; Ethical Considerations; optional detailed rule/oracle ta
 
 ### 8.1 2026-08-20 方法修订记录
 
-- 将 **Entity Security Configuration semantic information** 移至 **RAG Construction and USTG Extraction** 之前。
+- 将 **Safety-Sensitive Device Configuration semantic information** 移至 **RAG Construction and USTG Extraction** 之前。
 - 以 $q=\langle\eta,\sigma^{safe},\kappa\rangle$ 定义 safety predicate，并以 association-specific USTG retention predicates 覆盖八类 rule association。
 - 为八类 USTG 类型分别给出运行时断言：source execution、target event/condition/action-ready、环境观测（适用时）和关系特定 live-assertion verification $M_\rho$；不引入统一固定时间窗口。
 - 将长 USTG 集合公式拆为 `align` 两行；将 indirect-action retention 公式拆为表格内两行。
@@ -103,7 +103,7 @@ Appendix: Open Science; Ethical Considerations; optional detailed rule/oracle ta
 ### 8.3 运行时多类型联合告警语义（2026-08-20）
 
 - 已核验受控运行时检测记录：同一执行事件的 JSONL `detections` 集合可以保留多个已确认 association。IA1$\rightarrow$IA2 在 I03 可同时具有 `env-trigger`（R03）和 `indirect-action`（R04）证据。
-- 正文将此明确为 **one joint runtime warning**：当一个 rule-execution episode 中多条 USTG association 的断言同时满足时，告警一次性列出所有 matched types，并为每一类型提供独立的 rule/TCAE/entity security configuration/assertion-verification evidence。
+- 正文将此明确为 **one joint runtime warning**：当一个 rule-execution episode 中多条 USTG association 的断言同时满足时，告警一次性列出所有 matched types，并为每一类型提供独立的 rule/TCAE/safety-sensitive device configuration/assertion-verification evidence。
 - 评分层将该联合告警作为一个 runtime incident，避免对同一执行 episode 重复计数；association-level audit 保留所有命中的类型。因此受控实验有 11 条 static association positives 和 10 个 runtime incidents，I03 是唯一的 2-to-1 聚合。
 
 
@@ -127,7 +127,7 @@ Appendix: Open Science; Ethical Considerations; optional detailed rule/oracle ta
 - The method stages are **static analysis** and **runtime detection**. UST reporting produces a **reviewable report**; this presentation mechanism is not an independently evaluated usability result.
 - P3 is **the deployment and operating cost of dynamic detection**. Environment parameter computation/update is a supporting example, not the topic of P3.
 - The requested working length is approximately 14 double-column pages before author-directed shortening.
-- **Draft status (2026-08-20)**: a full rewritten LaTeX draft was generated and compiled as `..\paper.pdf`. The current compiled document is **13 pages including references and appendices**. It includes eight PDF figures (architecture, motivating water-flow chain, large-scale concentration, controlled-oracle effectiveness, component ablation, runtime stages, template-based report structure, and direction-aware action scoring), formal TCAE/RAG/USTG definitions, the entity security configuration table, a detailed controlled oracle table, reporting-evidence analysis, and a five-setting component-ablation table. It is a coherent content baseline approaching the requested approximately 14-page working draft. Any final expansion must use further justified formal detail, testbed/oracle analysis, and figures rather than padding prose or reusing retired images.
+- **Draft status (2026-08-20)**: a full rewritten LaTeX draft was generated and compiled as `..\paper.pdf`. The current compiled document is **13 pages including references and appendices**. It includes eight PDF figures (architecture, motivating water-flow chain, large-scale concentration, controlled-oracle effectiveness, component ablation, runtime stages, template-based report structure, and direction-aware action scoring), formal TCAE/RAG/USTG definitions, the safety-sensitive device configuration table, a detailed controlled oracle table, reporting-evidence analysis, and a five-setting component-ablation table. It is a coherent content baseline approaching the requested approximately 14-page working draft. Any final expansion must use further justified formal detail, testbed/oracle analysis, and figures rather than padding prose or reusing retired images.
 
 ZH.md`：大规模重分析指标。
 - `CONTROL_CONFLICT_STATISTICS_LATEST_ZH.md`：大规模 direct/action control 支撑统计。
@@ -165,8 +165,8 @@ ZH.md`：大规模重分析指标。
 | Abstract | 沿用旧 RCDG/冲突术语、旧“9 FP”结论 | 聚焦 zone-aware TCAE、RAG→USTG、state-machine runtime confirmation，以及新的大规模/HA 结果 | 待确认 |
 | Introduction | 问题表述泛化，贡献不匹配新证据 | 从“association ≠ unexpected transition”切入；介绍 physical channel、safety semantic information、runtime confirmation | 待确认 |
 | Motivating Example | 卧室/温室不对应当前 HA 实测 | 采用 **forged-presence → SM1 → DCA1/DT2/DCD1** 摄像头保护链；展示同一 security_mode 写入同时使条件成立、使条件失效及关闭安全设备 | 待确认 |
-| Definitions & Threat Model | 当前没有严谨 threat model；TCAE/RIDG/RCDG 旧定义不一致 | 给出 home、zone、channel、TCAE、association、USTG、entity security configuration、incident、attacker capability 与非目标 | 待确认 |
-| Method | RCDG/safety score/固定时间阈值与当前实现不一致 | **八类 rule association 是本工作的方法发现与核心贡献**：direct-trigger、environment-trigger、direct-condition-allow、direct-condition-disable、indirect-condition-allow、indirect-condition-disable、direct-action、indirect-action。`indirect-action` 采用广义定义，含 opposed-effect 与 cumulative-effect 两个子型。TCAE/RAG/USTG、physical polarity/zone reachability、entity security configuration 与 assertion verification 共同实现对八类关联的建模、静态筛选和运行时确认。**分类贡献与静态语义/图构造贡献合并为一项。**不创造总流程名称；仅说明 future resolution interface | 已确认 |
+| Definitions & Threat Model | 当前没有严谨 threat model；TCAE/RIDG/RCDG 旧定义不一致 | 给出 home、zone、channel、TCAE、association、USTG、safety-sensitive device configuration、incident、attacker capability 与非目标 | 待确认 |
+| Method | RCDG/safety score/固定时间阈值与当前实现不一致 | **八类 rule association 是本工作的方法发现与核心贡献**：direct-trigger、environment-trigger、direct-condition-allow、direct-condition-disable、indirect-condition-allow、indirect-condition-disable、direct-action、indirect-action。`indirect-action` 采用广义定义，含 opposed-effect 与 cumulative-effect 两个子型。TCAE/RAG/USTG、physical polarity/zone reachability、safety-sensitive device configuration 与 assertion verification 共同实现对八类关联的建模、静态筛选和运行时确认。**分类贡献与静态语义/图构造贡献合并为一项。**不创造总流程名称；仅说明 future resolution interface | 已确认 |
 | Evaluation | 旧 17-rule 结果、旧图、旧性能不能使用 | 研究问题：RQ1 大规模结构；RQ2 静态；RQ3 HA 动态；RQ4 本工作性能。明确 oracle 与 incident 口径 | 待确认 |
 | Related Work | 可保留骨架，但需术语、论断、引用核验 | 分安全策略、物理影响、状态机/混合检测；客观比较能力与输入假设 | 待确认 |
 | Conclusion | 旧冲突处理主张无效 | 总结“检测框架与证据”，不主张 prevention enforcement 已验证 | 待确认 |
@@ -226,7 +226,7 @@ ZH.md`：大规模重分析指标。
 4. Design Challenges
    三项“实现本工作时遇到的挑战”，按后续方案顺序展开。
 5. Design
-   TCAE → 八类 rule association → RAG → the entity security configuration / USTG → 静态—动态确认与结果呈现。
+   TCAE → 八类 rule association → RAG → the safety-sensitive device configuration / USTG → 静态—动态确认与结果呈现。
 6. Evaluation
    大规模结构、静态 association oracle、HA runtime incident、仅本工作的性能。
 7. Related Work
@@ -240,7 +240,7 @@ ZH.md`：大规模重分析指标。
 | 领域问题 | 现有方法的具体局限 | 本工作解决方向 |
 |---|---|---|
 | **P1：需要系统化规则关联分类** | 现有 taxonomy 常围绕 race、potential race、chained execution 等模式。部分模式存在嵌套；以 IoTMediator 为例，其原生 CAI candidate taxonomy 没有系统覆盖 environment-trigger、环境条件允许/禁止、或同向累计 physical effect。 | 基于 TCAE 定义 systematic rule-association taxonomy。 |
-| **P2：静态检测结果的误报空间大** | 静态模式匹配得到的是结构候选，不等于安全相关非预期状态转换。以相反动作为 potential race 的候选前提会生成大量待验证对象；同一关联在不同家庭安全目标下也可能具有不同含义。 | 用 the entity security configuration 与 association-specific semantic information 从 RAG 筛出 USTG；仅让安全相关 static detection results 进入运行时确认。 |
+| **P2：静态检测结果的误报空间大** | 静态模式匹配得到的是结构候选，不等于安全相关非预期状态转换。以相反动作为 potential race 的候选前提会生成大量待验证对象；同一关联在不同家庭安全目标下也可能具有不同含义。 | 用 the safety-sensitive device configuration 与 association-specific semantic information 从 RAG 筛出 USTG；仅让安全相关 static detection results 进入运行时确认。 |
 | **P3：动态检测的部署和运行代价高** | 动态检测若直接覆盖大量 rules 或静态候选，需要持续获取状态、匹配事件并维护运行上下文，部署与在线开销会随监测范围扩大。为处理区域和物理环境影响，IoTSafe 一类方案还需额外计算环境参数；设备、环境或布局变化后，这类参数不易及时更新，可能需要重新测试、训练或校准。 | 使用静态检测先将一般 rule associations 筛为 USTG，再仅对 USTG association 进行动态检测；TCAE 使用用户提供的离散部署语义，不以精确环境幅度模型作为持续运行前提。 |
 
 ### 7.3 本工作实施时的三个挑战（Design Challenges）
@@ -250,24 +250,24 @@ ZH.md`：大规模重分析指标。
 | 实施挑战 | 为什么实施困难 | 本工作处理方式 | 论文表述边界 |
 |---|---|---|---|
 | **C1：以统一且低成本的语义描述规则与环境关联** | 需要同时表达直接状态关联、经环境触发/影响条件的关联，以及不同实体的动作经共同通道产生相反或累计 effect；又不能把每次部署变化都变成重新训练精确环境模型的问题。 | TCAE 中的环境部分 $E$ 直接包含 **zone、channel 和 direction/polarity**；其中 zone 配置包含可达区域信息。基于 TCAE 定义八类 rule association，并构造 RAG。 | 不在 TCAE 后额外并列“reachability/effect direction”模块；不估计物理 effect magnitude，不声称唯一物理因果。 |
-| **C2：从大量一般关联中筛出需运行时确认的非预期状态转换** | 单纯关联不等于安全问题。若将全部 RAG 关系持续送入动态检测，状态获取、匹配和用户审核的开销都会增加。 | the entity security configuration 标记安全敏感实体及其安全语义；association-specific rules 从 RAG 构造 USTG，仅对 USTG 关系进行静态结果解释和运行时确认。 | 大规模中 RAG 688,831 tuples 与 USTG 5,534 directed typed static detection results 的差异是结构筛选证据，不是危害频率或全局 accuracy。 |
+| **C2：从大量一般关联中筛出需运行时确认的非预期状态转换** | 单纯关联不等于安全问题。若将全部 RAG 关系持续送入动态检测，状态获取、匹配和用户审核的开销都会增加。 | the safety-sensitive device configuration 标记安全敏感设备及其安全语义；association-specific rules 从 RAG 构造 USTG，仅对 USTG 关系进行静态结果解释和运行时确认。 | 大规模中 RAG 688,831 tuples 与 USTG 5,534 directed typed static detection results 的差异是结构筛选证据，不是危害频率或全局 accuracy。 |
 | **C3：以用户可理解的方式呈现已确认的关系及其运行时状态** | YAML/API、entity IDs 和类型化图边难以让普通用户判断误配置或注入 rule 的影响；同时静态结果还需结合实际轨迹解释是否已激活。 | 使用 translation templates，将 association type、两条 rule 的动作/触发或条件、TCAE 环境证据、safety predicate 和运行时 observation 组织为可审阅说明；运行时侧采用静态—动态结合和 assertion verification。 | 采用与 IoTMediator 处理选项说明相似的“表格 + 示例 + 模板化说明”呈现思路；不把“易理解”作为经过独立可用性实验验证的性能结论，也不将插桩或具体代码位置作为方法内容。 |
 
 ### 7.4 贡献如何对应上述问题与挑战
 
 贡献不是挑战的同义改写。最终 contribution 列表暂定为：
 
-1. **Association semantic information, RAG construction, and USTG extraction.** TCAE uses zone (including reachable areas), physical channel, and direction/polarity to represent rule associations. Static analysis constructs the RAG and extracts the USTG through association-specific predicates in the entity security configuration. This contribution addresses P1, P2, C1, and C2.
+1. **Association semantic information, RAG construction, and USTG extraction.** TCAE uses zone (including reachable areas), physical channel, and direction/polarity to represent rule associations. Static analysis constructs the RAG and extracts the USTG through association-specific predicates in the safety-sensitive device configuration. This contribution addresses P1, P2, C1, and C2.
 2. **Runtime detection and UST reporting.** Runtime event monitoring observes rule events and device states, traverses relevant USTG associations, and applies assertion verification on observed traces. UST reporting uses templates, tables, and examples to generate a reviewable report containing association evidence, environmental evidence, safety context, and runtime observations. This contribution addresses P2, P3, and C3. The body does not present instrumentation or source-code locations as method content, and the report is not an independently evaluated usability result.
 3. **Evaluation with separated evidence scopes.** 在 2,028 households / 57,371 rules 上报告静态结构结果；在受控 HA Testbed 上评估 11 条 association oracle、10 个 runtime incidents 和 FP 压力轨迹；单独报告本工作性能并给出测量边界。
 
 ### 7.5 旧稿如何写、与新稿有什么差异
 
-旧稿没有单列 “Challenges” 小节。其 Introduction 和 Motivating Example 隐含讨论：物理传播/zone 语义、用户情境下的安全含义、以及静态分析过近似；随后以 TCAE、Physical Channel Configuration、the entity security configuration、RIDG/RCDG 和 assertion verification 响应。旧稿的逻辑与上述背景—问题—示例—挑战—设计推进方式相近，但三类内容没有显式分层。
+旧稿没有单列 “Challenges” 小节。其 Introduction 和 Motivating Example 隐含讨论：物理传播/zone 语义、用户情境下的安全含义、以及静态分析过近似；随后以 TCAE、Physical Channel Configuration、the safety-sensitive device configuration、RIDG/RCDG 和 assertion verification 响应。旧稿的逻辑与上述背景—问题—示例—挑战—设计推进方式相近，但三类内容没有显式分层。
 
 新稿保留该清晰推进方式，同时完成以下替换：
 
-1. `rule conflict` / `rule interaction`、RIDG/RCDG、Entity Safety Configuration 和 safety score，替换为 rule association、unexpected state transition、RAG/USTG、the entity security configuration 和 association-specific retain semantic information。
+1. `rule conflict` / `rule interaction`、RIDG/RCDG、Safety-Sensitive Device Configuration 和 safety score，替换为 rule association、unexpected state transition、RAG/USTG、the safety-sensitive device configuration 和 association-specific retain semantic information。
 2. 旧六类关系替换为八类 association，并将其作为第一项方法贡献贯穿定义、图和评估。
 3. 旧稿以 `intime(\cdot,\delta)`（默认 0.01 s）表述动态逻辑；新稿使用无统一固定时间窗口的 event/assertion verification state machine。
 4. 旧稿的“generated reports preserve sufficient causal and safety information”一类未经针对性评估的易理解性结论不保留；新稿仅陈述 template-based reporting 的设计与呈现方式。

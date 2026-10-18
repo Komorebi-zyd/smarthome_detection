@@ -6,9 +6,9 @@ We evaluate this work on three testbeds. Testbed~1 contains rules from 2,028 hom
 
 % 我们在三个测试平台上评估本工作。测试平台 1 包含来自 2,028 个家庭的总共57371条规则；测试平台 2 是我们构建的、包含 18 条规则的 Home Assistant 测试平台；测试平台 3 使用 IoTMediator 提供的开源规则和结果。我们对测试平台 1 进行静态检测，对测试平台 2 和测试平台 3 同时进行静态检测和运行时检测。测试平台 2 还用于组件消融和性能评估。
 
-The evaluation answers four questions. \textbf{RQ1}: What rule-interaction structure does static analysis find in Testbed~1? \textbf{RQ2}: How do the seven methods perform on Testbed~2 and Testbed~3? \textbf{RQ3}: How do TCAE, the entity security configuration, and assertion verification affect the results? \textbf{RQ4}: What is the detection latency of this work?
+The evaluation answers four questions. \textbf{RQ1}: What rule-interaction structure does static analysis find in Testbed~1? \textbf{RQ2}: How do the seven methods perform on Testbed~2 and Testbed~3? \textbf{RQ3}: How do TCAE, the safety-sensitive device configuration, and assertion verification affect the results? \textbf{RQ4}: What is the detection latency of this work?
 
-% 本评估回答四个问题。\textbf{RQ1}：静态分析在测试平台 1 中发现了怎样的规则交互结构？\textbf{RQ2}：七种方法在测试平台 2 和测试平台 3 上的表现如何？\textbf{RQ3}：TCAE、实体安全配置和断言验证如何影响结果？\textbf{RQ4}：本工作的检测延迟是多少？
+% 本评估回答四个问题。\textbf{RQ1}：静态分析在测试平台 1 中发现了怎样的规则交互结构？\textbf{RQ2}：七种方法在测试平台 2 和测试平台 3 上的表现如何？\textbf{RQ3}：TCAE、安全敏感设备配置和断言验证如何影响结果？\textbf{RQ4}：本工作的检测延迟是多少？
 
 \subsection{Experimental Setup}
 
@@ -22,9 +22,9 @@ The evaluation answers four questions. \textbf{RQ1}: What rule-interaction struc
 
 % \textbf{测试平台 1。}测试平台 1 是 RuleRecommendation 数据集的一个子集~\cite{wyzelabs2026rulerecommendation}，包含 2,028 个家庭和 57,371 条规则。每个家庭具有各自的规则配置。该数据集提供触发器和动作，但未提供经人工完整标注的非预期状态转换集合。因此，我们利用它测量 RIG 和 USTG 的规模与分布，仅报告测试平台 1 的数量统计，而不计算准确率或 F1 值。
 
-\textbf{Testbed~2.} Testbed~2 is our Home Assistant testbed. It contains 18 rules, 22 physical entities, one security-mode state, five zones, and five physical channels: temperature, illumination, motion, smoke, and water flow. The entity security configuration identifies six safety-sensitive entities: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
+\textbf{Testbed~2.} Testbed~2 is our Home Assistant testbed. It contains 18 rules, 22 physical entities, one security-mode state, five zones, and five physical channels: temperature, illumination, motion, smoke, and water flow. The safety-sensitive device configuration identifies six safety-sensitive devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
 
-% \textbf{测试平台 2。}测试平台 2 是我们的 Home Assistant 测试平台，包含 18 条规则、22 个物理实体、一个安全模式状态、五个区域和五条物理通道：温度、光照强度、运动、烟雾和水流。实体安全配置识别出六个安全敏感实体：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。
+% \textbf{测试平台 2。}测试平台 2 是我们的 Home Assistant 测试平台，包含 18 条规则、22 个物理实体、一个安全模式状态、五个区域和五条物理通道：温度、光照强度、运动、烟雾和水流。安全敏感设备配置识别出六个安全敏感设备：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。
 
 The static expected set has 12 typed rule interactions. Two types describe the same directed HVAC rule pair, so the common seven-method comparison has 11 directed rule pairs. The runtime test has 11 expected unexpected state transitions and 15 isolated traces. The additional traces include ordinary lighting, mutually exclusive window conditions, a temperature-boundary case, and a security-mode context switch. These traces are used to observe false alerts.
 
@@ -106,9 +106,9 @@ Accuracy is the fraction of expected directed pairs detected. FPR is the fractio
 
 \label{sec:large-scale}
 
-Table~\ref{tab:testbed1-results} summarizes the Testbed~1 result. Static analysis processes 57,371 rules and constructs 688,831 typed RIG interactions. USTG extraction retains 5,670 directed typed results, which form 2,785 rule pairs when type and direction are ignored. The results occur in 335 homes. This difference between the RIG and USTG shows the effect of the entity security configuration: only a small part of the general interaction space is selected for runtime detection.
+Table~\ref{tab:testbed1-results} summarizes the Testbed~1 result. Static analysis processes 57,371 rules and constructs 688,831 typed RIG interactions. USTG extraction retains 5,670 directed typed results, which form 2,785 rule pairs when type and direction are ignored. The results occur in 335 homes. This difference between the RIG and USTG shows the effect of the safety-sensitive device configuration: only a small part of the general interaction space is selected for runtime detection.
 
-% 表~\ref{tab:testbed1-results} 汇总了测试平台 1 的结果。静态分析处理 57,371 条规则并构建 688,831 个类型化 RIG 交互。USTG 提取保留 5,670 个有向类型化结果；忽略类型和方向后，这些结果构成 2,785 个规则对。结果分布在 335 个家庭中。RIG 与 USTG 的这一差异表明实体安全配置的作用：只有一般交互空间中的一小部分会被选中进入运行时检测。
+% 表~\ref{tab:testbed1-results} 汇总了测试平台 1 的结果。静态分析处理 57,371 条规则并构建 688,831 个类型化 RIG 交互。USTG 提取保留 5,670 个有向类型化结果；忽略类型和方向后，这些结果构成 2,785 个规则对。结果分布在 335 个家庭中。RIG 与 USTG 的这一差异表明安全敏感设备配置的作用：只有一般交互空间中的一小部分会被选中进入运行时检测。
 
 \begin{table}[t]
 \caption{Static detection on Testbed~1.}
@@ -138,11 +138,11 @@ Indirect-action & 270\\
 \end{tabular}
 \end{table}
 
-% 表中列为“项目”和“数量”。测试平台 1 包含 2,028 个家庭、57,371 条规则、27,789 个已提取实体和 7,156 个安全敏感实体；静态分析得到 688,831 个类型化 RIG 交互、5,670 个有向类型化 USTG 结果及 2,785 个忽略类型的规则对。其中包括 4,266 个直接动作、877 个直接触发、257 个环境触发和 270 个间接动作结果。
+% 表中列为“项目”和“数量”。测试平台 1 包含 2,028 个家庭、57,371 条规则、27,789 个已提取实体和 7,156 个安全敏感设备；静态分析得到 688,831 个类型化 RIG 交互、5,670 个有向类型化 USTG 结果及 2,785 个忽略类型的规则对。其中包括 4,266 个直接动作、877 个直接触发、257 个环境触发和 270 个间接动作结果。
 
-Direct-action is the most common USTG type, with 4,266 results. These results are produced when rules write different states to a safety-sensitive entity. Direct-trigger has 877 results. Environment-trigger and indirect-action occur less often because they require physical-channel information in addition to the rule actions. The counts show the structure found by static analysis. Testbed~1 has no complete expected positive and negative sets, so these counts are not treated as confirmed runtime events.
+Direct-action is the most common USTG type, with 4,266 results. These results are produced when rules write different states to a safety-sensitive device. Direct-trigger has 877 results. Environment-trigger and indirect-action occur less often because they require physical-channel information in addition to the rule actions. The counts show the structure found by static analysis. Testbed~1 has no complete expected positive and negative sets, so these counts are not treated as confirmed runtime events.
 
-% 直接动作是最常见的 USTG 类型，共有 4,266 个结果。这些结果产生于规则向同一安全敏感实体写入不同状态。直接触发有 877 个结果。环境触发和间接动作出现得较少，因为除规则动作外，它们还要求物理通道信息。这些数量展示了静态分析发现的结构。测试平台 1 没有完整的预期正例和负例集合，因此这些数量不被视为已确认的运行时事件。
+% 直接动作是最常见的 USTG 类型，共有 4,266 个结果。这些结果产生于规则向同一安全敏感设备写入不同状态。直接触发有 877 个结果。环境触发和间接动作出现得较少，因为除规则动作外，它们还要求物理通道信息。这些数量展示了静态分析发现的结构。测试平台 1 没有完整的预期正例和负例集合，因此这些数量不被视为已确认的运行时事件。
 
 \subsection{RQ2: Detection Results on Testbed~2}
 
@@ -330,9 +330,9 @@ The released event-operation logs provide an additional false-alert check. They 
 
 \label{sec:ablation}
 
-We evaluate five settings on Testbed~2. TCA-only uses device-state information. TCAE adds Zone, physical channel, and effect direction. TCAE+Security adds the entity security configuration. TCAE+Runtime applies assertion verification to TCAE results without the entity security configuration. FullMethod uses all three components.
+We evaluate five settings on Testbed~2. TCA-only uses device-state information. TCAE adds Zone, physical channel, and effect direction. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime applies assertion verification to TCAE results without the safety-sensitive device configuration. FullMethod uses all three components.
 
-% 我们在测试平台 2 上评估五种设置。TCA-only 使用设备状态信息；TCAE 增加区域、物理通道和效应方向；TCAE+Security 增加实体安全配置；TCAE+Runtime 在不使用实体安全配置的情况下，对 TCAE 结果应用断言验证；FullMethod 使用全部三个组件。
+% 我们在测试平台 2 上评估五种设置。TCA-only 使用设备状态信息；TCAE 增加区域、物理通道和效应方向；TCAE+Security 增加安全敏感设备配置；TCAE+Runtime 在不使用安全敏感设备配置的情况下，对 TCAE 结果应用断言验证；FullMethod 使用全部三个组件。
 
 \begin{table*}[t]
 \caption{Component ablation on Testbed~2. The static test has 11 expected directed pairs. The runtime ablation has 10 expected unexpected state transitions.}
@@ -359,13 +359,13 @@ FullMethod & Runtime & 10 & 0 & 0 & 1.000 & 0.000 & 1.000\\
 
 % 表中列依次为“设置”“层级”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”。TCA-only 的静态结果为 4/7/7、0.364/0.636/0.364；TCAE 的静态结果为 9/17/2、0.818/0.654/0.486；TCAE+Security 的静态结果为 11/0/0、1.000/0.000/1.000；TCAE+Runtime 的静态结果为 9/17/2、0.818/0.654/0.486，运行时结果为 8/4/2、0.800/0.333/0.727；FullMethod 的静态结果为 11/0/0、1.000/0.000/1.000，运行时结果为 10/0/0、1.000/0.000/1.000。
 
-TCA-only detects direct state interactions but misses seven physical interactions. TCAE raises Accuracy from 0.364 to 0.818. It also reports 17 additional interactions because physical-channel information alone describes general interactions, including ordinary effects. The entity security configuration reduces the 26 TCAE reports to the 11 expected pairs.
+TCA-only detects direct state interactions but misses seven physical interactions. TCAE raises Accuracy from 0.364 to 0.818. It also reports 17 additional interactions because physical-channel information alone describes general interactions, including ordinary effects. The safety-sensitive device configuration reduces the 26 TCAE reports to the 11 expected pairs.
 
-% TCA-only 检测直接状态交互，但遗漏 7 个物理交互。TCAE 将准确率从 0.364 提升至 0.818；同时，由于物理通道信息本身描述包括普通效应在内的一般交互，它还报告 17 个额外交互。实体安全配置将 26 个 TCAE 报告缩减为 11 个预期规则对。
+% TCA-only 检测直接状态交互，但遗漏 7 个物理交互。TCAE 将准确率从 0.364 提升至 0.818；同时，由于物理通道信息本身描述包括普通效应在内的一般交互，它还报告 17 个额外交互。安全敏感设备配置将 26 个 TCAE 报告缩减为 11 个预期规则对。
 
-Assertion verification removes many inactive TCAE interactions at runtime. TCAE+Runtime detects eight of the ten expected transitions and has four false alerts. It misses the robot-motion and cross-zone illumination cases because the corresponding interactions were not selected by its static input. FullMethod uses the entity security configuration before runtime detection and detects all ten transitions without a false alert. The result shows that TCAE supplies physical coverage, the entity security configuration selects the risk-relevant interaction set, and assertion verification confirms whether an interaction occurs in an execution.
+Assertion verification removes many inactive TCAE interactions at runtime. TCAE+Runtime detects eight of the ten expected transitions and has four false alerts. It misses the robot-motion and cross-zone illumination cases because the corresponding interactions were not selected by its static input. FullMethod uses the safety-sensitive device configuration before runtime detection and detects all ten transitions without a false alert. The result shows that TCAE supplies physical coverage, the safety-sensitive device configuration selects the risk-relevant interaction set, and assertion verification confirms whether an interaction occurs in an execution.
 
-% 断言验证在运行时移除许多未激活的 TCAE 交互。TCAE+Runtime 检测到 10 个预期状态转换中的 8 个，并产生 4 个误报。由于其静态输入未选择对应交互，它遗漏机器人运动和跨区域光照强度案例。FullMethod 在运行时检测前使用实体安全配置，在无误报的情况下检测到全部 10 个状态转换。结果表明，TCAE 提供物理覆盖，实体安全配置选择与风险相关的交互集合，断言验证确认交互是否在一次执行中发生。
+% 断言验证在运行时移除许多未激活的 TCAE 交互。TCAE+Runtime 检测到 10 个预期状态转换中的 8 个，并产生 4 个误报。由于其静态输入未选择对应交互，它遗漏机器人运动和跨区域光照强度案例。FullMethod 在运行时检测前使用安全敏感设备配置，在无误报的情况下检测到全部 10 个状态转换。结果表明，TCAE 提供物理覆盖，安全敏感设备配置选择与风险相关的交互集合，断言验证确认交互是否在一次执行中发生。
 
 \subsection{RQ4: Detection Latency}
 
