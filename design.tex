@@ -1,19 +1,12 @@
 \section{Design}
-
-% 方案设计
-
 \label{sec:design}
 
 \subsection{Overview}
-
-% 概述
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{overall.png}
     \caption{Overall architecture of our approach.}
-
-% 本方法的总体架构。
 
     \label{fig:architecture}
 \end{figure}
@@ -24,7 +17,7 @@ Figure~\ref{fig:architecture} shows the overall architecture. The approach has t
 
 Static Analysis starts from Rule Configuration and Physical Channel Configuration. Rule Configuration describes the trigger, conditions, and actions of each rule. Physical Channel Configuration describes Zones, reachable Zones, physical channels, and effect directions. Rule Modeling combines these inputs into TCAE records. RIG Construction identifies typed rule interactions from the TCAE records. Entity Security Configuration identifies safety-sensitive entities and their expected states. USTG Extraction uses this configuration to select the RIG interactions that can move a safety-sensitive entity or protection function away from its expected state.
 
-% 静态分析以规则配置和物理通道配置为输入。规则配置描述每条规则的触发器、条件和动作；物理通道配置描述区域、可达区域、物理通道和效应方向。规则建模将这些输入组合为 TCAE 记录，RIG 构建从 TCAE 记录中识别类型化规则交互。实体安全配置识别安全敏感实体及其预期状态；USTG 提取利用该配置，选择可能使安全敏感实体或保护功能偏离预期状态的 RIG 交互。
+% 静态分析以智能家居系统的相关配置为输入，包含自动化规则与设备布局信息、安全敏感设备配置信息。规则配置中可以参考Home Assistant所采用的automations.yaml，其中包含用每条规则的触发器、条件和动作。设备布局信息终点用于提取物理通道相关信息，包含设备所在区域、可达区域、物理通道类型（例如温度、湿度、水流大小）和效应方向（例如使温度升高、使湿度降低）。安全敏感设备配置信息来源于世界知识（例如窗户、门保持关闭状态）与其他工作中安全策略中提取（例如摄像头保持开启，加热器保持关闭），这里我们保留用户对。规则建模模块从相关配置文件中自动化提取相关信息，从而将规则构建为为 TCAE 模型，RIG生成模块从 TCAE 模型中根据不同的规则交互模式识别多种类型的规则交互。实体安全配置识别安全敏感实体及其预期状态；USTG 提取利用该配置，选择可能使安全敏感实体或保护功能偏离预期状态的 RIG 交互。
 
 The resulting USTG is passed to Runtime Detection. Runtime Event Monitoring observes rule events and device states for the interactions in the USTG. Assertion Verification checks whether a stored USTG interaction is active in the current execution. If the assertion holds, UST Reporting records the rules, interaction type, device or physical-channel evidence, and the observed state transition. The final result is a detected UST and its reviewable report.
 
@@ -32,17 +25,11 @@ The resulting USTG is passed to Runtime Detection. Runtime Event Monitoring obse
 
 \subsection{Static Analysis}
 
-% 静态分析
-
 \subsubsection{Rule Modeling}
-
-% 规则建模
 
 \label{sec:tcae}
 
 \paragraph{TCA information.}
-
-% TCA 信息。
 
 A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) information. Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. The platform evaluates $C_i$ after $T_i$ occurs and executes $A_i$ when all required conditions hold.
 

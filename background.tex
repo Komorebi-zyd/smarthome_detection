@@ -1,12 +1,8 @@
 \section{Background}
 
-% 背景与问题陈述
-
 \label{sec:background}
 
 \subsection{Rules and Environmental Effects}
-
-% 规则与环境效应
 
 A rule in smart home is commonly represented by a trigger, optional conditions, and one or more actions. Let a rule be $r=\langle T,C,A\rangle$, where $T$ is a subscribed event, $C$ is a conjunction of state predicates, and $A$ is a set of device commands. A platform evaluates $C$ after $T$ occurs and executes $A$ when $C$ holds. This representation demonstrates that the $A$ of a rule can interact with other rules, or even with itself, either directly or indirectly by controlling device states. For example, if the action of one rule is to turn on a porch light, this action triggers another rule whose trigger is ``porch light turns on.''
 
@@ -17,7 +13,6 @@ Rules interact through direct state dependencies and environmental effects. Rule
 % 规则通过直接状态依赖和环境影响发生交互。规则能够直接改变设备状态，从而可能触发其他规则所订阅的事件，或者使其他规则的条件谓词满足或不满足，或者导致多条规则控制同一设备执行不同动作。此外，规则的动作还可通过控制设备影响温度、光照、湿度、水流量、运动等环境物理量，由此产生的状态随后可能触发另一条规则所订阅的事件，或使另一条规则的条件谓词满足或不满足。又或者，两个不同设备可以在共享物理通道上产生相反或累积的效应。为了发现此类规则交互，要求检测系统能够同时分析规则语义信息和特定的环境信息。
 
 \subsection{Threat Model}
-
 % 威胁模型
 
 \label{sec:threat-model}
@@ -45,6 +40,10 @@ A malicious rule can execute normally and generate trusted events. By altering d
 For example, Rule A is configured to switch the home mode to ``Away Mode'' when the user is away. Rule B is defined to turn off the living-room camera when a motion sensor detects motion and the home mode is ``In Home Mode''. If an untrusted indication changes the home mode from ``Away Mode'' to ``In Home Mode'', it can satisfy the condition of the camera-control rule and cause the camera to be turned off. For example, an attacker can inject a malicious Rule C that switches the home mode to ``In Home Mode'' and starts the living-room robot vacuum when a door or window sensor becomes open. This combination produces a risk-relevant effect.
 
 % 例如，规则A设置当用户不在家时，将家庭模式切换为``Away Mode''；而规则B定义为，当运动传感器观测到运动，且家庭模式是``In Home Mode''时，关闭客厅摄像头。如果一个不可信的指示（例如攻击者注入的恶意规则C：当门窗传感器变为打开的状态，将家庭模式切换为``In Home Mode''并启动客厅的扫地机器人）将家庭模式从``Away Mode''改变为``In Home Mode''，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
+
+This work focuses on safety risks in smart home systems where interactions between rules can cause unexpected state transitions, such as a door being opened without the resident's awareness. We do not consider extreme cases in which a resident abandons smart-home automation and manually operates a device. For example, even during a fire, a resident can manually open the door; manual operations have the highest priority and are not affected by automation rules. Instead, we focus on whether rule interactions can prevent a smoke alarm or fire sprinkler from being activated as expected, thereby creating a safety risk during a fire.
+
+% 本工作关注在智能家居环境下，规则之间的交互可能引发非预期状态转移，导致的安全隐患，例如门被意外打开，而用户并不知情。不考虑需要舍弃智能家居自动化功能进行手动操作的极端情况，例如即使发生火灾，此时用户可以通过手动操作来打开家门，用户的手动操作将具有最高权限，不受自动化规则的影响。相反的，我们更关注在这种情况下是否存在自动化规则交互导致烟雾报警器/消防喷淋头没有按照预期启动，导致火灾发生。
 
 \subsection{Motivating Example}
 
