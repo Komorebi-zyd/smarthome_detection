@@ -19,7 +19,33 @@
 \usepackage{placeins}
 \usepackage{float}
 \graphicspath{{figure/}}
+\usepackage{listings}
 
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null,yes,no,on,off},
+  keywordstyle=\color{blue}\bfseries,
+  basicstyle=\ttfamily\footnotesize,
+  sensitive=false,
+  comment=[l]{\#},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal!60!black},
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstset{
+  language=yaml,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.4em,
+  belowskip=0.4em
+}
 \begin{document}
 
 \title{Hybrid Detection of Risk-Relevant Rule Interactions in Smart Homes}

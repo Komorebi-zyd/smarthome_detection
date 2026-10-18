@@ -19,33 +19,71 @@ Static Analysis takes smart home system configurations as input, including rule 
 
 % 静态分析以智能家居系统的相关配置为输入，包括规则配置、设备部署信息和安全敏感设备配置。规则配置可参考 Home Assistant 使用的 \texttt{automations.yaml} 格式，其中包含每条规则的触发器、条件和动作。设备部署信息用于提取物理通道信息，包含设备所在区域、可达区域、物理通道类型（例如温度、湿度和水流）以及效应方向（例如使温度升高或使湿度降低）。安全敏感设备配置描述对安全行为更敏感的设备及其预期状态，其信息来源于世界知识（例如窗户和门应保持关闭）以及从其他工作中提取的安全策略（例如摄像头应保持开启、加热器应保持关闭）。规则建模模块从相关配置文件中自动提取这些信息，从而为每条规则构建 TCAE 模型。RIG 构建模块基于不同规则交互模式，利用 TCAE 模型中触发器、条件、动作和物理通道效应的形式化表示，通过形式化分析识别多种类型的规则交互，并构建 RIG。USTG 提取模块利用安全敏感设备配置所提供的设备及其预期状态，按照使这些设备保持预期状态的原则对 RIG 进行剪枝，并提取 USTG。
 
-The resulting USTG is passed to Runtime Detection. Runtime Event Monitoring observes rule events and device states for the interactions in the USTG. Assertion Verification checks whether a stored USTG interaction is active in the current execution. If the assertion holds, UST Reporting records the rules, interaction type, device or physical-channel evidence, and the observed state transition. The final result is a detected UST and its reviewable report.
+The USTG produced by static analysis serves as the input to the Runtime Detection module. Runtime Event Monitoring observes rule events and device states associated with rule interactions in the USTG. Assertion Verification checks whether an unexpected state transition identified by static analysis actually occurs in the current smart home system. If the assertion holds, UST Reporting records the relevant rules, interaction type, device or physical-channel evidence, and observed state transition. This runtime detection process takes place before rule actions are executed in the smart home system, that is, before the unexpected state transition actually occurs, and can provide a basis for subsequent defense.
 
 % 静态分析输出的 USTG 将作为运行时检测模块的输入。运行时事件监控模块观测与USTG中交互对应的规则事件和设备状态。断言验证模块检查静态检测得到的的非预期状态转换是否在当前系统中真实发生。若断言成立，UST 报告模块将记录相关规则、交互类型、设备或物理通道证据以及观测到的状态转换，以上动态检测过程发生在真实系统中规则动作执行之前，即非预期状态转换真实发生之前，可以为后续的防御提供基础。
 
-\subsection{Static Analysis}
-
-\subsubsection{Rule Modeling}
+\subsection{Rule Modeling}
 
 \label{sec:tcae}
 
 \paragraph{TCA information.}
 
-A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) information. Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. The platform evaluates $C_i$ after $T_i$ occurs and executes $A_i$ when all required conditions hold.
+A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) information. Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. After observing the occurrence of the event subscribed to by $T_i$, the platform evaluates $C_i$ and executes $A_i$ when all required conditions hold.
 
-% 智能家居规则通常由“触发器--条件--动作”（TCA）信息表示。令 $\mathcal{R}$ 为规则集合，一条规则 $r_i\in\mathcal{R}$ 包含触发器 $T_i$、条件集合 $C_i$ 和动作集合 $A_i$。平台在 $T_i$ 发生后对 $C_i$ 求值，并在全部所需条件成立时执行 $A_i$。
+% 智能家居规则通常由“触发器--条件--动作”（TCA）信息表示。令 $\mathcal{R}$ 为规则集合，一条规则 $r_i\in\mathcal{R}$ 包含触发器 $T_i$、条件集合 $C_i$ 和动作集合 $A_i$。平台在观察到 $T_i$ 订阅事件发生后对 $C_i$ 求值，并在全部所需条件成立时执行 $A_i$。
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}{0.98\columnwidth}
+\begin{lstlisting}
+- id: '1709628627253'
+  alias: Rule-HumidityHelper
+  description: If ambient humidity is below 35% and the humidifier is off, turn on the humidifier.
+  trigger:
+  - platform: numeric_state
+    entity_id:
+    - input_number.humiditysensor
+    below: 35
+  condition:
+  - condition: state
+    entity_id: input_boolean.humidifier
+    state: 'off'
+  action:
+  - service: input_boolean.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: input_boolean.humidifier
+\end{lstlisting}
+    \end{minipage}
+    \caption{Example of an automation rule —— humidity helper in the Home Assistant platform.}
+
+    % 自动化规则示例——Home Assistant 平台中的湿度控制。
+
+    \label{fig:rule-modeling-example}
+\end{figure}
 
 The rule parser reads this information from the platform configuration. For a state trigger or condition, it records the entity, operator, and required value. For a numeric trigger or condition, it also records the threshold. For an action, it records the target entity, service, parameters, and post-state. Time triggers are kept as time predicates. This representation preserves the information needed to compare a source action with a target trigger, condition, or action.
 
-% 规则解析器从平台配置中读取这些信息。对于状态触发器或条件，它记录实体、运算符和所需值；对于数值触发器或条件，还记录阈值；对于动作，记录目标实体、服务、参数和后置状态。时间触发器保留为时间谓词。该表示保留了将源动作与目标触发器、条件或动作进行比较所需的信息。
+% 规则解析器从智能家居系统配置中读取这些信息。对于状态触发器或条件，它记录实体、运算符和所需值；对于数值触发器或条件，还记录阈值；对于动作，记录目标实体、服务、参数和后置状态。时间触发器保留为时间谓词。该表示保留了将源动作与目标触发器、条件或动作进行比较所需的信息。
+
+Figure~\ref{fig:rule-modeling-example} shows a Home Assistant rule configuration. The rule is triggered when the value of \texttt{input\_number.humiditysensor} falls below 35. Its condition requires \texttt{input\_boolean.humidifier} to be off, and its action invokes \texttt{input\_boolean.turn\_on} for the same humidifier entity. The parser extracts the trigger, condition, and action into the TCA model:
+\[
+\begin{aligned}
+T_1 &= \langle \texttt{input\_number.humiditysensor}, <, 35\rangle,\\
+C_1 &= \{\langle \texttt{input\_boolean.humidifier}, =, \texttt{off}\rangle\},\\
+A_1 &= \{\langle \texttt{input\_boolean.humidifier}, \texttt{turn\_on}, \texttt{on}\rangle\}.
+\end{aligned}
+\]
+
+% 图~\ref{fig:rule-modeling-example} 展示了一条 Home Assistant 规则配置。当 \texttt{input\_number.humiditysensor} 的数值低于 35 时，该规则被触发；其条件要求 \texttt{input\_boolean.humidifier} 处于关闭状态；其动作则对同一加湿器实体调用 \texttt{input\_boolean.turn\_on} 服务。解析器将触发器、条件和动作提取为 TCA 模型：
 
 TCA information describes direct device-state dependencies. It does not describe how an action changes temperature, illumination, humidity, motion, smoke, water flow, or another physical quantity. We add this information to the rule model.
 
 % TCA 信息描述直接的设备状态依赖关系，但不描述动作如何改变温度、光照强度、湿度、运动、烟雾、水流或其他物理量。我们将这些信息加入规则模型。
 
 \paragraph{TCAE information.}
-
-% TCAE 信息。
 
 We represent each rule as
 
@@ -56,8 +94,6 @@ We represent each rule as
 \label{eq:tcae}
 \end{equation}
 
-% 其中，$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别包含触发器、条件和动作的环境信息。一个环境属性表示为
-
 where $E_i^T$, $E_i^C$, and $E_i^A$ contain the environmental information of the trigger, conditions, and actions. An environmental attribute is
 
 % 其中，$E_i^T$、$E_i^C$ 和 $E_i^A$ 分别包含触发器、条件和动作的环境信息。一个环境属性表示为
@@ -67,34 +103,75 @@ where $E_i^T$, $E_i^C$, and $E_i^A$ contain the environmental information of the
 \label{eq:environment}
 \end{equation}
 
-% 其中，$z$ 为区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。动作使物理量增加时方向为正，使物理量减小时方向为负。例如，加热器具有正向温度效应，空调具有负向温度效应；灯具有正向光照强度效应，喷淋器具有正向水流效应。
+where $z$ is a zone or a reachable zone, $\chi$ is a physical channel, and $\pi$ is the effect direction. The direction is positive when a rule action increases a physical quantity and negative when it decreases the quantity. For example, the action of turning on a heater has a positive temperature effect, whereas the action of turning on an air conditioner has a negative temperature effect. The action of turning on a light has a positive illuminance effect, and the action of turning on a sprinkler has a positive water-flow effect.
 
-where $z$ is a zone or a reachable zone, $\chi$ is a physical channel, and $\pi$ is the effect direction. The direction is positive when the action increases the physical quantity and negative when it decreases the quantity. For example, a heater has a positive temperature effect, while an air conditioner has a negative temperature effect. A light has a positive illumination effect. A sprinkler has a positive water-flow effect.
+% 其中，$z$ 为区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。如果规则动作使物理量增加，定义该方向方向为正，使物理量减小时方向为负。例如，执行动作为打开加热器这个动作具有正向温度效应，打开空调条低温度这个动作具有负向温度效应；开启灯具照明这个动作具有正向光照强度效应，打开喷淋器这个动作具有正向水流效应。
 
-% 其中，$z$ 为区域或可达区域，$\chi$ 为物理通道，$\pi$ 为效应方向。动作使物理量增加时方向为正，使物理量减小时方向为负。例如，加热器具有正向温度效应，空调具有负向温度效应；灯具有正向光照强度效应，喷淋器具有正向水流效应。
+The TCA configuration alone does not specify the physical channel, zone, or effect direction of the humidifier. These attributes are obtained from device-deployment information. For example, if the humidity sensor and humidifier are deployed in zone $z$, the trigger has the environmental requirement $E_1^T=\{\langle z,\mathit{humidity},-\rangle\}$ because the rule requires humidity to decrease below the threshold. The humidifier action has the environmental effect $E_1^A=\{\langle z,\mathit{humidity},+\rangle\}$ because turning it on increases humidity. The device-state condition has no physical-channel requirement, so $E_1^C=\varnothing$.
 
-The zone states where an entity is placed. A reachable zone states where its effect can be observed. The two can be the same. They can also differ. For example, a bedroom light may also affect an illuminance sensor on a nearby balcony. The reachable-zone information records this deployment fact without requiring a calibrated physical-effect magnitude.
+% TCA 配置本身不指定加湿器对应的物理通道、区域或效应方向。这些属性由设备部署信息提供。例如，若湿度传感器和加湿器均部署在区域 $z$ 中，则触发器具有环境要求 $E_1^T=\{\langle z,\mathit{humidity},-\rangle\}$，因为该规则要求湿度下降到阈值以下。加湿器动作具有环境效应 $E_1^A=\{\langle z,\mathit{humidity},+\rangle\}$，因为打开加湿器会提高湿度。设备状态条件没有物理通道要求，因此 $E_1^C=\varnothing$。
 
-% 区域描述实体所在的位置，可达区域描述其效应可被观测到的位置。两者可以相同，也可以不同。例如，卧室灯还可能影响邻近阳台上的照度传感器。可达区域信息记录这一部署事实，而无需经校准的物理效应幅度。
+A zone specifies where an entity is located, whereas a reachable zone specifies the area in which its effect can be observed. The two can be the same or different. For example, a bedroom light may affect an illuminance sensor on a nearby balcony. The reachable zone of a device's effect on a physical channel is often the same as the zone in which the device is located, but it can also include other zones. This information is determined during detection according to the home deployment, such as resident feedback and direct observations of the physical environment. Because this work focuses on interactions between rules, it only needs to determine whether a device that depends on a physical channel can be affected, from its located zone, by another device. This enables the reachable zone of the latter device to be determined efficiently while ignoring physical channels unrelated to rule interactions. For example, if a home has no humidity sensor or humidity-related rule, then, although turning on an air conditioner can affect humidity, the humidity physical channel and its reachable range are ignored. This design avoids complex physical-environment association calculations. Simple device-activation tests can quickly determine the physical-channel, zone, and effect information for all devices relevant to rules.
 
-For a trigger or condition $x$, $\mathsf{state}(x)$ denotes its required device state and $\mathsf{env}(x)$ denotes its environmental requirement. For an action $a$, $\mathsf{post}(a)$ denotes the direct post-state and $\mathsf{env}(a)$ denotes its environmental effect. We write $e\rightsquigarrow x$ when an effect has a reachable zone, physical channel, and direction that support $x$. We write $e\dashv x$ when the effect has the required zone and channel but changes the quantity in the opposite direction.
+% 区域描述实体所在的位置，可达区域描述其影响范围内的区域。两者可以相同，也可以不同。例如，卧室灯还可能影响邻近阳台上的照度传感器。设备对物理通道影响的可达区域往往预期所处区域相同，但是也可能影响其他区域，该参数将在检测时根据家庭部署情况确定（用户反馈、真实环境观察）。因为我们关注规则之间的交互，因此只需要观察是否有依赖该物理通道的设备A被另一个设备B从其所在区域影响，即可快速确定设备B的可达区域，忽视其他与规则间交互无关的物理通道（例如当用户家庭没有任何湿度传感器以及与湿度相关的规则时，尽管有规则的执行动作是开空调，该动作会影响湿度，该动作对湿度这一环境参数及其影响范围也将被忽略），由此避免复杂的物理环境关联计算，通过简单的设备启动测试便能快速确定所有规则相关设备的物理通道、区域与效应的相关信息。
 
-% 对于触发器或条件 $x$，$\mathsf{state}(x)$ 表示其所需设备状态，$\mathsf{env}(x)$ 表示其环境要求。对于动作 $a$，$\mathsf{post}(a)$ 表示直接后置状态，$\mathsf{env}(a)$ 表示其环境效应。当一个效应具有支持 $x$ 的可达区域、物理通道和方向时，记为 $e\rightsquigarrow x$；当该效应具有所需区域和通道、但以相反方向改变物理量时，记为 $e\dashv x$。
+For a trigger or condition $x$, $\mathsf{state}(x)$ denotes its required device state, and $\mathsf{env}(x)$ denotes its environmental requirement. For an action $a$, $\mathsf{post}(a)$ denotes its direct post-execution state, and $\mathsf{env}(a)$ denotes the environmental effect caused by that action. We write $e\rightsquigarrow x$ when an effect has a reachable zone, physical channel, and direction that support $x$. We write $e\dashv x$ when the effect has the required zone and physical channel but changes the physical quantity in the opposite direction.
 
-The deployment information can be revised when a device is moved, a wall or opening changes the reachable area, or a rule is added. The update changes the corresponding TCAE attributes. It does not require retraining the detector.
+% 对于触发器或条件 $x$，$\mathsf{state}(x)$ 表示其所需设备状态，$\mathsf{env}(x)$ 表示其环境要求。对于动作 $a$，$\mathsf{post}(a)$ 表示直接的执行后状态，$\mathsf{env}(a)$ 表示该动作带来的环境效应。当一个效应具有支持 $x$ 的可达区域、物理通道和方向时，记为 $e\rightsquigarrow x$；当该效应具有所需区域和通道、但以相反方向改变物理量时，记为 $e\dashv x$。
 
-% 当设备被移动、墙体或开口改变可达范围，或新增规则时，部署信息可以修改。更新会改变相应的 TCAE 属性，而无需重新训练检测器。
+When a device is moved or added and changes the reachable area, or when a rule is added or updated, the deployment information can be quickly updated using the method described above without retraining the detector.
+
+% 当移动、新增设备改变了可达范围，或新增、更新规则时，部署信息可以通过上述方法快速更新，而无需重新训练检测器。
 
 \paragraph{Modeling example.}
 
-% 建模示例。
+Consider the humidity-helper rule shown in Figure~\ref{fig:fig:rule-modeling-example}. The rule configuration specifies a numeric-state trigger: the value of \texttt{input\_number.humiditysensor} is below 35. It specifies a state condition: \texttt{input\_boolean.humidifier} is \texttt{off}. Its action calls the \texttt{input\_boolean.turn\_on} service for \texttt{input\_boolean.humidifier}. The rule parser first extracts these fields as
+\[
+\begin{aligned}
+T_1 &= \langle \texttt{input\_number.humiditysensor}, <, 35\rangle,\\
+C_1 &= \{\langle \texttt{input\_boolean.humidifier},
+                  =, \texttt{off}\rangle\},\\
+A_1 &= \{\langle \texttt{input\_boolean.humidifier},
+                  \texttt{turn\_on}, \texttt{on}\rangle\}.
+\end{aligned}
+\]
 
-Consider two rules. Rule A turns on a bedroom light when bedroom motion is detected. Rule B starts an outdoor camera at 19:00 when balcony illuminance is below a threshold. The TCA fields do not connect the light and the illuminance sensor because they are different entities. The TCAE action field of Rule A contains $\langle\textit{Bedroom/Balcony},\textit{illumination},+\rangle$. The condition field of Rule B contains $\langle\textit{Balcony},\textit{illumination},-\rangle$. These fields show that Rule A can make Rule B's condition false.
+% 考虑图~\ref{fig:fig:rule-modeling-example} 所示的湿度控制规则。该规则配置指定了一个数值状态触发器：\texttt{input\_number.humiditysensor} 的值低于 35；一个状态条件：\texttt{input\_boolean.humidifier} 处于 \texttt{off} 状态；以及一个动作：对 \texttt{input\_boolean.humidifier} 调用 \texttt{input\_boolean.turn\_on} 服务。规则解析器首先将这些字段提取为
+% \[
+% \begin{aligned}
+% T_1 &= \langle \texttt{input\_number.humiditysensor}, <, 35\rangle,\\
+% C_1 &= \{\langle \texttt{input\_boolean.humidifier},
+%                   =, \texttt{off}\rangle\},\\
+% A_1 &= \{\langle \texttt{input\_boolean.humidifier},
+%                   \texttt{turn\_on}, \texttt{on}\rangle\}.
+% \end{aligned}
+% \]
 
-% 考虑两条规则。规则 A 在检测到卧室运动时打开卧室灯；规则 B 在 19:00 且阳台照度低于阈值时启动室外摄像头。由于灯和照度传感器是不同实体，TCA 字段不会将它们关联起来。规则 A 的 TCAE 动作字段包含 $\langle\textit{Bedroom/Balcony},\textit{illumination},+\rangle$，规则 B 的条件字段包含 $\langle\textit{Balcony},\textit{illumination},-\rangle$。这些字段表明规则 A 可以使规则 B 的条件变为假。
+The TCA fields alone do not specify the physical-channel information. Assume that the humidity sensor and humidifier are deployed in zone $z$, and that the humidifier affects the humidity physical channel within this zone. The trigger requires humidity to decrease below the threshold, so its environmental information is $E_1^T=\{\langle z,\mathit{humidity},-\rangle\}$. The condition only checks the humidifier state and therefore has no physical-channel requirement, giving $E_1^C=\varnothing$. Turning on the humidifier increases humidity, so the action has the environmental effect $E_1^A=\{\langle z,\mathit{humidity},+\rangle\}$. Combining the TCA information with the device-deployment information produces the TCAE model
+\[
+r_1=\langle
+T_1,
+C_1,
+A_1,
+\{\langle z,\mathit{humidity},-\rangle\},
+\varnothing,
+\{\langle z,\mathit{humidity},+\rangle\}
+\rangle.
+\]
 
-\subsubsection{RIG Construction}
+% TCA 字段本身不指定物理通道信息。假设湿度传感器和加湿器均部署在区域 $z$ 中，且加湿器在该区域内影响湿度物理通道。触发器要求湿度下降到阈值以下，因此其环境信息为 $E_1^T=\{\langle z,\mathit{humidity},-\rangle\}$。该条件仅检查加湿器状态，因而没有物理通道要求，即 $E_1^C=\varnothing$。打开加湿器会提高湿度，因此该动作的环境效应为 $E_1^A=\{\langle z,\mathit{humidity},+\rangle\}$。将 TCA 信息与设备部署信息结合后，可得到如下 TCAE 模型：
+% \[
+% r_1=\langle
+% T_1,
+% C_1,
+% A_1,
+% \{\langle z,\mathit{humidity},-\rangle\},
+% \varnothing,
+% \{\langle z,\mathit{humidity},+\rangle\}
+% \rangle.
+% \]
 
+\subsection{RIG Construction}
 % RIG 构建
 
 \label{sec:rig-construction}
@@ -169,11 +246,9 @@ where $V=\mathcal{R}$ and $E_{\mathit{RIG}}$ contains the typed interactions. Th
 
 \subsection{USTG Extraction}
 
-% USTG 提取
-
 \label{sec:ustg-extraction}
 
-The RIG contains ordinary interactions and interactions that can cause unsafe outcomes. For example, two humidity-control rules may turn one humidifier on and off to keep humidity within a normal range. Their actions interact, but the result follows the resident's intent. Runtime detection does not need to monitor every such interaction.
+The RIG contains ordinary interactions and interactions that can cause unsafe outcomes. For example, two humidity-helper rules may turn one humidifier on and off to keep humidity within a normal range. Their actions interact, but the result follows the resident's intent. Runtime detection does not need to monitor every such interaction.
 
 % RIG 包含普通交互和可能造成不安全后果的交互。例如，两条湿度控制规则可交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但结果符合住户意图。运行时检测无需监控每一个此类交互。
 
