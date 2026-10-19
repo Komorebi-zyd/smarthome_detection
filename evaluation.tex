@@ -150,42 +150,19 @@ Direct-action is the most common USTG type, with 4,266 results. These results ar
 
 \label{sec:rq2-effectiveness}
 
-\subsubsection{Static detection}
+\subsubsection{Static and runtime detection}
 
-% 静态检测
+% 静态和运行时检测
 
-Table~\ref{tab:testbed2-static} compares static detection on the 11 expected directed rule pairs. This work detects all 11 pairs and reports no additional pair. IoTMediator detects five pairs. Its three additional results come from opposed writes or state patterns that do not account for the safety context or mutually exclusive conditions.
+Table~\ref{tab:testbed2-results} compares static and runtime detection on Testbed~2. The static test uses 11 expected directed rule pairs, whereas the runtime test uses 11 expected unexpected state transitions. This work detects all expected cases and reports no additional result in either setting. IoTMediator detects five static pairs. Its three additional static results come from opposed writes or state patterns that do not account for the safety context or mutually exclusive conditions.
 
-% 表~\ref{tab:testbed2-static} 比较了 11 个预期有向规则对上的静态检测。本工作检测到全部 11 个规则对，且没有报告额外规则对。IoTMediator 检测到 5 个规则对，其 3 个额外结果来自未考虑安全上下文或互斥条件的相反写入或状态模式。
+% 表~\ref{tab:testbed2-results} 比较了测试平台 2 上的静态检测和运行时检测。静态测试使用 11 个预期有向规则对，运行时测试使用 11 个预期非预期状态转换。本工作在两种设置下均检测到全部预期案例，且未报告额外结果。IoTMediator 检测到 5 个静态规则对，其 3 个额外静态结果来自未考虑安全上下文或互斥条件的相反写入或状态模式。
 
 IoTMediator* detects nine expected pairs. Channel and Zone information allows it to detect the water-flow, temperature, illumination, and motion paths that IoTMediator misses. It still misses the two cumulative cooling pairs, R10$\rightarrow$R09 and R10$\rightarrow$R15. Both pairs use different devices with effects in the same direction. They require the cumulative-effect form of indirect-action.
 
 % IoTMediator* 检测到 9 个预期规则对。物理通道和区域信息使其能够检测 IoTMediator 遗漏的水流、温度、光照强度和运动路径。它仍遗漏两个累积降温规则对 R10$\rightarrow$R09 和 R10$\rightarrow$R15。这两个规则对使用具有同方向效应的不同设备，需要间接动作的累积效应形式。
 
-\begin{table*}[t]
-\caption{Static detection on Testbed~2. The unit is one directed rule pair.}
 
-% 测试平台 2 上的静态检测。统计单位为一个有向规则对。
-
-\label{tab:testbed2-static}
-\centering
-\small
-\begin{tabular}{lrrrrrrr}
-\toprule
-\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
-\midrule
-This work & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
-IoTMediator & 8 & 5 & 3 & 6 & 0.455 & 0.375 & 0.526\\
-IoTMediator* & 12 & 9 & 3 & 2 & 0.818 & 0.250 & 0.783\\
-IoTGuard & 6 & 5 & 1 & 6 & 0.455 & 0.167 & 0.588\\
-IoTCom & 16 & 8 & 8 & 3 & 0.727 & 0.500 & 0.593\\
-IoTCheck & 4 & 1 & 3 & 10 & 0.091 & 0.750 & 0.133\\
-DIAC & 4 & 2 & 2 & 9 & 0.182 & 0.500 & 0.267\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-% 表中列依次为“方法”“报告数”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”。本工作报告 11 个规则对，TP/FP/FN 为 11/0/0，准确率、FPR 和 F1 分别为 1.000/0.000/1.000；IoTMediator 为 8、5/3/6、0.455/0.375/0.526；IoTMediator* 为 12、9/3/2、0.818/0.250/0.783；IoTGuard 为 6、5/1/6、0.455/0.167/0.588；IoTCom 为 16、8/8/3、0.727/0.500/0.593；IoTCheck 为 4、1/3/10、0.091/0.750/0.133；DIAC 为 4、2/2/9、0.182/0.500/0.267。
 
 IoTGuard detects the pairs covered by its applicable policies. Policies whose required devices or user parameters are absent are N/A. IoTCom detects eight expected pairs through its action, condition, and shared physical-channel assertions. It also reports eight additional pairs. Shared physical channels give broad coverage, but they do not by themselves state whether two devices are in a reachable zone or whether their effect directions form the expected transition.
 
@@ -199,38 +176,32 @@ R16$\rightarrow$R06 is a representative case. R16 turns on the bedroom light. Th
 
 % R16$\rightarrow$R06 是一个代表性案例。R16 打开卧室灯，灯光影响阳台并提高 R06 读取的光照强度。R06 的低照度条件随之失效，室外摄像头不会启动。本工作使用光照强度物理通道、从卧室到阳台的可达区域、正向效应方向和摄像头安全状态。IoTMediator* 发现该物理路径；IoTCom 报告共享通道交互；IoTGuard 没有适用于该规则对的策略，IoTCheck 将该物理关系作为警告，而不是作为检测到的写入冲突。
 
-\subsubsection{Runtime detection}
-
-% 运行时检测
-
-Table~\ref{tab:testbed2-runtime} gives the runtime result. This work detects all 11 unexpected state transitions without a false alert. Assertion verification removes the ordinary porch-light sequence, the mutually exclusive window case, the temperature-boundary case, and the security-mode context-switch case.
-
-% 表~\ref{tab:testbed2-runtime} 给出了运行时结果。本工作在无误报的情况下检测到全部 11 个非预期状态转换。断言验证排除了普通门廊灯序列、互斥窗户案例、温度边界案例和安全模式上下文切换案例。
-
 \begin{table*}[t]
-\caption{Runtime detection on Testbed~2. The unit is one unexpected state transition.}
+\caption{Static and runtime detection on Testbed~2. Static results use directed rule pairs; runtime results use unexpected state transitions.}
 
-% 测试平台 2 上的运行时检测。统计单位为一个非预期状态转换。
+% 测试平台 2 上的静态和运行时检测。静态结果以有向规则对为单位，运行时结果以非预期状态转换为单位。
 
-\label{tab:testbed2-runtime}
+\label{tab:testbed2-results}
 \centering
-\small
-\begin{tabular}{lrrrrrrr}
+\scriptsize
+\begin{tabular}{lrrrrrrr|rrrrrrr}
 \toprule
-\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
+& \multicolumn{7}{c|}{\textbf{Static detection}} & \multicolumn{7}{c}{\textbf{Runtime detection}}\\
+\cmidrule(lr){2-8}\cmidrule(l){9-15}
+\textbf{Method} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Acc.} & \textbf{FPR} & \textbf{F1} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Acc.} & \textbf{FPR} & \textbf{F1}\\
 \midrule
-This work & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
-IoTMediator & 7 & 5 & 2 & 6 & 0.455 & 0.286 & 0.556\\
-IoTMediator* & 11 & 9 & 2 & 2 & 0.818 & 0.182 & 0.818\\
-IoTGuard & 6 & 4 & 2 & 7 & 0.364 & 0.333 & 0.471\\
-IoTCom & 10 & 8 & 2 & 3 & 0.727 & 0.200 & 0.762\\
-IoTCheck & 3 & 1 & 2 & 10 & 0.091 & 0.667 & 0.143\\
-DIAC & 4 & 3 & 1 & 8 & 0.273 & 0.250 & 0.400\\
+This work & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000 & 11 & 11 & 0 & 0 & 1.000 & 0.000 & 1.000\\
+IoTMediator & 8 & 5 & 3 & 6 & 0.455 & 0.375 & 0.526 & 7 & 5 & 2 & 6 & 0.455 & 0.286 & 0.556\\
+IoTMediator* & 12 & 9 & 3 & 2 & 0.818 & 0.250 & 0.783 & 11 & 9 & 2 & 2 & 0.818 & 0.182 & 0.818\\
+IoTGuard & 6 & 5 & 1 & 6 & 0.455 & 0.167 & 0.588 & 6 & 4 & 2 & 7 & 0.364 & 0.333 & 0.471\\
+IoTCom & 16 & 8 & 8 & 3 & 0.727 & 0.500 & 0.593 & 10 & 8 & 2 & 3 & 0.727 & 0.200 & 0.762\\
+IoTCheck & 4 & 1 & 3 & 10 & 0.091 & 0.750 & 0.133 & 3 & 1 & 2 & 10 & 0.091 & 0.667 & 0.143\\
+DIAC & 4 & 2 & 2 & 9 & 0.182 & 0.500 & 0.267 & 4 & 3 & 1 & 8 & 0.273 & 0.250 & 0.400\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-% 表中列依次为“方法”“报告数”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”。本工作报告 11 个状态转换，TP/FP/FN 为 11/0/0，准确率、FPR 和 F1 均为 1.000/0.000/1.000；IoTMediator 为 7、5/2/6、0.455/0.286/0.556；IoTMediator* 为 11、9/2/2、0.818/0.182/0.818；IoTGuard 为 6、4/2/7、0.364/0.333/0.471；IoTCom 为 10、8/2/3、0.727/0.200/0.762；IoTCheck 为 3、1/2/10、0.091/0.667/0.143；DIAC 为 4、3/1/8、0.273/0.250/0.400。
+% 表中左右两组列分别为静态检测和运行时检测的“报告数”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”。本工作在静态和运行时检测中均为 11/0/0，准确率、FPR 和 F1 分别为 1.000/0.000/1.000。IoTMediator 的静态/运行时 TP、FP、FN 分别为 5/3/6 和 5/2/6；IoTMediator* 为 9/3/2 和 9/2/2；IoTGuard 为 5/1/6 和 4/2/7；IoTCom 为 8/8/3 和 8/2/3；IoTCheck 为 1/3/10 和 1/2/10；DIAC 为 2/2/9 和 3/1/8。
 
 The runtime results follow the static coverage of each method. IoTMediator misses the interactions that require environmental effects. IoTMediator* detects the physical trigger and condition interactions but still misses cumulative cooling. IoTCom detects eight transitions because several shared-channel interactions become active in the test traces. Its two false alerts are ordinary lighting and security-mode behavior. IoTGuard detects four transitions covered by its policies. IoTCheck and DIAC mainly detect transitions that appear as write or control conflicts.
 
@@ -246,83 +217,59 @@ The difference between static and runtime results is visible in the false alerts
 
 \label{sec:iotmediator-cross-dataset}
 
-\subsubsection{Static detection}
+\subsubsection{Static and runtime detection}
 
-% 静态检测
+% 静态和运行时检测
 
-Table~\ref{tab:testbed3-static} compares the seven methods on the 21 selected directed rule pairs. This work and IoTMediator* detect all 21 pairs. IoTMediator detects 13 pairs and misses eight pairs that require environmental effects. IoTGuard detects 12 pairs through G3, G4, and R24. Its other published policies are either satisfied or N/A for T1.
+Table~\ref{tab:testbed3-results} compares static and runtime detection on the 21 selected directed rule pairs. This work and IoTMediator* detect all 21 pairs in both settings. IoTMediator detects 13 pairs and misses eight pairs that require environmental effects. IoTGuard detects 12 pairs through G3, G4, and R24. Its other published policies are either satisfied or N/A for T1.
 
-% 表~\ref{tab:testbed3-static} 比较了七种方法在 21 个选定有向规则对上的静态检测。本工作和 IoTMediator* 均检测到全部 21 个规则对。IoTMediator 检测到 13 个规则对，遗漏 8 个需要环境效应的规则对。IoTGuard 通过 G3、G4 和 R24 检测到 12 个规则对；其余已发布策略对于 T1 均为满足或 N/A。
+% 表~\ref{tab:testbed3-results} 比较了七种方法在 21 个选定有向规则对上的静态和运行时检测。本工作和 IoTMediator* 在两种设置下均检测到全部 21 个规则对。IoTMediator 检测到 13 个规则对，遗漏 8 个需要环境效应的规则对。IoTGuard 通过 G3、G4 和 R24 检测到 12 个规则对；其余已发布策略对于 T1 均为满足或 N/A。
 
-\begin{table*}[t]
-\caption{Static detection on Testbed~3. The unit is one selected directed rule pair.}
 
-% 测试平台 3 上的静态检测。统计单位为一个选定的有向规则对。
-
-\label{tab:testbed3-static}
-\centering
-\small
-\begin{tabular}{lrrrrrrr}
-\toprule
-\textbf{Method} & \textbf{Reported} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Accuracy} & \textbf{FPR} & \textbf{F1}\\
-\midrule
-This work & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000\\
-IoTMediator & 13 & 13 & 0 & 8 & 0.619 & 0.000 & 0.765\\
-IoTMediator* & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000\\
-IoTGuard & 12 & 12 & 0 & 9 & 0.571 & 0.000 & 0.727\\
-IoTCom & 13 & 9 & 4 & 12 & 0.429 & 0.308 & 0.529\\
-IoTCheck & 9 & 9 & 0 & 12 & 0.429 & 0.000 & 0.600\\
-DIAC & 24 & 10 & 14 & 11 & 0.476 & 0.583 & 0.444\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-% 表中列依次为“方法”“报告数”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”。本工作和 IoTMediator* 均报告 21 个规则对，TP/FP/FN 为 21/0/0，准确率、FPR 和 F1 均为 1.000/0.000/1.000；IoTMediator 为 13、13/0/8、0.619/0.000/0.765；IoTGuard 为 12、12/0/9、0.571/0.000/0.727；IoTCom 为 13、9/4/12、0.429/0.308/0.529；IoTCheck 为 9、9/0/12、0.429/0.000/0.600；DIAC 为 24、10/14/11、0.476/0.583/0.444。
 
 IoTCom detects nine expected pairs. It covers action-trigger, action-condition, opposed-action, repeated-action, and shared-channel cases. Its four additional results use the opposite direction or a shared-channel relation outside the selected 21 directions. IoTCheck detects nine write-conflict pairs. DIAC detects ten expected pairs and reports 14 additional control relations. The additional DIAC relations include reversed controls and weak conflicts over shared capabilities.
 
 % IoTCom 检测到 9 个预期规则对，覆盖动作--触发器、动作--条件、相反动作、重复动作和共享通道案例。其 4 个额外结果使用相反方向，或使用位于选定 21 个方向之外的共享通道关系。IoTCheck 检测到 9 个写入冲突规则对。DIAC 检测到 10 个预期规则对并报告 14 个额外控制关系；额外 DIAC 关系包括反向控制和共享能力上的弱冲突。
 
-\subsubsection{Runtime detection}
-
-% 运行时检测
-
 We execute the 21 directed pairs independently. The tests include action races, later opposed actions, condition bypass, condition enabling and disabling, and chained execution through device states or physical channels. All 21 expected unexpected state transitions occur in the test executions.
 
 % 我们独立执行 21 个有向规则对。测试包括动作竞争、后续相反动作、条件绕过、条件允许和禁用，以及通过设备状态或物理通道进行的链式执行。全部 21 个预期非预期状态转换均在测试执行中发生。
 
-\begin{table}[t]
-\caption{Runtime detection on Testbed~3. Each directed rule-pair group is executed once.}
+\begin{table*}[t]
+\caption{Static and runtime detection on Testbed~3. Both settings use the same 21 selected directed rule pairs, each of which is executed once for runtime detection.}
 
-% 测试平台 3 上的运行时检测。每个有向规则对组执行一次。
+% 测试平台 3 上的静态和运行时检测。两种设置均使用相同的 21 个选定有向规则对；运行时检测中每个规则对执行一次。
 
-\label{tab:testbed3-runtime}
+\label{tab:testbed3-results}
 \centering
 \small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrrrrr|rrr}
 \toprule
-\textbf{Method} & \textbf{Detected} & \textbf{Missed} & \textbf{Accuracy}\\
+& \multicolumn{7}{c|}{\textbf{Static detection}} & \multicolumn{3}{c}{\textbf{Runtime detection}}\\
+\cmidrule(lr){2-8}\cmidrule(l){9-11}
+\textbf{Method} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Acc.} & \textbf{FPR} & \textbf{F1} & \textbf{Detected} & \textbf{Missed} & \textbf{Acc.}\\
 \midrule
-This work & 21 & 0 & 1.000\\
-IoTMediator & 13 & 8 & 0.619\\
-IoTMediator* & 21 & 0 & 1.000\\
-IoTGuard & 12 & 9 & 0.571\\
-IoTCom & 9 & 12 & 0.429\\
-IoTCheck & 9 & 12 & 0.429\\
-DIAC & 10 & 11 & 0.476\\
+This work & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000 & 21 & 0 & 1.000\\
+IoTMediator & 13 & 13 & 0 & 8 & 0.619 & 0.000 & 0.765 & 13 & 8 & 0.619\\
+IoTMediator* & 21 & 21 & 0 & 0 & 1.000 & 0.000 & 1.000 & 21 & 0 & 1.000\\
+IoTGuard & 12 & 12 & 0 & 9 & 0.571 & 0.000 & 0.727 & 12 & 9 & 0.571\\
+IoTCom & 13 & 9 & 4 & 12 & 0.429 & 0.308 & 0.529 & 9 & 12 & 0.429\\
+IoTCheck & 9 & 9 & 0 & 12 & 0.429 & 0.000 & 0.600 & 9 & 12 & 0.429\\
+DIAC & 24 & 10 & 14 & 11 & 0.476 & 0.583 & 0.444 & 10 & 11 & 0.476\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-% 表中列为“方法”“检测到”“遗漏”和“准确率”。本工作和 IoTMediator* 均检测到 21 个、遗漏 0 个，准确率为 1.000；IoTMediator 检测到 13 个、遗漏 8 个，准确率为 0.619；IoTGuard 为 12/9/0.571；IoTCom 和 IoTCheck 均为 9/12/0.429；DIAC 为 10/11/0.476。
+% 表中左侧为静态检测的“报告数”“真阳性”“假阳性”“假阴性”“准确率”“FPR”和“F1”，右侧为运行时检测的“检测到”“遗漏”和“准确率”。本工作和 IoTMediator* 在两种设置下均覆盖全部 21 个规则对。IoTMediator 的静态/运行时检测均为 13/8，准确率为 0.619；IoTGuard 为 12/9/0.571；IoTCom 与 IoTCheck 均为 9/12/0.429；DIAC 为 10/11/0.476。
+
 
 This work detects all 21 unexpected state transitions. IoTMediator* also covers all 21 because Channel and Zone information supplies the environmental paths in T1. IoTMediator detects the 13 state and action pairs in its result set. IoTGuard, IoTCom, IoTCheck, and DIAC detect the transitions represented by their static models and miss the other interaction types.
 
 % 本工作检测到全部 21 个非预期状态转换。IoTMediator* 也覆盖全部 21 个，因为物理通道和区域信息提供了 T1 中的环境路径。IoTMediator 检测到其结果集合中的 13 个状态和动作规则对。IoTGuard、IoTCom、IoTCheck 和 DIAC 检测到由其静态模型表示的状态转换，并遗漏其他交互类型。
 
-The released event-operation logs provide an additional false-alert check. They contain 464 cases in seven CAI groups, including 79 positive cases and 385 negative cases. None of the seven methods reports a false alert on the 385 negative cases. This case-level result is kept separate from Table~\ref{tab:testbed3-runtime}. The main runtime conclusion is based on the 21 directed rule-pair groups rather than on how many times seven groups appear in the released logs.
+The released event-operation logs provide an additional false-alert check. They contain 464 cases in seven CAI groups, including 79 positive cases and 385 negative cases. None of the seven methods reports a false alert on the 385 negative cases. This case-level result is kept separate from Table~\ref{tab:testbed3-results}. The main runtime conclusion is based on the 21 directed rule-pair groups rather than on how many times seven groups appear in the released logs.
 
-% 已发布的事件--操作日志提供额外的误报检查。日志在 7 个 CAI 组中包含 464 个案例，其中有 79 个正例和 385 个负例。七种方法均未在 385 个负例上报告误报。该案例级结果与表~\ref{tab:testbed3-runtime} 分开保留。运行时的主要结论基于 21 个有向规则对组，而非基于 7 个规则组在已发布日志中出现的次数。
+% 已发布的事件--操作日志提供额外的误报检查。日志在 7 个 CAI 组中包含 464 个案例，其中有 79 个正例和 385 个负例。七种方法均未在 385 个负例上报告误报。该案例级结果与表~\ref{tab:testbed3-results} 分开保留。运行时的主要结论基于 21 个有向规则对组，而非基于 7 个规则组在已发布日志中出现的次数。
 
 \subsection{RQ3: Component Ablation}
 
