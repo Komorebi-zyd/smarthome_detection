@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\columnwidth]{overall.png}
     \caption{Overall architecture of our approach.}
@@ -33,7 +33,7 @@ A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) in
 
 % 智能家居规则通常由“触发器--条件--动作”（TCA）信息表示。令 $\mathcal{R}$ 为规则集合，一条规则 $r_i\in\mathcal{R}$ 包含触发器 $T_i$、条件集合 $C_i$ 和动作集合 $A_i$。平台在观察到 $T_i$ 订阅事件发生后对 $C_i$ 求值，并在全部所需条件成立时执行 $A_i$。
 
-\begin{figure}[t]
+\begin{figure}[htbp]
     \centering
     \begin{minipage}{0.98\columnwidth}
 \begin{lstlisting}
@@ -177,31 +177,10 @@ A_1,
 
 \label{sec:rig-construction}
 
-The Rule Interaction Graph (RIG) records the rule interactions identified from the TCAE models. RIG Construction compares the action of each source rule with the trigger, conditions, and actions of every target rule. It first compares direct device states and then compares reachable zones, physical channels, and effect directions. When an interaction predicate holds, the module adds a typed edge to the RIG together with the matched rule elements and deployment information.
+\begin{table*}[!t]
+\caption{TCAE-based rule-interaction types. $a_s$ and $a_t$ are source and target actions; $t_t$ and $c_t$ are a target trigger and condition. For a trigger or condition $x$, $\mathsf{state}(x)$ and $\mathsf{env}(x)$ denote its required device state and environmental requirement. For an action $a$, $\mathsf{post}(a)$ and $\mathsf{env}(a)$ denote its post-execution state and environmental effect. $e\rightsquigarrow x$ indicates that an effect supports $x$, and $e\dashv x$ indicates that it changes the required physical quantity in the opposite direction.}
 
-% 规则交互图（RIG）记录从 TCAE 模型中识别出的规则交互。RIG 构建模块将每条源规则的动作与每条目标规则的触发器、条件和动作进行比较：先比较直接设备状态，再比较可达区域、物理通道和效应方向。当某一交互谓词成立时，该模块会向 RIG 添加一条类型化边，并保存匹配到的规则元素和部署信息。
-
-We define a typed interaction as
-
-% 我们将一条类型化交互定义为
-
-\begin{equation}
- \rho=\langle r_s,r_t,\tau,\omega\rangle,
-\label{eq:interaction}
-\end{equation}
-
-where $r_s$ is the source rule, $r_t$ is the target rule, $\tau$ is the interaction type, and $\omega$ is the interaction evidence. The evidence records the matched source action, target trigger, condition, or action, as well as the corresponding entities, zones, physical channels, and effect directions. The source and target directions are retained so that the evidence can later be checked during runtime detection.
-
-% 其中，$r_s$ 为源规则，$r_t$ 为目标规则，$\tau$ 为交互类型，$\omega$ 为交互证据。该证据记录匹配到的源动作、目标触发器、条件或动作，以及相应的实体、区域、物理通道和效应方向。系统保留源端和目标端方向，以便在运行时检测中进一步检查这些证据。
-
-The systematic rule-interaction taxonomy contains eight types. Table~\ref{tab:interaction-types} gives the formal predicate and meaning of each type.
-
-% 系统化规则交互分类法包含八种类型。表~\ref{tab:interaction-types} 给出了每种类型的形式化谓词和含义。
-
-\begin{table*}[t]
-\caption{TCAE-based rule-interaction types. $a_s$ is a source action, $t_t$ is a target trigger, $c_t$ is a target condition, and $a_t$ is a target action.}
-
-% 基于 TCAE 的规则交互类型。$a_s$ 为源动作，$t_t$ 为目标触发器，$c_t$ 为目标条件，$a_t$ 为目标动作。
+% 基于 TCAE 的规则交互类型。$a_s$ 和 $a_t$ 分别为源动作和目标动作；$t_t$ 和 $c_t$ 分别为目标触发器和目标条件。对于触发器或条件 $x$，$\mathsf{state}(x)$ 和 $\mathsf{env}(x)$ 分别表示其所需设备状态和环境要求；对于动作 $a$，$\mathsf{post}(a)$ 和 $\mathsf{env}(a)$ 分别表示其执行后状态和环境效应。$e\rightsquigarrow x$ 表示某个效应支持 $x$，$e\dashv x$ 表示该效应以相反方向改变所需物理量。
 
 \label{tab:interaction-types}
 \centering
@@ -222,7 +201,26 @@ Indirect-action & $\exists e_s,e_t:\mathsf{shared}(e_s,e_t)\wedge(\mathsf{opp}(e
 \end{tabular}
 \end{table*}
 
-% 表中八种交互类型及其含义如下：直接触发表示源动作直接生成目标触发器所需事件；环境触发表示源动作沿目标触发器所需方向改变可达物理通道；直接条件允许/禁用表示源动作分别使目标条件为真/假；间接条件允许/禁用表示源环境效应分别使目标条件为真/假；直接动作表示两条规则向同一设备写入不同状态；间接动作表示不同设备上的动作在同一可达物理通道上产生相反或累积效应。
+The Rule Interaction Graph (RIG) records the rule interactions identified from the TCAE models. RIG Construction compares the action of each source rule with the trigger, conditions, and actions of every target rule. It first compares direct device states and then compares reachable zones, physical channels, and effect directions. When an interaction predicate holds, the module adds a typed edge to the RIG together with the matched rule elements and deployment information.
+
+% 规则交互图（RIG）记录从 TCAE 模型中识别出的规则交互。RIG 构建模块将每条源规则的动作与每条目标规则的触发器、条件和动作进行比较：先比较直接设备状态，再比较可达区域、物理通道和效应方向。当某一交互谓词成立时，该模块会向 RIG 添加一条类型化边，并保存匹配到的规则元素和部署信息。
+
+We define a typed interaction as
+
+% 我们将一条类型化交互定义为
+
+\begin{equation}
+ \rho=\langle r_s,r_t,\tau,\omega\rangle,
+\label{eq:interaction}
+\end{equation}
+
+where $r_s$ is the source rule, $r_t$ is the target rule, $\tau$ is the interaction type, and $\omega$ is the interaction evidence. The evidence records the matched source action, target trigger, condition, or action, as well as the corresponding entities, zones, physical channels, and effect directions. The source and target directions are retained so that the evidence can later be checked during runtime detection.
+
+% 其中，$r_s$ 为源规则，$r_t$ 为目标规则，$\tau$ 为交互类型，$\omega$ 为交互证据。该证据记录匹配到的源动作、目标触发器、条件或动作，以及相应的实体、区域、物理通道和效应方向。系统保留源端和目标端方向，以便在运行时检测中进一步检查这些证据。
+
+The systematic rule-interaction taxonomy contains eight types. Table~\ref{tab:interaction-types} gives the formal predicate and meaning of each type.
+
+% 系统化规则交互分类法包含八种类型。表~\ref{tab:interaction-types} 给出了每种类型的形式化谓词和含义。
 
 Direct-trigger, direct-condition-allow, and direct-condition-disable are identified from direct device-state changes. Environment-trigger and the two indirect-condition types are identified from physical-channel effects. Direct-action compares actions on the same device. Indirect-action compares physical-channel effects of actions on different devices. An opposed-effect interaction changes a physical quantity in opposite directions, whereas a cumulative-effect interaction changes it in the same direction. For example, opening a bedroom window and turning on a bedroom air conditioner can both decrease bedroom temperature.
 
@@ -276,7 +274,7 @@ Table~\ref{tab:ustg-retention} gives the extraction predicate for each interacti
 
 % 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词利用安全敏感设备配置，选择可能影响预期设备状态或保护功能的 RIG 边。
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{USTG extraction predicates. $\rho_\tau(r_s,r_t)$ denotes a RIG interaction and $q$ denotes a safety predicate.}
 
 % USTG 提取谓词。$\rho_\tau(r_s,r_t)$ 表示一条 RIG 交互，$q$ 表示安全谓词。
@@ -353,7 +351,7 @@ Let $X_s$ denote the observed execution of the source rule. $T_t$ denotes the ta
 
 % 令 $X_s$ 表示观测到的源规则执行，$T_t$ 表示目标触发器，$C_t^{+}$ 和 $C_t^{-}$ 分别表示满足和不满足的目标条件，$A_t$ 表示准备执行或已被观测到的目标动作，$E_t$ 表示环境交互使用的物理通道状态。$M_\rho$ 检查边 $\rho$ 的源执行后状态、已存储 TCAE 证据、效应方向和安全上下文。
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{Assertion-verification predicates for the USTG interaction types.}
 
 % USTG 交互类型的断言验证谓词。
