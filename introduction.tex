@@ -62,9 +62,9 @@ Contributions: In summary, we make the following contributions in this article.
 
 % 我们设计了一种运行时检测机制：监控规则事件和设备状态，遍历 USTG ，并对观测到的规则事件和设备状态执行断言验证，从而发现系统中真实发生的非预期状态转换。
 
-    \item We identify unexpected state transitions in a real-world dataset of 2,028 homes with 57,371 rules, and evaluate static and runtime detection on the constructed Home Assistant testbed and the dataset released by IoTMediator. We further measure the latency of the runtime detection approach and validate the contribution of each component through ablation.
+    \item We evaluate large-scale static detection on a public dataset of 2,028 homes with 57,371 rules, and compare seven methods on the constructed Home Assistant testbed and the released IoTMediator T1 rules. The T1 evaluation separates the static reference comparison, independent runtime scenario replay, and supplementary released-log replay. We further evaluate component contributions and detection latency using separate ablation and performance archives.
 
-% 我们在拥有 57,371 条规则的 2,028 个家庭上进行真实数据集中的非预期状态转换发现，并在在所构建的 Home Assistant 测试平台与 IoTMediator 开源的数据集上评估静态和运行时检测验证。此外，我们还测试了动态检测方案的时延数据，并通过消融实验验证各组件的贡献。
+% 我们在包含 2,028 个家庭、57,371 条规则的公开数据集上评估大规模静态检测，并在所构建的 Home Assistant 测试平台和 IoTMediator 公开的 T1 规则上比较七种方法。T1 评估区分静态参考集合比较、独立运行时场景回放和发布日志补充回放。此外，我们使用独立消融和性能归档评估组件贡献与检测延迟。
 \end{itemize}
 
 % 增加后续章节安排

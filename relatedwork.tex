@@ -50,9 +50,9 @@ Soteria~\cite{celik2018soteria}, IoTSan~\cite{nguyen2018iotsan}, IoTGuard~\cite{
 
 % 规则交互分析。
 
-IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}, IoTIE~\cite{chen2019multi}, DIAC~\cite{li2020diac}, A3ID~\cite{xiao2019a3id}, and IoTCheck~\cite{trimananda2020understanding} analyze interactions between applications. DIAC builds an IA-Graph and checks strong and weak conflicts. IoTCheck explores device and global-variable write conflicts. It reports physical-medium interactions as warnings. IoTCom uses behavioral rule graphs and shared channels to identify coordination threats. These methods identify useful candidate interactions. They do not use the zone, reachable-zone, and effect-direction information used by this work.
+IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}, IoTIE~\cite{chen2019multi}, DIAC~\cite{li2020diac}, A3ID~\cite{xiao2019a3id}, and IoTCheck~\cite{trimananda2020understanding} analyze interactions between applications. DIAC builds an IA-Graph and checks strong and weak conflicts. IoTCheck explores device and global-variable write conflicts and reports physical-medium interactions as warnings. IoTCom uses behavioral rule graphs and shared channels to identify coordination threats. In our evaluation, the DIAC, IoTCheck, and IoTCom adaptations receive no additional Zone or reachable-zone information. Their runtime results are external trace replays rather than native runtime deployments.
 
-% IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}、IoTIE~\cite{chen2019multi}、DIAC~\cite{li2020diac}、A3ID~\cite{xiao2019a3id} 和 IoTCheck~\cite{trimananda2020understanding} 分析应用之间的交互。DIAC 构建 IA-Graph 并检查强冲突和弱冲突；IoTCheck 探索设备和全局变量写冲突，并将物理介质交互报告为警告；IoTCom 使用行为规则图和共享通道识别协调威胁。这些方法能够识别有用的候选交互，但未使用本研究采用的区域、可达区域和效应方向信息。
+% IoTCom~\cite{alhanahnah2020scalable,alhanahnah2022iotcom}、IoTIE~\cite{chen2019multi}、DIAC~\cite{li2020diac}、A3ID~\cite{xiao2019a3id} 和 IoTCheck~\cite{trimananda2020understanding} 分析应用之间的交互。DIAC 构建 IA-Graph 并检查强冲突和弱冲突；IoTCheck 探索设备和全局变量写冲突，并将物理介质交互报告为警告；IoTCom 使用行为规则图和共享通道识别协调威胁。在本文评估中，DIAC、IoTCheck 和 IoTCom 适配实现不额外接收区域或可达区域信息，其运行时结果来自外部轨迹回放，而非原生运行时部署。
 
 \paragraph{Physical environment interactions.}
 
@@ -66,9 +66,9 @@ iRuler~\cite{wang2019charting} analyzes attack paths created by trigger-action r
 
 % 多平台动态检测。
 
-IoTMediator~\cite{chi2023detecting} detects CAI and CMAI patterns and verifies interaction threats through event and state assertions. Its CAI patterns include condition enabling, condition disabling, race conditions, chained execution, action revert, infinite loops, and condition bypass. We evaluate its released T1 rules and event-operation logs. We also evaluate IoTMediator+E, which adds zone, physical-channel, and effect-direction information to the IoTMediator core. This is an external adaptation used to compare the effect of deployment information.
+IoTMediator~\cite{chi2023detecting} detects CAI and CMAI patterns and verifies interaction threats through event and state assertions. Its CAI patterns include condition enabling, condition disabling, race conditions, chained execution, action revert, infinite loops, and condition bypass. Our evaluation uses its released T1 rules and CAI records for the static reference comparison and independent runtime scenario replay, with the released event-operation logs used for supplementary replay. We also evaluate IoTMediator*, an external adaptation that adds physical-channel and Zone information. These replay and adaptation results do not represent a new native multi-platform deployment.
 
-% IoTMediator~\cite{chi2023detecting} 检测 CAI 和 CMAI 模式，并通过事件和状态断言验证交互威胁。其 CAI 模式包括条件允许、条件禁用、竞争条件、链式执行、动作撤销、无限循环和条件绕过。我们评估其已发布的 T1 规则与事件--操作日志。我们还评估 IoTMediator+E：它在 IoTMediator 核心中增加区域、物理通道和效应方向信息，是用于比较部署信息影响的一种外部适配实现。
+% IoTMediator~\cite{chi2023detecting} 检测 CAI 和 CMAI 模式，并通过事件和状态断言验证交互威胁。其 CAI 模式包括条件允许、条件禁用、竞争条件、链式执行、动作撤销、无限循环和条件绕过。本文评估使用其已发布的 T1 规则和 CAI 记录进行静态参考集合比较及独立运行时场景回放，并使用发布的事件--操作日志进行补充回放。我们还评估增加物理通道和区域信息的外部适配版本 IoTMediator*。这些回放和适配结果不表示一次新的原生多平台部署。
 
 \paragraph{Feature interactions.}
 

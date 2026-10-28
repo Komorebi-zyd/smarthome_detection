@@ -1,4 +1,4 @@
-# HomeAgent / ASIACCS 2027 关键表述表
+# IoTJ 论文关键表述表
 
 > 写作时以本文件为准。每次术语、数字、能力边界或实验口径发生变化，都必须先更新本文件，再更新论文正文。
 
@@ -17,7 +17,7 @@
 | 安全敏感设备配置 | **the safety-sensitive device configuration** | 描述对安全行为更敏感的设备及其预期状态、保护功能和适用上下文的配置 | 本论文特定表述；正文统一使用 the safety-sensitive device configuration；小节标题可使用 Safety-Sensitive Device Configuration。该配置不将所有实体视为同等安全敏感，而是标记需要保持预期状态或保护功能的设备。 |
 | 断言验证 | **assertion verification** | 基于规则事件与设备状态验证关联是否在运行时轨迹中成立 | 本论文动态检测的固定表述；不改称 assertion-based monitor。 |
 | 静态结果 | **static detection results** | USTG 中输出的交互 | 禁止称“unexpected-state-transition candidates”。 |
-| 动态案例 | **runtime incident** | 一个实际 HA 轨迹中应被检测的事件级安全案例 | 动态指标按 incident 计分。 |
+| 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
 
 ## A.1 Confirmed title
@@ -69,70 +69,73 @@ The paper must present the following rule-interaction types as a contribution of
 4. 论文不以无向图作为模型或主要结果；历史的“untyped undirected pairs”仅在必要时作为派生统计，不在方法定义中使用。
 5. `R03` 和 `R04` 合并为 `I03 HVAC counter-control`；不是两起独立现实事故。
 
-## C. 已确认数字
+## C. 当前评估口径（2026-10-28 核验，替代旧评估记录）
 
-### 大规模（RuleRecommendation homes_20_49）
+### 唯一材料入口与优先级
 
-- Households: **2,028**
-- Actual rules: **57,371**
-- RIG interaction tuples: **688,831**
-- USTG directed typed static detection results: **5,534**.
-- Unique undirected, type-agnostic rule pairs with one or more USTG static detection results: **2,765**. This derived pair-level statistic is used for the large-scale summary in the abstract; it must not be described as 2,765 confirmed unexpected state transitions.
-- USTG cycles: **146**
-- HomeAgent common/opposed controls: **75,333**
-- HomeAgent categories: direct-trigger **877**; env-trigger **145**; negative direct-action **4,266**; indirect-action **246**.
-- IoTMediator semantic static CAI total: **27,584**; unique undirected untyped CAI pairs: **22,974**.
+- 整理后的结果位于 `E:\School\CST\3-论文\1-规则冲突检测\IoTJ\实验结果`（相对于本目录为 `../../实验结果/`）。不得恢复或使用已删除的 `参考/实验结果/`。
+- 核对依据：该目录的 Testbed1.md、Testbed2.md、Testbed3.md 及其列出的原始 JSON 和评估脚本。历史写作记录不得覆盖本节。
+- 七个方法统一命名：this work、IoTMediator、IoTMediator*、IoTGuard、IoTCom、IoTCheck、DIAC。IoTMediator* 为添加 physical channel 和 Zone 信息的外部适配版本；历史 +E、+C+Z、+Channel+Zone 名称不再用于正文。
+- 只有本工作和 IoTMediator* 额外使用 Zone / reachable-zone 信息。IoTGuard 与 IoTCom 各审核 36 条策略/断言；N/A 不计作 TP、FP、FN。
 
-**限制**：大规模集合没有完整人工 risk oracle 或 TN universe；不得报告大规模 Precision/Recall/F1，亦不得将候选数称为真实安全事件数。
+### Testbed1：仅静态检测
 
-### Home Assistant Testbed（最终 18-rule / 15-trace 口径）
+- 2,028 个家庭，57,371 条规则；27,789 个提取实体，7,156 个被归档为安全敏感的实体条目。
+- RIG：688,831 个有向类型化交互；USTG：5,670 个有向类型化结果；忽略方向和类型后为 2,785 个唯一规则对。
+- USTG 类型分布：direct-action 4,266；direct-trigger 877；environment-trigger 257；indirect-action 270；合计 5,670。
+- 摘要保留作者选择的简洁表述“识别出 2,785 个存在非预期状态转换的规则对”，不得换回旧数字 2,765。静态统计不声称已在真实家庭动态复现。
+- 该数据使用合成 `whole_home` Zone，没有真实空间真值或完整人工正负标注；不报告 Precision/Recall/F1，不据此宣称验证了真实跨区域可达性。
+- 原始来源：`Large_Scale_Testing/reports/FINAL_REPORT.json` 与 `PAPER_USTG_RULE_PAIR_STATISTICS.json`。
 
-- Testbed: **18 rules**, **5 physical zones**, **22 physical entities**, one logical security-mode state, and five used physical channels: temperature, light, motion, smoke, and water flow.
-- The safety-sensitive device configuration contains **six** safety-sensitive devices: porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
-- Static detection: **12** risk-relevant rule interactions. This work: **12/0/0**, P/R/F1 = **1.00/1.00/1.00**; IoTMediator external event and state adapter: **5/3/7**, **0.63/0.42/0.50**; IoTMediator+E external adapter: **10/3/2**, **0.77/0.83/0.80**.
-- Runtime detection: **11** runtime incidents over **15 isolated Home Assistant traces**. This work: **11/0/0**, P/R/F1 = **1.00/1.00/1.00**; IoTMediator external event and state adapter: **5/2/6**, **0.71/0.45/0.56**; IoTMediator+E external adapter: **9/2/2**, **0.82/0.82/0.82**.
-- **R18$\rightarrow$R09**: at 15:30, R18 closes the safety-sensitive bedroom window in its motion-off context; the later high-temperature trigger activates R09 and reopens the window. All three evaluated methods detect this risk-relevant interaction statically and its runtime incident dynamically.
-- Static/dynamic adapters for the IoTMediator family are external evaluation adapters built in this work; they are not native IoTMediator deployments.
-- IoTGuard is evaluated through an **external policy-based adaptation** that applies policies published in its paper to the shared Home Assistant testbed. Preserve this boundary; do not present the result as a native IoTGuard deployment.
-- IoTGuard effectiveness on the shared expected sets: static TP/FP/FN=**5/1/7**, P/R/F1=**0.83/0.42/0.56**, over 12 risk-relevant rule interactions; dynamic TP/FP/FN=**4/2/7**, P/R/F1=**0.67/0.36/0.47**, over 11 runtime incidents.
-- In the main paper, report the policy-based adaptation and its shared-testbed metrics. Do not describe `would-reject` decisions, action blocking, SmartThings-specific collection, parser implementation, physical-effect inference, policy identifiers, or trace-level mapping details.
-- The testbed contains two ordinary or mutually exclusive behavior traces, one temperature-boundary trace, and one security-mode context-switch trace. They provide additional-result audits and are outside the 12 static interactions and 11 runtime incidents.
-- Static “accuracy” is not used because no complete TN universe is defined. State the metric as precision, recall, and F1 over the reported Testbed~2 results.
+### Testbed2：七方法主比较
 
+- 主比较：18 条规则，22 个物理实体、一个逻辑安全模式状态、5 个区域和5种物理通道；安全敏感设备配置指定六个设备。
+- 静态原始类型化结果与规则对投影分开：本工作 12 条类型化交互投影为 11 个唯一规则对。评估脚本通过 `tuple(sorted((a,b)))` 投影，比较时忽略方向和类型；不得将这 11 个规则对称作有向比较单位。模型和示例表仍保留实际方向。
+- 原始报告数：本工作 12、IoTMediator* 13；规则对投影报告数：本工作 11、IoTMediator* 12。合并表的 Rep. 是投影后的 TP+FP，其余方法报告数均与投影数相同。
+- 运行时主比较：15 条独立轨迹，11 个非预期状态转换，另有普通照明、互斥窗户条件、温度边界及安全模式切换轨迹。用“非预期状态转换”，不改写成“突发事件”。
+- IoTMediator 的 HA 行为外部事件/状态适配结果，IoTGuard 为已发表策略适配；DIAC、IoTCheck、IoTCom 的运行时行为是外部轨迹回放，不宣称它们进行了原生运行时部署。
 
-- **Testbed 2 authoritative reproduction dataset**: `参考/实验结果/Testbed2_18Rule_15Trace/` is the sole input/oracle package for future reproductions and external baseline adaptations. It fixes the final scope at 18 rules, 5 physical zones, 22 physical entities plus one logical security-mode state, 12 directed typed expected rule interactions, 11 expected runtime incidents, and 15 isolated traces. Use `rules.json`, `rule_index_mapping.json`, deployment-semantics JSON files, `static_association_oracle.json`, and `runtime_trace_oracle.json`; validate with `validate_testbed2.py`. Do not reuse historical `custom_test` USTG, gold-standard, ablation, or metric outputs that use 16 rules/12 traces, 18 rules/14 traces, 11 interactions, or 10 incidents.
+| 方法 | 静态 TP/FP/FN | 运行时 TP/FP/FN |
+|---|---|---|
+| This work | 11/0/0 | 11/0/0 |
+| IoTMediator | 5/3/6 | 5/2/6 |
+| IoTMediator* | 9/3/2 | 9/2/2 |
+| IoTGuard | 5/1/6 | 4/2/7 |
+| IoTCom | 8/8/3 | 8/2/3 |
+| IoTCheck | 1/3/10 | 1/2/10 |
+| DIAC | 2/2/9 | 3/1/8 |
 
-- **DIAC-core external adaptation**: DIAC is evaluated separately from the main typed-interaction comparison because its output is installation-time `strong`/`weak` inter-rule conflict candidates, rather than this work's interaction taxonomy or runtime incidents. On the authoritative 18-rule Testbed~2 input, the adaptation reports 14 candidates (9 strong, 5 weak). Mapping candidates only to the 11 unique directed expected rule pairs, while ignoring the interaction type, gives TP/FP/FN=**6/6/5**, P/R/F1=**0.50/0.55/0.52**. This is an external cross-taxonomy static comparison; it does not enter the main Table~\ref{tab:static-results} and has no runtime-detection result.
+### Testbed3：发布规则对与独立场景回放
 
-- **IoTCheck-style external adaptation**: IoTCheck is evaluated together with the other methods using the Testbed~2 common typed-interaction oracle. It performs bounded explicit-state two-event schedule exploration and the latest-write predicate, reporting 4 actual model-checked device-feature conflict candidates (`DCA1↔DCD1`, `DT1↔DT3`, `IA3↔MC1`, `ICA2↔MC1`) and no global-variable conflict. Mapping an unordered IoTCheck pair to the directed typed interaction oracle by the same two rules gives TP/FP/FN=**1/3/11** and P/R/F1=**0.25/0.08/0.13**. Selected candidate schedules are replayed on the controlled HA `rt_*` helpers: `MC1→IA3` is confirmed, and the ordinary-light, context-switch, and mutual-exclusion candidates are retained as context checks. IoTCheck does not currently model physical interactions between devices; if a device used by one application may be a physical input of a device used by another application, it generates a warning. The 10 physical-medium warnings are separately reported and excluded from candidate counts and common metrics. These replays are not a general IoTCheck runtime incident detector, so IoTCheck has no unified runtime score. The IoTCheck-specific device/global conflict oracle remains only as an audit record, not as the comparison oracle.
+- IoTMediator T1：14 条规则、25 条 CAI 记录、21 个无向规则对组、23 个不同记录方向；每组取第一条发布记录的方向，形成21个选定有向规则对。
+- 静态为发布候选集合的一致性比较，不是独立风险真值评估。原始脚本对本工作和 IoTMediator* 直接采用 `set(expected)`；必须说明参考集合映射，不可将 21/21 宣称为独立静态发现验证。
+- 主运行时实验在 Python 规则/设备状态模拟器中为每组构造独立序列。脚本以场景已发生且规则对属于该方法静态结果集为检测判据，结果为回放覆盖率，不是各方法原生检测器的重新部署或独立物理因果验证。
+- 运行时覆盖数：本工作 21、IoTMediator 13、IoTMediator* 21、IoTGuard 12、IoTCom 9、IoTCheck 9、DIAC 10（分母均21）。
+- 静态 TP/FP/FN：本工作21/0/0、IoTMediator13/0/8、IoTMediator*21/0/0、IoTGuard12/0/9、IoTCom9/4/12、IoTCheck9/0/12、DIAC10/14/11。
+- 已发布 event-operation 日志的464个案例（79正例、385负例）仅用于补充回放；本工作79/0/385/0（TP/FP/TN/FN），不能替代21组主实验，也不能与主实验合成一个指标。
+- 原始来源：`custom_test2/benchmarks/iotmediator_t1_directed_pair_evaluation/directed_pair_evaluation.json` 及 `scripts/run_iotmediator_t1_directed_pair_evaluation.py`；补充日志结果来自 `final_seven_method_results.json`。
 
-- **IoTCom-style external adaptation**: IoTCom is evaluated as an external static BRG/formal-analysis adaptation using the shared Testbed~2 rule-pair projection. The adapter constructs BRG-style trigger, condition, and action tuples from normalized TCAE rules and invokes the **Alloy 4.2 engine bundled with the IoTCom artifact**. It inventories all **36** original assertions: T1--T7 run over the generated Alloy model; of P1--P29, only P1/P6/P8 have strict Testbed~2 HA vocabulary mappings, while the remaining **26** SmartThings-specific policies are explicit N/A rather than analogy mappings. Alloy returns P1/P6 `HOLDS` and a P8 counterexample for smoke→sprinkler→water-flow→main-water-valve closure; that P8 path is confirmed in the controlled HA `rt_*` deployment and restored afterward. The common static projection reports **16** candidates: T1=**8**, T2=**3**, T3=**1**, T4=**4**, with **7** physical-channel T1 candidates. Mapping directed candidates to the 11 expected rule pairs without renaming IoTCom labels gives TP/FP/FN=**7/9/4** and P/R/F1=**0.44/0.64/0.52**. The adaptation uses channel and zone reachability but not physical magnitude, duration, or numeric threshold crossing. P8 replay is a formal-counterexample confirmation, not a general runtime incident detector; IoTCom therefore has no unified runtime score.
+### 消融：独立归档，不能套用主比较规模
 
+- 18条规则、14条独立HA轨迹（10个非预期状态转换、2个负对照、1个灰色轨迹、1个上下文切换）；静态为11条有向类型化交互，不是11个唯一有向规则对。
+- 静态 TP/FP/FN：TCA-only 4/7/7；TCAE 9/17/2；TCAE+Security 11/0/0；TCAE+Runtime 9/17/2；FullMethod 11/0/0。
+- 运行时：TCAE+Runtime 8/4/2；FullMethod 10/0/0。不能写为主比较的11个转换或15条轨迹。
+- 原始 TCAE+Safety 在正文显示为 TCAE+Security，指同一安全敏感设备配置组件，不修改原始归档。
+- 来源：`custom_test/results/PAPER_ABLATION_20260820_18nc_final.json`。
 
-### Component ablation（最终 18-rule / 15-trace 口径）
+### 指标与性能
 
-- TCA-only: 11 static results; TP/FP/FN=**5/6/7**; F1=**0.43**.
-- TCAE: 26 static results; **10/16/2**; F1=**0.53**.
-- TCAE + safety-sensitive device configuration: 12 static results; **12/0/0**; F1=**1.00**.
-- TCAE + assertion verification: 26 static results; **10/16/2**; F1=**0.53**; 9 runtime incidents; **9/4/2**; F1=**0.75**.
-- Full framework: 12 static results; **12/0/0**; F1=**1.00**; 11 runtime incidents; **11/0/0**; F1=**1.00**.
-- The R07$\rightarrow$R08 temperature case can match `environment-trigger` and `indirect-action` in one runtime report and is counted as one runtime incident.
+- Precision=TP/(TP+FP)，Recall=TP/(TP+FN)，F1=2TP/(2TP+FP+FN)。原稿 Accuracy 公式实际是 Recall，原 FPR 公式实际是 1−Precision，不再采用这两个误名。
+- Testbed3主运行时仅有21个正例组，使用 Coverage=Detected/Tested，不报告一般分类 Accuracy 或可外推的误报率。
+- 静态性能：16条规则、7次完整分析；中位数709.586 ms，均值712.559 ms，P95 802.614 ms。不是18规则主比较的性能结果。
+- 运行时性能：12个执行场景的52个HA规则事件；均值2.785 ms，中位数2.168 ms，P95 5.866 ms，最大10.072 ms。
+- 测量边界为服务器收到规则事件至检测完成；不含服务器前传输、设备通信、动作执行，不是端到端 Home Assistant 延迟。只报告本工作性能。
+- 两张合并表保留：`tab:testbed2-results`（左右单位不同）、`tab:testbed3-results`（静态候选一致性和运行时场景覆盖分开）。
 
-### Performance
+### 研究问题与模块名称
 
-- Static TCAE$\rightarrow$RIG$\rightarrow$USTG construction, 16-rule configuration, 7 repeats: median **709.59 ms**, mean **712.56 ms**, P95 **802.61 ms**.
-- Dynamic server-received-event-to-detection, 52 Home Assistant rule events from 12 isolated traces: mean **2.785 ms**, median **2.168 ms**, P95 **5.866 ms**, max **10.072 ms**.
-- Do not compare IoTMediator performance because the deployment paths, code scopes, inputs, and measurement boundaries differ.
-- This is not end-to-end Home Assistant latency.
-
-
-### Evaluation questions and performance labels
-
-- **RQ1:** What rule-interaction structure does static analysis reveal in real-world smart-home configurations?
-- **RQ2:** Can static analysis and runtime detection identify the expected risk-relevant cases while limiting additional results and warnings? Report static-analysis and runtime-detection results under this one question.
-- **RQ3:** How do TCAE, the safety-sensitive device configuration, and assertion verification contribute to detection?
-- **RQ4:** What are the static-analysis and runtime-detection latencies of this work?
-- Performance-table labels must align with the Design modules: `Runtime event monitoring`, `Context retrieval and dispatch`, `Assertion verification`, `USTG traversal`, `Source-action observation`, and `Runtime detection total`. Do not use implementation-facing labels such as `Socket event read`, `Clock/query`, or `Action observation` alone.
+- RQ1：Testbed1静态结构；RQ2：Testbed2及Testbed3的静态与运行时检测；RQ3：组件消融；RQ4：本工作的静态及运行时检测延迟。
+- 性能阶段统一为 Runtime event monitoring、Context retrieval and dispatch、Assertion verification、USTG traversal、Source-action observation、Runtime detection total。
 
 ### D.2 Dynamic-method framing (2026-08-21)
 
@@ -221,7 +224,7 @@ The final manuscript should organize its technical rationale around these claims
 
 - During one rule-execution episode, the detector evaluates every indexed USTG interaction whose source/target observations apply.
 - If the same rule pair satisfies multiple type-specific assertions, the runtime output sends **one joint warning** containing the full matched interaction-type set and a separate evidence record for every matched interaction.
-- Incident-level scoring counts the joint warning once; interaction-level audit preserves and reports every matched type. This explains the current oracle difference: 12 static interaction positives map to 11 runtime incidents because I03 aggregates one `environment-trigger` interaction and one `indirect-action` interaction in one warning.
+- Incident-level scoring counts the joint warning once; interaction-level audit preserves and reports every matched type. For the seven-method main Testbed2 comparison, 12 typed interactions project to 11 rule pairs and 11 runtime unexpected state transitions. The separate ablation archive has 11 typed interactions and 10 runtime unexpected state transitions; its HVAC case contains two matched types.
 - The implementation evidence is the per-event runtime record with a `detections` collection: IA1$\rightarrow$IA2 can produce both the `env-trigger` and `indirect-action` entries in one execution event. The main paper describes this as report/warning semantic information and must not disclose implementation hook locations.
 
 
@@ -231,7 +234,7 @@ The final manuscript should organize its technical rationale around these claims
 |---|---|
 | HomeAgent 在受控 HA Testbed 中检测到定义的 runtime incidents。 | HomeAgent 已部署并验证自动拦截、回滚或调解所有 incident。 |
 | 动态检测采用事件/状态断言，不依赖固定滑动时间窗口。 | IoTMediator 使用简单固定滑动窗口，或仅因慢效应就必然无法观察事件序列。 |
-| IoTMediator+E 是外部适配 baseline。 | IoTMediator+E 是 IoTMediator 原生功能。 |
+| IoTMediator* 是外部适配 baseline。 | IoTMediator* 是 IoTMediator 原生功能。 |
 | 用户/安全 profile 使静态 interaction 可被标记为需运行时确认。 | 静态 interaction 本身等同于真实已确认危害。 |
 | 运行时保留 direct/action control 两方向的执行证据。 | 当前系统已实现或评估基于该证据的处理策略。 |
 | Manual controls can be modeled in future as TAE. | 当前 HomeAgent 已实现 CMAI/manual-control priority。 |
@@ -261,6 +264,6 @@ The final manuscript should organize its technical rationale around these claims
 
 1. 对相关工作使用事实陈述：说明其公开模型、输入假设和本文实验中所覆盖/未覆盖的 interaction，不使用贬低性词语。
 2. 任何文献、年份、数字、会议名必须在写入前以原文/出版社页面核验。
-3. 每个表图的数字需在 `参考/实验结果/` 或可复现实验日志中有来源。
+3. 每个表图的数字需在 `../../实验结果/` 及其列出的可复现实验日志中有来源；不再使用已删除的 `参考/实验结果/`。
 4. 禁止“Although X ..., HomeAgent ...”式先否定后肯定的 AI 对比句；改为两句独立、可验证的陈述。
 5. 论文英文使用直接学术语句；避免 “revolutionary”, “novelly”, “seamlessly”, “comprehensive solution”, “clearly superior”等夸张用语。
