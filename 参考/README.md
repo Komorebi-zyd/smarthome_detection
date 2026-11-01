@@ -2,6 +2,10 @@
 
 > 本文件是论文重写的持续决策记录。每次讨论、确认的内容、待解决问题、材料位置都应在此更新；未经用户确认，不把“建议”当作论文最终口径。
 
+## 固定术语连字符约定（2026-11-01）
+
+`smart home`、`physical channel` 和 `device deployment information` 保持无额外连字符的固定写法，包括修饰其他名词的情况。“智能家居系统”写作 `smart home system`，按语境使用复数 `smart home systems`。保留 `safety-sensitive`、交互类型名称中的连字符及 `post-execution`。以上固定术语统一写法，不改中文、公式、类型定义或模型机制。完整规则见 `Keys.md` 的 A.0.1 节。
+
 ## 阶段和模块名称大小写约定（2026-11-01）
 
 正文使用 `runtime detection`、`static analysis` 等句首式大小写；句首写作 `Runtime detection`、`Static analysis`，不因指代模块就改为 `Runtime Detection`。RIG、USTG、UST、TCAE 等缩写保留大写。章节标题与架构图标签保留标题式大小写，paragraph 标题保留现有句首式大小写。完整名称清单见 `Keys.md` 的 A.0 节。本次不改中文、公式或模块机制。
@@ -123,11 +127,11 @@ Appendix: Open Science; Ethical Considerations; optional detailed rule/oracle ta
 
 | Key | 正式出版核验 | 本文引用位置与用途 |
 |---|---|---|
-| `huang2023survey` | ACM Computing Surveys, DOI `10.1145/3629517` | Related Work 开头：IoT smart-home conflict detection 的综述、taxonomy 与方法分类。 |
+| `huang2023survey` | ACM Computing Surveys, DOI `10.1145/3629517` | Related Work 开头：IoT smart home conflict detection 的综述、taxonomy 与方法分类。 |
 | `chen2019multi` | IEEE ICPADS 2019, IEEE Xplore `8975726` | Rule/application association：IoTIE 对 SmartThings/IFTTT 的物理与跨应用 interaction extraction。 |
 | `wang2019charting` | ACM CCS 2019, DOI `10.1145/3319535.3345662` | Physical environment interactions：iRuler 对 trigger-action IoT platform attack surface 的分析。 |
-| `yagita2015application` | IEEE/ACM workshop paper, 2015 | Rule/application association：smart-home application-conflict detection system。 |
-| `shehata2007using` | Science of Computer Programming, DOI `10.1016/j.scico.2006.11.002` | Feature interactions：smart-home policy interaction 的 semi-formal detection。 |
+| `yagita2015application` | IEEE/ACM workshop paper, 2015 | Rule/application association：smart home application-conflict detection system。 |
+| `shehata2007using` | Science of Computer Programming, DOI `10.1016/j.scico.2006.11.002` | Feature interactions：smart home policy interaction 的 semi-formal detection。 |
 
 未恢复：`alharithi2019detecting`（博士论文）与 `hamza2022hsas`（IoT app malware / deep-learning analysis，与本文 rule association/USTG 主线不直接对应）。当前正文实际引用 27 条，`paper.bbl` 为 27 条；没有 arXiv-only 或预印本引用。
 

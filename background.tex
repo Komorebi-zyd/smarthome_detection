@@ -41,7 +41,7 @@ For example, Rule A is configured to switch the home mode to ``Away Mode'' when 
 
 % 例如，规则A设置当用户不在家时，将家庭模式切换为``Away Mode''；而规则B定义为，当运动传感器观测到运动，且家庭模式是``In Home Mode''时，关闭客厅摄像头。如果一个不可信的指示（例如攻击者注入的恶意规则C：当门窗传感器变为打开的状态，将家庭模式切换为``In Home Mode''并启动客厅的扫地机器人）将家庭模式从``Away Mode''改变为``In Home Mode''，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
 
-This work focuses on safety risks in smart home systems where interactions between rules can cause unexpected state transitions, such as a door being opened without the resident's awareness. We do not consider extreme cases in which a resident abandons smart-home automation and manually operates a device. For example, even during a fire, a resident can manually open the door; manual operations have the highest priority and are not affected by automation rules. Instead, we focus on whether rule interactions can prevent a smoke alarm or fire sprinkler from being activated as expected, thereby creating a safety risk during a fire.
+This work focuses on safety risks in smart home systems where interactions between rules can cause unexpected state transitions, such as a door being opened without the resident's awareness. We do not consider extreme cases in which a resident abandons smart home automation and manually operates a device. For example, even during a fire, a resident can manually open the door; manual operations have the highest priority and are not affected by automation rules. Instead, we focus on whether rule interactions can prevent a smoke alarm or fire sprinkler from being activated as expected, thereby creating a safety risk during a fire.
 
 % 本工作关注在智能家居环境下，规则之间的交互可能引发非预期状态转移，导致的安全隐患，例如门被意外打开，而用户并不知情。不考虑需要舍弃智能家居自动化功能进行手动操作的极端情况，例如即使发生火灾，此时用户可以通过手动操作来打开家门，用户的手动操作将具有最高权限，不受自动化规则的影响。相反的，我们更关注在这种情况下是否存在自动化规则交互导致烟雾报警器/消防喷淋头没有按照预期启动，导致火灾发生。
 
@@ -75,7 +75,7 @@ In a home layout such as that shown in Figure~\ref{fig:motivating-example}, this
 
 % 在类似~\ref{fig:motivating-example}展示的家庭布局中，该规则交互可能会引发安全风险，因此被视为非预期状态转换。规则A的执行动作包含卧室灯，但是其影响范围却是卧室与阳台，能对影响范围的光照强度这一参数产生正面影响（使光照亮度升高）。因此，若在19:00之前,规则A被触发，控制卧室灯被打开，阳台的光照强度随之增加，就可能使规则 B 的条件变为假。规则 B 便不会执行其启动摄像头的动作，即室外摄像头未按照用户期望，在夜间开启。由此形成的路径为：卧室运动 $\rightarrow$ 卧室灯打开 $\rightarrow$ 阳台光照强度增加 $\rightarrow$ 规则B条件变为假 $\rightarrow$ 规则B的执行动作被取消。
 
-The unexpected state transition described above may result from a user's misconfiguration of one rule after ignoring the effects of physical interactions among devices in the home, or from a user installing a rule set published on a public platform. For example, an attacker can publish the two rules above as part of a ``smart-home rule set.'' Once a user downloads and uses these rules, Rule A and Rule B can interact under the user's home layout, causing the camera to remain inactive without the user's awareness rather than being turned on as expected.
+The unexpected state transition described above may result from a user's misconfiguration of one rule after ignoring the effects of physical interactions among devices in the home, or from a user installing a rule set published on a public platform. For example, an attacker can publish the two rules above as part of a ``smart home rule set.'' Once a user downloads and uses these rules, Rule A and Rule B can interact under the user's home layout, causing the camera to remain inactive without the user's awareness rather than being turned on as expected.
 
 % 以上非预期状态转换之所以发生，可能可能是因为用户忽视了设备在家庭中的物理交互的影响对其中某一条规则的错误配置，也可能是因为用户安装了公共平台发布的规则集合。例如，攻击者可以发布以上两条规则到``智能家居规则集合''中，一旦用户下载并使用这些规则，在当前用户的家庭布局下，规则A与规则B将发生交互，并在用户不知情的情况下，没有按照预期开启摄像头。
 

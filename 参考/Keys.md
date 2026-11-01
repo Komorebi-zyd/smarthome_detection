@@ -20,6 +20,13 @@
 | 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
 
+## A.0.1 固定术语的连字符
+
+- “智能家居”统一写作 `smart home`（复数 `smart homes`），修饰其他名词时也不加连字符，如 `smart home devices`、`smart home rules`、`smart home deployments`；“智能家居系统”统一写作 `smart home system`（复数 `smart home systems`）。
+- “物理通道”统一写作 `physical channel`（复数 `physical channels`），修饰其他名词时也保持这两个词，如 `physical channel information`、`physical channel effects`、`physical channel evidence` 和 `physical channel states`，不额外添加连字符。
+- “设备部署信息”统一写作 `device deployment information`，句首写作 `Device deployment information`，不在 device 与 deployment 之间添加连字符。
+- 保留已有固定类型和必要复合词中的连字符，包括 `safety-sensitive device configuration`、八种交互类型（如 `direct-trigger`、`indirect-condition-disable`）以及 `post-execution state`。不对其他连字符进行全局删除。
+
 ## A.0 阶段和模块名称的大小写
 
 - 普通正文使用句首式大小写：`static analysis`、`runtime detection`、`rule modeling`、`RIG construction`、`USTG extraction`、`runtime event monitoring`、`assertion verification`、`UST reporting`。即使后接 `module`，也不使用标题式大写。
@@ -45,7 +52,7 @@
 - The adversary does not directly overwrite a safety-sensitive actuator; influence propagates through rules, trusted sensor inputs, and environment states.
 - No claim of CMAI evaluation or manual-control priority in this version.
 - Attacker source for the paper: an attacker injects or promotes a malicious rule through a public rule platform for residents to download and install. The paper does not assume that the attacker directly controls a safety-sensitive actuator.
-- TCAE terminology: $E$ uses `zone`, `physical channel`, and `direction/polarity`; do not rename the physical-channel concept as an environmental parameter.
+- TCAE terminology: $E$ uses `zone`, `physical channel`, and `direction/polarity`; do not rename the physical channel concept as an environmental parameter.
 
 
 
@@ -200,13 +207,13 @@ The final manuscript should organize its technical rationale around these claims
 
 1. **Need for a systematic rule-interaction taxonomy**: existing pattern taxonomies can contain nested categories and omit environment-trigger, environmental-condition, and same-direction cumulative-effect semantic information. The work defines a systematic rule-interaction taxonomy over TCAE.
 2. **Large false-positive space in static detection results**: raw pattern matches and opposite actions are general rule interactions, not necessarily risk-relevant rule interactions. The safety-sensitive device configuration and interaction-specific extraction predicates extract USTG from RIG.
-3. **Cost of acquiring and maintaining environmental-effect information**: environmental-awareness schemes such as IoTSafe can require device testing, physical modeling, or calibration. Adding or removing devices and rules, changing layouts or device positions, and seasonal environmental changes can make calibrated models stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable zone/reachability, physical-channel, and effect-direction information rather than automatically calibrated effect magnitudes.
+3. **Cost of acquiring and maintaining environmental-effect information**: environmental-awareness schemes such as IoTSafe can require device testing, physical modeling, or calibration. Adding or removing devices and rules, changing layouts or device positions, and seasonal environmental changes can make calibrated models stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable zone/reachability, physical channel, and effect-direction information rather than automatically calibrated effect magnitudes.
 
 ### Design challenges, in design order
 
 1. **C1—Systematic rule-interaction taxonomy with environment-aware semantic information**: the TCAE environmental component $E$ includes `zone` (with reachable zones), `channel`, and `direction/polarity`; no separate appended reachability/direction modules in the paper. The systematic rule-interaction taxonomy supplies the interaction predicates used to construct RIG. No magnitude prediction / exclusive causation claim.
 2. **C2—Filtering general interactions into risk-relevant rule interactions requiring runtime confirmation**: the safety-sensitive device configuration and interaction-specific extraction predicates extract USTG from RIG; only USTG interactions receive runtime detection.
-3. **C3—Low-effort acquisition and maintenance of environmental-effect information**: device testing, physical modeling, and calibration can make environmental-effect information expensive to deploy and maintain. Adding or removing devices and rules, moving devices, changing layouts, or seasonal environmental changes can make a calibrated model stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable `zone`/reachable-zone, physical-channel, and effect-direction information; it does not claim automatically calibrated effect magnitudes.
+3. **C3—Low-effort acquisition and maintenance of environmental-effect information**: device testing, physical modeling, and calibration can make environmental-effect information expensive to deploy and maintain. Adding or removing devices and rules, moving devices, changing layouts, or seasonal environmental changes can make a calibrated model stale and require retesting, retraining, or recalibration. The work uses resident-supplied, revisable `zone`/reachable-zone, physical channel, and effect-direction information; it does not claim automatically calibrated effect magnitudes.
 
 ### Contributions
 

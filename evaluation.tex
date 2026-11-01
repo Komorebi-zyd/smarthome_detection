@@ -76,11 +76,11 @@ For runtime evaluation, a Python rule and device-state simulator constructs one 
 
 % 方法
 
-We compare seven methods: this work, IoTMediator, IoTMediator*, IoTGuard, IoTCom, IoTCheck, and DIAC. IoTMediator* is an external adaptation of IoTMediator with physical-channel and Zone information. Only this work and IoTMediator* receive additional Zone and reachable-zone information. On Testbed~2, IoTMediator uses an external event-and-state adaptation and IoTGuard uses a published-policy adaptation; DIAC, IoTCheck, and IoTCom runtime results are obtained by external replay of their static results on the same traces.
+We compare seven methods: this work, IoTMediator, IoTMediator*, IoTGuard, IoTCom, IoTCheck, and DIAC. IoTMediator* is an external adaptation of IoTMediator with physical channel and Zone information. Only this work and IoTMediator* receive additional Zone and reachable-zone information. On Testbed~2, IoTMediator uses an external event-and-state adaptation and IoTGuard uses a published-policy adaptation; DIAC, IoTCheck, and IoTCom runtime results are obtained by external replay of their static results on the same traces.
 
 % 我们比较七种方法：本工作、IoTMediator、IoTMediator*、IoTGuard、IoTCom、IoTCheck 和 DIAC。IoTMediator* 是增加物理通道和区域信息的外部 IoTMediator 适配版本。只有本工作和 IoTMediator* 额外接收区域和可达区域信息。在测试平台 2 上，IoTMediator 使用外部事件/状态适配，IoTGuard 使用已发布策略适配；DIAC、IoTCheck 和 IoTCom 的运行时结果通过在相同轨迹上对其静态结果进行外部回放获得。
 
-The IoTMediator comparison uses CAI event-and-state patterns~\cite{chi2023detecting}; physical-channel paths are supplied to IoTMediator*. IoTGuard checks its published safety and security policies~\cite{celik2019iotguard}. IoTCom checks its T1--T7 interaction assertions and applicable policy assertions~\cite{alhanahnah2022iotcom}. IoTCheck checks conflicting device and global-variable writes~\cite{trimananda2020understanding}. DIAC builds an IA-Graph and checks strong and weak inter-rule conflicts~\cite{li2020diac}. We inventory all 36 IoTGuard policies and all 36 IoTCom assertions. A policy is N/A when the testbed lacks a required entity, state, or parameter; N/A policies are excluded from TP, FP, and FN counts.
+The IoTMediator comparison uses CAI event-and-state patterns~\cite{chi2023detecting}; physical channel paths are supplied to IoTMediator*. IoTGuard checks its published safety and security policies~\cite{celik2019iotguard}. IoTCom checks its T1--T7 interaction assertions and applicable policy assertions~\cite{alhanahnah2022iotcom}. IoTCheck checks conflicting device and global-variable writes~\cite{trimananda2020understanding}. DIAC builds an IA-Graph and checks strong and weak inter-rule conflicts~\cite{li2020diac}. We inventory all 36 IoTGuard policies and all 36 IoTCom assertions. A policy is N/A when the testbed lacks a required entity, state, or parameter; N/A policies are excluded from TP, FP, and FN counts.
 
 % IoTMediator 比较采用 CAI 事件/状态模式~\cite{chi2023detecting}，物理通道路径由 IoTMediator* 补充。IoTGuard 检查已发布的安全和安保策略~\cite{celik2019iotguard}；IoTCom 检查 T1--T7 交互断言和适用策略断言~\cite{alhanahnah2022iotcom}；IoTCheck 检查设备和全局变量写冲突~\cite{trimananda2020understanding}；DIAC 构建 IA-Graph 并检查规则间强、弱冲突~\cite{li2020diac}。我们列出全部 36 条 IoTGuard 策略和 36 个 IoTCom 断言。当测试平台缺少必需实体、状态或参数时，策略标记为 N/A，不计入 TP、FP 或 FN。
 
@@ -142,7 +142,7 @@ Indirect-action & 270\\
 
 % 表中列为“项目”和“数量”。测试平台 1 包含 2,028 个家庭、57,371 条规则、27,789 个已提取实体和 7,156 个安全敏感设备；静态分析得到 688,831 个类型化 RIG 交互、5,670 个有向类型化 USTG 结果及 2,785 个忽略类型的规则对。其中包括 4,266 个直接动作、877 个直接触发、257 个环境触发和 270 个间接动作结果。
 
-Direct-action is the most common USTG type, with 4,266 results. These results are produced when rules write different states to a safety-sensitive device. Direct-trigger has 877 results. Environment-trigger and indirect-action occur less often because they require physical-channel information in addition to the rule actions. The counts show the structure found by static analysis. Testbed~1 has no complete expected positive and negative sets, so these counts are not treated as confirmed runtime events.
+Direct-action is the most common USTG type, with 4,266 results. These results are produced when rules write different states to a safety-sensitive device. Direct-trigger has 877 results. Environment-trigger and indirect-action occur less often because they require physical channel information in addition to the rule actions. The counts show the structure found by static analysis. Testbed~1 has no complete expected positive and negative sets, so these counts are not treated as confirmed runtime events.
 
 % 直接动作是最常见的 USTG 类型，共有 4,266 个结果。这些结果产生于规则向同一安全敏感设备写入不同状态。直接触发有 877 个结果。环境触发和间接动作出现得较少，因为除规则动作外，它们还要求物理通道信息。这些数量展示了静态分析发现的结构。测试平台 1 没有完整的预期正例和负例集合，因此这些数量不被视为已确认的运行时事件。
 
@@ -170,7 +170,7 @@ IoTMediator* detects nine expected pairs. Channel and Zone information allows it
 
 
 
-IoTGuard detects the pairs covered by its applicable policies. Policies whose required devices or user parameters are absent are N/A. IoTCom detects eight expected pairs through its action, condition, and shared physical-channel assertions. It also reports eight additional pairs. Shared physical channels give broad coverage, but they do not by themselves state whether two devices are in a reachable zone or whether their effect directions form the expected transition.
+IoTGuard detects the pairs covered by its applicable policies. Policies whose required devices or user parameters are absent are N/A. IoTCom detects eight expected pairs through its action, condition, and shared physical channel assertions. It also reports eight additional pairs. Shared physical channels give broad coverage, but they do not by themselves state whether two devices are in a reachable zone or whether their effect directions form the expected transition.
 
 % IoTGuard 检测其适用策略所覆盖的规则对。缺少所需设备或用户参数的策略记为 N/A。IoTCom 通过动作、条件和共享物理通道断言检测到 8 个预期规则对，同时还报告 8 个额外规则对。共享物理通道提供较广覆盖范围，但其本身不能说明两个设备是否位于可达区域内，也不能说明它们的效应方向是否形成预期状态转换。
 
@@ -316,7 +316,7 @@ FullMethod & Runtime & 10 & 0 & 0 & 1.000 & 1.000 & 1.000\\
 
 % 表中列为设置、静态/运行时层级、TP、FP、FN、精确率、召回率和 F1。静态采用有向类型化交互，运行时采用非预期状态转换；FullMethod 分别为 11/0/0 和 10/0/0。
 
-TCA-only detects direct state interactions but misses seven physical interactions. TCAE raises recall from 0.364 to 0.818. It also reports 17 additional interactions because physical-channel information alone describes general interactions, including ordinary effects. The safety-sensitive device configuration reduces the 26 TCAE reports to the 11 expected typed interactions.
+TCA-only detects direct state interactions but misses seven physical interactions. TCAE raises recall from 0.364 to 0.818. It also reports 17 additional interactions because physical channel information alone describes general interactions, including ordinary effects. The safety-sensitive device configuration reduces the 26 TCAE reports to the 11 expected typed interactions.
 
 % TCA-only 检测直接状态交互，但遗漏 7 个物理交互。TCAE 将召回率从 0.364 提升至 0.818；同时，由于物理通道信息本身描述包括普通效应在内的一般交互，它还报告 17 个额外交互。安全敏感设备配置将 26 个 TCAE 报告缩减为 11 条预期类型化交互。
 
