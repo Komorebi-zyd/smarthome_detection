@@ -29,7 +29,7 @@ The USTG produced by static analysis serves as the input to the Runtime Detectio
 
 \paragraph{TCA information.}
 
-A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) information. Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. After observing the occurrence of the event subscribed to by $T_i$, the platform evaluates $C_i$ and executes $A_i$ when all required conditions hold.
+A smart-home rule is commonly represented as Trigger--Condition--Action (TCA). Let $\mathcal{R}$ be the rule set. A rule $r_i\in\mathcal{R}$ has a trigger $T_i$, a set of conditions $C_i$, and a set of actions $A_i$. After observing the occurrence of the event subscribed to by $T_i$, the platform evaluates $C_i$ and executes $A_i$ when all required conditions satisfied.
 
 % 智能家居规则通常由“触发器--条件--动作”（TCA）信息表示。令 $\mathcal{R}$ 为规则集合，一条规则 $r_i\in\mathcal{R}$ 包含触发器 $T_i$、条件集合 $C_i$ 和动作集合 $A_i$。平台在观察到 $T_i$ 订阅事件发生后对 $C_i$ 求值，并在全部所需条件成立时执行 $A_i$。
 
@@ -58,7 +58,6 @@ A smart-home rule is commonly represented by Trigger--Condition--Action (TCA) in
 \end{lstlisting}
     \end{minipage}
     \caption{Example of an automation rule —— humidity helper in the Home Assistant platform.}
-
     % 自动化规则示例——Home Assistant 平台中的湿度控制。
 
     \label{fig:rule-modeling-example}
@@ -249,31 +248,6 @@ where $V=\mathcal{R}$ and $E_{\mathit{RIG}}$ contains all typed interactions. Th
 
 \label{sec:ustg-extraction}
 
-The RIG contains both ordinary rule interactions and interactions that can lead to unexpected state transitions. For example, two humidity-helper rules can alternately turn one humidifier on and off to maintain humidity within a normal range. Their actions interact, but the resulting behavior follows the resident's intent. Runtime Detection does not need to monitor every ordinary interaction in the RIG.
-
-% RIG 同时包含普通规则交互和可能导致非预期状态转换的交互。例如，两条湿度控制规则可以交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但产生的行为符合住户意图。运行时检测无需监控 RIG 中的每一个普通交互。
-
-The safety-sensitive device configuration identifies devices that are more sensitive to safety-relevant behavior, their expected states, protection functions, and applicable contexts. It contains safety predicates of the form
-
-% 安全敏感设备配置描述对安全行为更敏感的设备、其预期状态、保护功能和适用上下文，其中包含如下形式的安全谓词。
-
-\begin{equation}
- q=\langle \eta,\sigma^{\mathit{safe}},\kappa\rangle,
-\label{eq:safety-sensitive-device-configuration}
-\end{equation}
-
-where $\eta$ is a device that is more sensitive to safety-relevant behavior, a protection function, or a guarded physical channel; $\sigma^{\mathit{safe}}$ is its expected state or range; and $\kappa$ is the context in which the predicate applies. The context can contain a zone, time, security mode, protection state, or interaction type. Examples include ``the main water valve is open while fire protection is active,'' ``the bedroom window is closed at night,'' and ``the living-room camera is on in security mode.''
-
-% 其中，$\eta$ 是对安全行为更敏感的设备、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
-
-For a target rule $r_t$, $\mathsf{riskA}(r_t,q)$ holds when its action can move $\eta$ away from $\sigma^{\mathit{safe}}$. $\mathsf{protect}(r_t,q)$ holds when the target rule provides the protection described by $q$ and a source interaction can prevent its execution. For an action interaction, $\mathsf{riskPair}(r_s,r_t,q)$ holds when the two actions jointly produce the selected state transition. For a physical-channel effect, $\mathsf{guard}(\chi,z,q)$ selects the protected physical channel and zone described by $q$.
-
-% 对于目标规则 $r_t$，当其动作能使 $\eta$ 偏离 $\sigma^{\mathit{safe}}$ 时，$\mathsf{riskA}(r_t,q)$ 成立。当目标规则提供 $q$ 所描述的保护，且源交互能够阻止其执行时，$\mathsf{protect}(r_t,q)$ 成立。对于动作交互，当两个动作共同产生被选择的状态转换时，$\mathsf{riskPair}(r_s,r_t,q)$ 成立。对于物理通道效应，$\mathsf{guard}(\chi,z,q)$ 选择由 $q$ 描述的受保护物理通道和区域。
-
-Table~\ref{tab:ustg-retention} gives the extraction predicate for each interaction type. The predicates use the safety-sensitive device configuration to select RIG edges that can affect an expected device state or protection function.
-
-% 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词利用安全敏感设备配置，选择可能影响预期设备状态或保护功能的 RIG 边。
-
 \begin{table}[htbp]
 \caption{USTG extraction predicates. $\rho_\tau(r_s,r_t)$ denotes a RIG interaction and $q$ denotes a safety predicate.}
 
@@ -298,7 +272,30 @@ Indirect-action & $\rho_{\mathit{IA}}(r_s,r_t)\wedge\mathsf{guard}(\chi,z,q)\wed
 \end{tabular}
 \end{table}
 
-% 表中列出了八种交互类型的 USTG 提取条件：直接触发要求目标规则动作可能改变安全敏感设备配置中指定的预期状态；环境触发还要求源效应方向支持目标触发器；直接或间接条件允许要求目标规则动作具有风险；直接或间接条件禁用要求目标规则承担保护功能；直接动作要求两个规则动作共同导致状态转换；间接动作要求物理通道和区域受到保护，且两项效应相反或累积。
+The RIG contains both ordinary rule interactions and interactions that can lead to unexpected state transitions. For example, two humidity-helper rules can alternately turn one humidifier on and off to maintain humidity within a normal range. Their actions interact, but the resulting behavior follows the resident's intent. Runtime Detection does not need to monitor every ordinary interaction in the RIG.
+
+% RIG 同时包含普通规则交互和可能导致非预期状态转换的交互。例如，两条湿度控制规则可以交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但产生的行为符合住户意图。运行时检测无需监控 RIG 中的每一个普通交互。
+
+The safety-sensitive device configuration identifies devices that are more sensitive to safety-relevant behavior, their expected states, protection functions, and applicable contexts. It contains safety predicates of the form
+
+% 安全敏感设备配置描述对安全行为更敏感的设备、其预期状态、保护功能和适用上下文，其中包含如下形式的安全谓词。
+
+\begin{equation}
+ q=\langle \eta,\sigma^{\mathit{safe}},\kappa\rangle,
+\label{eq:safety-sensitive-device-configuration}
+\end{equation}
+
+where $\eta$ is a device that is more sensitive to safety-relevant behavior, a protection function, or a guarded physical channel; $\sigma^{\mathit{safe}}$ is its expected state or range; and $\kappa$ is the context in which the predicate applies. The context can contain a zone, time, security mode, protection state, or interaction type. Examples include ``the main water valve is open while fire protection is active,'' ``the bedroom window is closed at night,'' and ``the living-room camera is on in security mode.''
+
+% 其中，$\eta$ 是对安全行为更敏感的设备、保护功能或受保护物理通道，$\sigma^{\mathit{safe}}$ 是其预期状态或范围，$\kappa$ 是该谓词适用的上下文。该上下文可以包含区域、时间、安全模式、保护状态或交互类型。例如：“消防保护激活时主水阀处于打开状态”“夜间卧室窗户处于关闭状态”以及“安全模式下客厅摄像头处于打开状态”。
+
+For a target rule $r_t$, $\mathsf{riskA}(r_t,q)$ holds when its action can move $\eta$ away from $\sigma^{\mathit{safe}}$. $\mathsf{protect}(r_t,q)$ holds when the target rule provides the protection described by $q$ and a source interaction can prevent its execution. For an action interaction, $\mathsf{riskPair}(r_s,r_t,q)$ holds when the two actions jointly produce the selected state transition. For a physical-channel effect, $\mathsf{guard}(\chi,z,q)$ selects the protected physical channel and zone described by $q$.
+
+% 对于目标规则 $r_t$，当其动作能使 $\eta$ 偏离 $\sigma^{\mathit{safe}}$ 时，$\mathsf{riskA}(r_t,q)$ 成立。当目标规则提供 $q$ 所描述的保护，且源交互能够阻止其执行时，$\mathsf{protect}(r_t,q)$ 成立。对于动作交互，当两个动作共同产生被选择的状态转换时，$\mathsf{riskPair}(r_s,r_t,q)$ 成立。对于物理通道效应，$\mathsf{guard}(\chi,z,q)$ 选择由 $q$ 描述的受保护物理通道和区域。
+
+Table~\ref{tab:ustg-retention} gives the extraction predicate for each interaction type. The predicates use the safety-sensitive device configuration to select RIG edges that can affect an expected device state or protection function.
+
+% 表~\ref{tab:ustg-retention} 给出了每种交互类型的提取谓词。这些谓词利用安全敏感设备配置，选择可能影响预期设备状态或保护功能的 RIG 边。
 
 Static analysis extracts
 
