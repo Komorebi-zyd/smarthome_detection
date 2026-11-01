@@ -2,6 +2,10 @@
 
 > 本文件是论文重写的持续决策记录。每次讨论、确认的内容、待解决问题、材料位置都应在此更新；未经用户确认，不把“建议”当作论文最终口径。
 
+## 阶段和模块名称大小写约定（2026-11-01）
+
+正文使用 `runtime detection`、`static analysis` 等句首式大小写；句首写作 `Runtime detection`、`Static analysis`，不因指代模块就改为 `Runtime Detection`。RIG、USTG、UST、TCAE 等缩写保留大写。章节标题与架构图标签保留标题式大小写，paragraph 标题保留现有句首式大小写。完整名称清单见 `Keys.md` 的 A.0 节。本次不改中文、公式或模块机制。
+
 ## 当前版本与评估材料（2026-10-28核验）
 
 - 当前工程为 `IoTJ/paper`，采用 IEEEtran journal 格式。下方 AsiaCCS 会议要求及早期评估记录仅供历史追溯，不是当前投稿要求或数值依据。

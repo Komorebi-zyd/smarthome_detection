@@ -11,15 +11,15 @@
     \label{fig:architecture}
 \end{figure}
 
-Figure~\ref{fig:architecture} shows the overall architecture. The approach has two stages: Static Analysis and Runtime Detection.
+Figure~\ref{fig:architecture} shows the overall architecture. The approach has two stages: static analysis and runtime detection.
 
 % 图~\ref{fig:architecture} 展示了总体架构。该方法包括两个阶段：静态分析和运行时检测。
 
-Static Analysis takes smart home system configurations as input, including rule configurations, device-deployment information, and the safety-sensitive device configuration. The rule configuration can follow the \texttt{automations.yaml} format used by Home Assistant and contains the trigger, conditions, and actions of each rule. Device-deployment information is used to extract physical-channel information, including the zone in which a device is located, reachable zones, physical-channel types (e.g., temperature, humidity, and water flow), and effect directions (e.g., increasing temperature or decreasing humidity). The safety-sensitive device configuration specifies devices that are more sensitive to safety-relevant behavior and their expected states. Its information is derived from world knowledge, such as windows and doors being expected to remain closed, and from security policies extracted from prior work~\cite{celik2019iotguard}, such as cameras being expected to remain on and heaters being expected to remain off. The Rule Modeling module automatically extracts this information from the relevant configuration files and constructs a TCAE model for each rule. Based on different rule interaction patterns, the RIG Construction module uses formal analysis to identify multiple types of rule interactions from the formal representations of triggers, conditions, actions, and physical-channel effects in the TCAE model, thereby constructing the RIG. Using the safety-sensitive devices and their expected states specified by the safety-sensitive device configuration, the USTG Extraction module prunes the RIG according to the principle of maintaining these devices in their expected states and extracts the USTG.
+Static analysis takes smart home system configurations as input, including rule configurations, device-deployment information, and the safety-sensitive device configuration. The rule configuration can follow the \texttt{automations.yaml} format used by Home Assistant and contains the trigger, conditions, and actions of each rule. Device-deployment information is used to extract physical-channel information, including the zone in which a device is located, reachable zones, physical-channel types (e.g., temperature, humidity, and water flow), and effect directions (e.g., increasing temperature or decreasing humidity). The safety-sensitive device configuration specifies devices that are more sensitive to safety-relevant behavior and their expected states. Its information is derived from world knowledge, such as windows and doors being expected to remain closed, and from security policies extracted from prior work~\cite{celik2019iotguard}, such as cameras being expected to remain on and heaters being expected to remain off. The rule modeling module automatically extracts this information from the relevant configuration files and constructs a TCAE model for each rule. Based on different rule interaction patterns, the RIG construction module uses formal analysis to identify multiple types of rule interactions from the formal representations of triggers, conditions, actions, and physical-channel effects in the TCAE model, thereby constructing the RIG. Using the safety-sensitive devices and their expected states specified by the safety-sensitive device configuration, the USTG extraction module prunes the RIG according to the principle of maintaining these devices in their expected states and extracts the USTG.
 
 % 静态分析以智能家居系统的相关配置为输入，包括规则配置、设备部署信息和安全敏感设备配置。规则配置可参考 Home Assistant 使用的 \texttt{automations.yaml} 格式，其中包含每条规则的触发器、条件和动作。设备部署信息用于提取物理通道信息，包含设备所在区域、可达区域、物理通道类型（例如温度、湿度和水流）以及效应方向（例如使温度升高或使湿度降低）。安全敏感设备配置描述对安全行为更敏感的设备及其预期状态，其信息来源于世界知识（例如窗户和门应保持关闭）以及从其他工作中提取的安全策略（例如摄像头应保持开启、加热器应保持关闭）。规则建模模块从相关配置文件中自动提取这些信息，从而为每条规则构建 TCAE 模型。RIG 构建模块基于不同规则交互模式，利用 TCAE 模型中触发器、条件、动作和物理通道效应的形式化表示，通过形式化分析识别多种类型的规则交互，并构建 RIG。USTG 提取模块利用安全敏感设备配置所提供的设备及其预期状态，按照使这些设备保持预期状态的原则对 RIG 进行剪枝，并提取 USTG。
 
-The USTG produced by static analysis serves as the input to the Runtime Detection module. Runtime Event Monitoring observes rule events and device states associated with rule interactions in the USTG. Assertion Verification checks whether an unexpected state transition identified by static analysis actually occurs in the current smart home system. If the assertion holds, UST Reporting records the relevant rules, interaction type, device or physical-channel evidence, and observed state transition. This runtime detection process takes place before rule actions are executed in the smart home system, that is, before the unexpected state transition actually occurs, and can provide a basis for subsequent defense.
+The USTG produced by static analysis serves as the input to the runtime detection module. Runtime event monitoring observes rule events and device states associated with rule interactions in the USTG. Assertion verification checks whether an unexpected state transition identified by static analysis actually occurs in the current smart home system. If the assertion holds, UST reporting records the relevant rules, interaction type, device or physical-channel evidence, and observed state transition. This runtime detection process takes place before rule actions are executed in the smart home system, that is, before the unexpected state transition actually occurs, and can provide a basis for subsequent defense.
 
 % 静态分析输出的 USTG 将作为运行时检测模块的输入。运行时事件监控模块观测与USTG中交互对应的规则事件和设备状态。断言验证模块检查静态检测得到的的非预期状态转换是否在当前系统中真实发生。若断言成立，UST 报告模块将记录相关规则、交互类型、设备或物理通道证据以及观测到的状态转换，以上动态检测过程发生在真实系统中规则动作执行之前，即非预期状态转换真实发生之前，可以为后续的防御提供基础。
 
@@ -200,7 +200,7 @@ Indirect-action & $\exists e_s,e_t:\mathsf{shared}(e_s,e_t)\wedge(\mathsf{opp}(e
 \end{tabular}
 \end{table*}
 
-The Rule Interaction Graph (RIG) records the rule interactions identified from the TCAE models. RIG Construction compares the action of each source rule with the trigger, conditions, and actions of every target rule. It first compares direct device states and then compares reachable zones, physical channels, and effect directions. When an interaction predicate holds, the module adds a typed edge to the RIG together with the matched rule elements and deployment information.
+The Rule Interaction Graph (RIG) records the rule interactions identified from the TCAE models. RIG construction compares the action of each source rule with the trigger, conditions, and actions of every target rule. It first compares direct device states and then compares reachable zones, physical channels, and effect directions. When an interaction predicate holds, the module adds a typed edge to the RIG together with the matched rule elements and deployment information.
 
 % 规则交互图（RIG）记录从 TCAE 模型中识别出的规则交互。RIG 构建模块将每条源规则的动作与每条目标规则的触发器、条件和动作进行比较：先比较直接设备状态，再比较可达区域、物理通道和效应方向。当某一交互谓词成立时，该模块会向 RIG 添加一条类型化边，并保存匹配到的规则元素和部署信息。
 
@@ -272,7 +272,7 @@ Indirect-action & $\rho_{\mathit{IA}}(r_s,r_t)\wedge\mathsf{guard}(\chi,z,q)\wed
 \end{tabular}
 \end{table}
 
-The RIG contains both ordinary rule interactions and interactions that can lead to unexpected state transitions. For example, two humidity-helper rules can alternately turn one humidifier on and off to maintain humidity within a normal range. Their actions interact, but the resulting behavior follows the resident's intent. Runtime Detection does not need to monitor every ordinary interaction in the RIG.
+The RIG contains both ordinary rule interactions and interactions that can lead to unexpected state transitions. For example, two humidity-helper rules can alternately turn one humidifier on and off to maintain humidity within a normal range. Their actions interact, but the resulting behavior follows the resident's intent. Runtime detection does not need to monitor every ordinary interaction in the RIG.
 
 % RIG 同时包含普通规则交互和可能导致非预期状态转换的交互。例如，两条湿度控制规则可以交替打开和关闭同一加湿器，以将湿度维持在正常范围内。它们的动作虽然相互作用，但产生的行为符合住户意图。运行时检测无需监控 RIG 中的每一个普通交互。
 
@@ -310,11 +310,11 @@ Static analysis extracts
 \label{eq:ustg}
 \end{align}
 
-where $\mathsf{extract}_{\tau}$ is the predicate for the corresponding type in Table~\ref{tab:ustg-retention}, and $V_{\mathit{U}}$ contains the rules connected by $E_{\mathit{U}}$. Each USTG edge stores the source rule, target rule, interaction type, TCAE evidence, and the safety predicate that selected it. The USTG is the static detection result and the input to Runtime Detection.
+where $\mathsf{extract}_{\tau}$ is the predicate for the corresponding type in Table~\ref{tab:ustg-retention}, and $V_{\mathit{U}}$ contains the rules connected by $E_{\mathit{U}}$. Each USTG edge stores the source rule, target rule, interaction type, TCAE evidence, and the safety predicate that selected it. The USTG is the static detection result and the input to runtime detection.
 
 % 其中，$\mathsf{extract}_{\tau}$ 是表~\ref{tab:ustg-retention} 中对应类型的谓词，$V_{\mathit{U}}$ 包含由 $E_{\mathit{U}}$ 连接的规则。每条 USTG 边存储源规则、目标规则、交互类型、TCAE 证据以及选择该边的安全谓词。USTG 是静态检测结果，也是运行时检测的输入。
 
-USTG Extraction reduces the runtime search space. Runtime Detection only tracks source rules and target observations that appear in the USTG. Ordinary RIG interactions remain available for offline review but do not enter Runtime Detection.
+USTG extraction reduces the runtime search space. Runtime detection only tracks source rules and target observations that appear in the USTG. Ordinary RIG interactions remain available for offline review but do not enter runtime detection.
 
 % USTG 提取缩小了运行时搜索空间。运行时检测只跟踪 USTG 中出现的源规则和目标观测。普通 RIG 交互仍可用于离线审查，但不会进入运行时检测。
 
@@ -328,7 +328,7 @@ USTG Extraction reduces the runtime search space. Runtime Detection only tracks 
 
 % 运行时事件监控。
 
-Runtime Detection observes rule events and device states in the smart home system. A rule event records the rule identifier, trigger, condition result, actions, and event time. Device-state observations provide the values required by the selected safety predicate and physical-channel assertion.
+Runtime detection observes rule events and device states in the smart home system. A rule event records the rule identifier, trigger, condition result, actions, and event time. Device-state observations provide the values required by the selected safety predicate and physical-channel assertion.
 
 % 运行时检测观测智能家居系统中的规则事件和设备状态。规则事件记录规则标识符、触发器、条件结果、动作和事件时间；设备状态观测提供所选安全谓词和物理通道断言所需的取值。
 
@@ -374,7 +374,7 @@ Indirect-action & $\Phi_{\mathit{IA}}=X_s\wedge A_t\wedge\mathsf{shared}(A_s,A_t
 
 % 该表给出了八种 USTG 交互类型的断言谓词。直接触发要求源规则执行、目标触发器、满足的目标条件和 $M_\rho$ 成立；环境触发还要求物理通道状态；直接/间接条件允许要求满足的条件和目标动作；直接/间接条件禁用要求不满足的目标条件；直接动作要求相反的执行后状态；间接动作要求两个动作共享物理通道和区域。
 
-Assertion Verification evaluates the predicate for every applicable USTG edge. A direct-trigger assertion requires the source execution and target trigger. An environment-trigger assertion additionally checks the physical-channel state and effect direction. Condition assertions check whether the source action makes the target condition hold or fail. A direct-action assertion checks opposed post-execution states on one device. An indirect-action assertion checks that both actions affect the same reachable physical channel and satisfy the opposed-effect or cumulative-effect predicate stored in $M_\rho$.
+Assertion verification evaluates the predicate for every applicable USTG edge. A direct-trigger assertion requires the source execution and target trigger. An environment-trigger assertion additionally checks the physical-channel state and effect direction. Condition assertions check whether the source action makes the target condition hold or fail. A direct-action assertion checks opposed post-execution states on one device. An indirect-action assertion checks that both actions affect the same reachable physical channel and satisfy the opposed-effect or cumulative-effect predicate stored in $M_\rho$.
 
 % 断言验证对每条适用的 USTG 边计算其谓词。直接触发断言要求源规则执行和目标触发器成立；环境触发断言还检查物理通道状态和效应方向。条件断言检查源动作是否使目标条件成立或失效；直接动作断言检查同一设备上的相反执行后状态；间接动作断言检查两个动作是否影响同一可达物理通道，并满足存储在 $M_\rho$ 中的相反效应或累积效应谓词。
 
@@ -388,7 +388,7 @@ The detector reports an unexpected state transition when the required source, ta
 
 \label{sec:ust-reporting}
 
-UST Reporting produces a reviewable report for every detected unexpected state transition. The report contains the source rule, target rule, interaction type, source action, target trigger, condition or action, TCAE evidence, selected safety predicate, and assertion result. Device names and rule text are included with their identifiers so that a resident or administrator can inspect the result and identify the rule configuration that should be reviewed.
+UST reporting produces a reviewable report for every detected unexpected state transition. The report contains the source rule, target rule, interaction type, source action, target trigger, condition or action, TCAE evidence, selected safety predicate, and assertion result. Device names and rule text are included with their identifiers so that a resident or administrator can inspect the result and identify the rule configuration that should be reviewed.
 
 % UST 报告为每个检测到的非预期状态转换生成可审查报告。报告包含源规则、目标规则、交互类型、源动作、目标触发器、条件或动作、TCAE 证据、所选安全谓词和断言结果。设备名称和规则文本会与其标识符一并纳入，使住户或管理员能够检查结果，并识别需要审查的规则配置。
 

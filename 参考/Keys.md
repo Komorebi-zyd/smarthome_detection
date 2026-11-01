@@ -20,6 +20,13 @@
 | 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
 
+## A.0 阶段和模块名称的大小写
+
+- 普通正文使用句首式大小写：`static analysis`、`runtime detection`、`rule modeling`、`RIG construction`、`USTG extraction`、`runtime event monitoring`、`assertion verification`、`UST reporting`。即使后接 `module`，也不使用标题式大写。
+- 句首只将首词首字母大写，如 `Runtime detection`、`Static analysis`、`Assertion verification`；RIG、USTG、UST、TCAE 等缩写始终保持大写。
+- section/subsection 标题及架构图模块标签保留标题式大小写，如 `Runtime Detection`；paragraph 标题保持现有句首式大小写，如 `Runtime event monitoring`、`Assertion verification`。
+- 该规则只统一名称大小写，不改变模型、模块含义、图表布局或中文内容。
+
 ## A.1 Confirmed title
 
 `Hybrid Detection of Risk-Relevant Rule Interactions in Smart Homes`
