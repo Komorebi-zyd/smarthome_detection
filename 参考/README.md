@@ -2,6 +2,10 @@
 
 > 本文件是论文重写的持续决策记录。每次讨论、确认的内容、待解决问题、材料位置都应在此更新；未经用户确认，不把“建议”当作论文最终口径。
 
+## USTG 与规则交互的表述约定（2026-11-03）
+
+USTG 指图；具有 direct-action、direct-trigger 等类型的是图中记录的、可能导致非预期状态转换的规则交互。Evaluation 的正文、表头和中文注释必须区分图的规模、规则交互类型及交互数量、忽略方向与类型后去重的规则对数量，不再将交互类型简称为 USTG type。具体规则见 `Keys.md` 的 A.0.2 节。本次未修改实验数字或数据来源。
+
 ## 固定术语连字符约定（2026-11-01）
 
 `smart home`、`physical channel` 和 `device deployment information` 保持无额外连字符的固定写法，包括修饰其他名词的情况。“智能家居系统”写作 `smart home system`，按语境使用复数 `smart home systems`。保留 `safety-sensitive`、交互类型名称中的连字符及 `post-execution`。以上固定术语统一写法，不改中文、公式、类型定义或模型机制。完整规则见 `Keys.md` 的 A.0.1 节。

@@ -20,6 +20,13 @@
 | 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
 
+## A.0.2 USTG 与规则交互的指代
+
+- USTG 是记录可能导致非预期状态转换的规则交互的图，不是交互类型本身。类型属于规则交互，不属于 USTG。
+- 描述类型时使用 `types of rule interactions that may lead to unexpected state transitions`；需要强调图中位置时使用 `types of rule interactions recorded in the USTG`，不要简称为 `USTG types`。
+- 计数时明确对象：`rule interactions retained in the USTG` 是图中记录的交互数量；忽略类型和方向去重后的数量为 `unique rule pairs`。图的规模、交互数量及规则对数量不可混称。
+- USTG extraction / traversal 等写法仍指对图的提取或遍历，无需改名。本次只修正指代，不改变实验数字、计数协议或方法机制。
+
 ## A.0.1 固定术语的连字符
 
 - “智能家居”统一写作 `smart home`（复数 `smart homes`），修饰其他名词时也不加连字符，如 `smart home devices`、`smart home rules`、`smart home deployments`；“智能家居系统”统一写作 `smart home system`（复数 `smart home systems`）。
@@ -96,7 +103,7 @@ The paper must present the following rule-interaction types as a contribution of
 
 - 2,028 个家庭，57,371 条规则；27,789 个提取实体，7,156 个被归档为安全敏感的实体条目。
 - RIG：688,831 个有向类型化交互；USTG：5,670 个有向类型化结果；忽略方向和类型后为 2,785 个唯一规则对。
-- USTG 类型分布：direct-action 4,266；direct-trigger 877；environment-trigger 257；indirect-action 270；合计 5,670。
+- USTG 中记录的、可能导致非预期状态转换的规则交互类型分布：direct-action 4,266；direct-trigger 877；environment-trigger 257；indirect-action 270；合计 5,670。
 - 摘要保留作者选择的简洁表述“识别出 2,785 个存在非预期状态转换的规则对”，不得换回旧数字 2,765。静态统计不声称已在真实家庭动态复现。
 - 该数据使用合成 `whole_home` Zone，没有真实空间真值或完整人工正负标注；不报告 Precision/Recall/F1，不据此宣称验证了真实跨区域可达性。
 - 原始来源：`Large_Scale_Testing/reports/FINAL_REPORT.json` 与 `PAPER_USTG_RULE_PAIR_STATISTICS.json`。

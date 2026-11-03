@@ -18,9 +18,9 @@ The evaluation answers four questions. \textbf{RQ1}: What rule-interaction struc
 
 % 测试平台
 
-\textbf{Testbed~1.} Testbed~1 is a subset of the RuleRecommendation dataset~\cite{wyzelabs2026rulerecommendation}. It contains 2,028 homes and 57,371 rules. Each home has its own rule configuration. The dataset provides triggers and actions but no complete manually labeled set of unexpected state transitions. The analysis uses a synthetic \texttt{whole\_home} zone rather than measured room-level reachability. We use this testbed to measure the size and type distribution of the RIG and USTG, without reporting precision, recall, or F1.
+\textbf{Testbed~1.} Testbed~1 is a subset of the RuleRecommendation dataset~\cite{wyzelabs2026rulerecommendation}. It contains 2,028 homes and 57,371 rules. Each home has its own rule configuration. The dataset provides triggers and actions but no complete manually labeled set of unexpected state transitions. The analysis uses a synthetic \texttt{whole\_home} zone rather than measured room-level reachability. We use this testbed to measure the sizes of the RIG and USTG and the distribution of rule-interaction types recorded in these graphs, without reporting precision, recall, or F1.
 
-% \textbf{测试平台 1。}测试平台 1 是 RuleRecommendation 数据集的一个子集~\cite{wyzelabs2026rulerecommendation}，包含 2,028 个家庭和 57,371 条规则，每个家庭具有各自的规则配置。数据集提供触发器和动作，但没有完整人工标注的非预期状态转换集合。分析使用合成的 \texttt{whole\_home} 区域，而非实测的房间级可达性。我们利用该平台测量 RIG 和 USTG 的规模与类型分布，不报告精确率、召回率或 F1 值。
+% \textbf{测试平台 1。}测试平台 1 是 RuleRecommendation 数据集的一个子集~\cite{wyzelabs2026rulerecommendation}，包含 2,028 个家庭和 57,371 条规则，每个家庭具有各自的规则配置。数据集提供触发器和动作，但没有完整人工标注的非预期状态转换集合。分析使用合成的 \texttt{whole\_home} 区域，而非实测的房间级可达性。我们利用该平台测量 RIG 和 USTG 的规模，并统计图中记录的规则交互类型分布，不报告精确率、召回率或 F1 值。
 
 \textbf{Testbed~2.} Testbed~2 is our Home Assistant testbed. It contains 18 rules, 22 physical entities, one security-mode state, five zones, and five physical channels: temperature, illumination, motion, smoke, and water flow. The safety-sensitive device configuration identifies six safety-sensitive devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
 
@@ -113,9 +113,9 @@ Table~\ref{tab:testbed1-results} summarizes the Testbed~1 result. Static analysi
 % 表~\ref{tab:testbed1-results} 汇总了测试平台 1 的结果。静态分析处理 57,371 条规则并构建 688,831 个类型化 RIG 交互。USTG 提取保留 5,670 个有向类型化结果；忽略类型和方向后，这些结果构成 2,785 个规则对。RIG 与 USTG 的这一差异表明安全敏感设备配置的作用：只有一般交互空间中的一小部分会被选中进入运行时检测。
 
 \begin{table}[t]
-\caption{Static detection on Testbed~1.}
+\caption{Static detection on Testbed~1. Interaction counts retain direction and type; unique rule-pair counts ignore both.}
 
-% 测试平台 1 上的静态检测。
+% 测试平台 1 上的静态检测。规则交互数量保留方向和类型；唯一规则对数量忽略两者。
 
 \label{tab:testbed1-results}
 \centering
@@ -129,8 +129,8 @@ Rules & 57,371\\
 Extracted entities & 27,789\\
 Safety-sensitive entities & 7,156\\
 Typed RIG interactions & 688,831\\
-Directed typed USTG results & 5,670\\
-Type-agnostic rule pairs & 2,785\\
+Rule interactions retained in the USTG & 5,670\\
+Unique rule pairs & 2,785\\
 \midrule
 Direct-action & 4,266\\
 Direct-trigger & 877\\
@@ -160,9 +160,9 @@ Table~\ref{tab:testbed2-results} compares static and runtime detection on Testbe
 
 % 表~\ref{tab:testbed2-results} 比较了测试平台 2 上的静态检测和运行时检测。静态比较使用 11 个唯一规则对，运行时测试使用 11 个预期非预期状态转换。本工作在两种设置下均检测到全部预期案例，且未报告额外结果。IoTMediator 检测到 5 个静态规则对，其 3 个额外静态结果来自未考虑安全上下文或互斥条件的相反写入或状态模式。
 
-Before pair projection, this work emits 12 typed static results and IoTMediator* emits 13 reports. After duplicate types and directions are merged, these become 11 and 12 unique reported pairs, respectively; the Rep. columns use the latter counts.
+Before pair projection, this work identifies 12 typed rule interactions that may lead to unexpected state transitions, and IoTMediator* emits 13 reports. After duplicate types and directions are merged, these become 11 and 12 unique reported pairs, respectively; the Rep. columns use the latter counts.
 
-% 规则对投影前，本工作输出 12 个类型化静态结果，IoTMediator* 输出 13 个报告。合并重复类型和方向后，分别得到 11 个和 12 个唯一报告规则对；Rep. 列采用后一组数量。
+% 规则对投影前，本工作识别出 12 条可能导致非预期状态转换的类型化规则交互，IoTMediator* 输出 13 个报告。合并重复类型和方向后，分别得到 11 个和 12 个唯一报告规则对；Rep. 列采用后一组数量。
 
 IoTMediator* detects nine expected pairs. Channel and Zone information allows it to detect the water-flow, temperature, illumination, and motion paths that IoTMediator misses. It still misses the two cumulative cooling pairs, R10$\rightarrow$R09 and R10$\rightarrow$R15. Both pairs use different devices with effects in the same direction. They require the cumulative-effect form of indirect-action.
 
@@ -320,9 +320,9 @@ TCA-only detects direct state interactions but misses seven physical interaction
 
 % TCA-only 检测直接状态交互，但遗漏 7 个物理交互。TCAE 将召回率从 0.364 提升至 0.818；同时，由于物理通道信息本身描述包括普通效应在内的一般交互，它还报告 17 个额外交互。安全敏感设备配置将 26 个 TCAE 报告缩减为 11 条预期类型化交互。
 
-Assertion verification removes many inactive TCAE interactions at runtime. TCAE+Runtime detects eight of the ten expected transitions and has four false alerts. It misses the robot-motion and cross-zone illumination cases because the corresponding interactions were not selected by its static input. FullMethod uses the safety-sensitive device configuration before runtime detection and detects all ten transitions without a false alert. The result shows that TCAE supplies physical coverage, the safety-sensitive device configuration selects the risk-relevant interaction set, and assertion verification confirms whether an interaction occurs in an execution.
+Assertion verification excludes many inactive rule interactions identified using TCAE during runtime detection. TCAE+Runtime detects eight of the ten expected transitions and has four false alerts. It misses the robot-motion and cross-zone illumination cases because the corresponding interactions were not selected by its static input. FullMethod uses the safety-sensitive device configuration before runtime detection and detects all ten transitions without a false alert. The result shows that TCAE supplies physical coverage, the safety-sensitive device configuration selects the risk-relevant interaction set, and assertion verification confirms whether an interaction occurs in an execution.
 
-% 断言验证在运行时移除许多未激活的 TCAE 交互。TCAE+Runtime 检测到 10 个预期状态转换中的 8 个，并产生 4 个误报。由于其静态输入未选择对应交互，它遗漏机器人运动和跨区域光照强度案例。FullMethod 在运行时检测前使用安全敏感设备配置，在无误报的情况下检测到全部 10 个状态转换。结果表明，TCAE 提供物理覆盖，安全敏感设备配置选择与风险相关的交互集合，断言验证确认交互是否在一次执行中发生。
+% 断言验证在运行时检测中排除许多通过 TCAE 识别、但未被激活的规则交互。TCAE+Runtime 检测到 10 个预期状态转换中的 8 个，并产生 4 个误报。由于其静态输入未选择对应交互，它遗漏机器人运动和跨区域光照强度案例。FullMethod 在运行时检测前使用安全敏感设备配置，在无误报的情况下检测到全部 10 个状态转换。结果表明，TCAE 提供物理覆盖，安全敏感设备配置选择与风险相关的交互集合，断言验证确认交互是否在一次执行中发生。
 
 \subsection{RQ4: Detection Latency}
 
