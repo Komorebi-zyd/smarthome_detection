@@ -143,13 +143,16 @@ The paper must present the following rule-interaction types as a contribution of
 - 已发布 event-operation 日志的464个案例（79正例、385负例）仅用于补充回放；本工作79/0/385/0（TP/FP/TN/FN），不能替代21组主实验，也不能与主实验合成一个指标。
 - 原始来源：`custom_test2/benchmarks/iotmediator_t1_directed_pair_evaluation/directed_pair_evaluation.json` 及 `scripts/run_iotmediator_t1_directed_pair_evaluation.py`；补充日志结果来自 `final_seven_method_results.json`。
 
-### 消融：独立归档，不能套用主比较规模
+### 消融：独立归档与静态重跑（2026-11-04）
 
-- 18条规则、14条独立HA轨迹（10个非预期状态转换、2个负对照、1个灰色轨迹、1个上下文切换）；静态为11条有向类型化交互，不是11个唯一有向规则对。
-- 静态 TP/FP/FN：TCA-only 4/7/7；TCAE 9/17/2；TCAE+Security 11/0/0；TCAE+Runtime 9/17/2；FullMethod 11/0/0。
-- 运行时：TCAE+Runtime 8/4/2；FullMethod 10/0/0。不能写为主比较的11个转换或15条轨迹。
-- 原始 TCAE+Safety 在正文显示为 TCAE+Security，指同一安全敏感设备配置组件，不修改原始归档。
-- 来源：`custom_test/results/PAPER_ABLATION_20260820_18nc_final.json`。
+- `Level` 指最终评分输出：Static 按静态报告计算指标；Runtime 按动态监测报告计算指标。每个设置只列一行，删除 TCAE+Runtime/Static 与 FullMethod/Static 的重复行。
+- 六组设置：TCA-only、TCAE、TCAE+Security 为 Static；TCAE+Runtime、TCA+Security+Runtime、FullMethod 为 Runtime。新增 TCA+Security+Runtime 保留安全敏感设备配置和断言验证，仅移除 TCAE 环境信息。
+- 静态重跑保留原18规则输入与11条有向类型化正例。所有设置先使用一致的相邻交互展开和效应方向检查，再按需筛选安全敏感设备；安全配置不得补建交互。机器人运动和跨区域光照的条件交互在未启用安全配置时也已生成。
+- 新实测 TP/FP/FN：TCA-only 4/3/7（F1=0.444）；TCAE 11/8/0（F1=0.733）；TCAE+Security 11/3/0（F1=0.880）。静态报告数依次为7、19、14；安全配置的结果是完整TCAE结果的子集。
+- 三个安全筛选后未匹配原正例的静态报告为 IA3→MC1/direct-action、MC1→IA3/direct-action、ICA1→MC1/indirect-condition-disable；按原11正例评分为FP，但不据此声称其在其他执行条件下也不可能产生非预期状态转换。
+- 旧14次独立触发测试、10个运行时非预期状态转换的协议保留；本次三组Runtime尚未实测，不沿用旧8/4/2或10/0/0作为修正后结果，不填写理论推测值。
+- 新来源：`custom_test/results/COMPONENT_ABLATION_STATIC_20261104/results.json`；脚本为 `custom_test/scripts/rerun_component_ablation_20261104.py`，该目录保留输入快照、逐条结果和源代码快照。旧 `PAPER_ABLATION_20260820_18nc_final.json` 及动态归档保持不变，仅作历史证据。
+- 原始 TCAE+Safety 在正文显示为 TCAE+Security，指同一安全敏感设备配置组件。静态11条交互与运行时10个状态转换不是同一单位，不能直接比较跨Level的F1证明组件贡献。
 
 ### 指标与性能
 
