@@ -59,11 +59,11 @@ H.~Chi, Q.~Zeng, and X.~Du, ``Detecting and handling iot interaction threats in 
 \bibitem{trimananda2020understanding}
 R.~Trimananda, S.~A.~H. Aqajari, J.~Chuang, B.~Demsky, G.~H. Xu, and S.~Lu, ``Understanding and automatically detecting conflicting interactions between smart home iot applications,'' in \emph{Proceedings of the 28th ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering}, 2020, pp. 1215--1227.
 
-\bibitem{wyzelabs2026rulerecommendation}
-{Wyze Labs}, ``{Wyze Rule Recommendation Dataset},'' \url{https://huggingface.co/datasets/wyzelabs/RuleRecommendation}, 2026, accessed: 2026-08-20. Licensed under CC BY-NC-ND 4.0.
-
 \bibitem{alhanahnah2022iotcom}
 M.~Alhanahnah, C.~Stevens, B.~Chen, Q.~Yan, and H.~Bagheri, ``Iotcom: Dissecting interaction threats in iot systems,'' \emph{IEEE Transactions on Software Engineering}, vol.~49, no.~4, pp. 1523--1539, 2022.
+
+\bibitem{wyzelabs2026rulerecommendation}
+{Wyze Labs}, ``{Wyze Rule Recommendation Dataset},'' \url{https://huggingface.co/datasets/wyzelabs/RuleRecommendation}, 2026, accessed: 2026-08-20. Licensed under CC BY-NC-ND 4.0.
 
 \bibitem{celik2018soteria}
 Z.~B. Celik, P.~McDaniel, and G.~Tan, ``Soteria: Automated iot safety and security analysis,'' in \emph{2018 USENIX annual technical conference (USENIX ATC 18)}, 2018, pp. 147--158.
