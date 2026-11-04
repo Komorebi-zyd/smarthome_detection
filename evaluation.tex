@@ -156,9 +156,9 @@ Direct-action is the most common USTG type, with 4,266 results. These results ar
 
 % 静态和运行时检测
 
-Table~\ref{tab:testbed2-results} compares static and runtime detection on Testbed~2. The static comparison uses 11 unique rule pairs, whereas the runtime test uses 11 expected unexpected state transitions. This work detects all expected cases and reports no additional result in either setting. IoTMediator detects five static pairs. Its three additional static results come from opposed writes or state patterns that do not account for the safety context or mutually exclusive conditions.
+Table~\ref{tab:testbed2-results} compares static and runtime detection results on Testbed~2. The static comparison uses 11 unique rule pairs as its sole reference set, while the runtime test uses 11 predefined unexpected state transition events as its sole reference set. This work detects all expected cases without reporting additional results in either setting. IoTMediator identifies five rule pairs in static detection. Its three additional static results arise from opposing writes or state patterns that do not account for the safety context or mutually exclusive conditions.
 
-% 表~\ref{tab:testbed2-results} 比较了测试平台 2 上的静态检测和运行时检测。静态比较使用 11 个唯一规则对，运行时测试使用 11 个预期非预期状态转换。本工作在两种设置下均检测到全部预期案例，且未报告额外结果。IoTMediator 检测到 5 个静态规则对，其 3 个额外静态结果来自未考虑安全上下文或互斥条件的相反写入或状态模式。
+% 表~\ref{tab:testbed2-results} 比较了测试平台 2 上的静态检测和运行时检测结果。静态比较使用 11 个唯一规则对作为唯一基准，运行时测试使用 11 个预期非预期状态转换事件作为唯一基准。本工作在两种设置下均检测到全部预期案例，且未报告额外结果。IoTMediator 检测到 5 个静态规则交互对，其 3 个额外静态结果来自未考虑安全上下文或互斥条件的相反写入或状态模式。
 
 Before pair projection, this work identifies 12 typed rule interactions that may lead to unexpected state transitions, and IoTMediator* emits 13 reports. After duplicate types and directions are merged, these become 11 and 12 unique reported pairs, respectively; the Rep. columns use the latter counts.
 
@@ -231,9 +231,9 @@ The difference between static and runtime results is visible in the false alerts
 
 % 静态和运行时检测
 
-Table~\ref{tab:testbed3-results} compares static reference-set agreement and runtime scenario-replay coverage on the 21 selected directed rule pairs. This work and IoTMediator* cover all 21 pairs in both settings. IoTMediator detects 13 pairs and misses eight pairs that require environmental effects. IoTGuard detects 12 pairs through G3, G4, and R24. Its other published policies are either satisfied or N/A for T1.
+Table~\ref{tab:testbed3-results} compares static and runtime detection results for the 21 selected directed rule pairs in Testbed~3. This work and IoTMediator* cover all 21 pairs in both settings. IoTMediator detects 13 pairs and misses eight pairs that require effects on physical channels. IoTGuard detects 12 pairs through G3, G4, and R24. Its other published policies are either satisfied or N/A for T1.
 
-% 表~\ref{tab:testbed3-results} 比较了七种方法在 21 个选定有向规则对上的静态参考集合一致性和运行时场景回放覆盖率。本工作和 IoTMediator* 在两种设置下均覆盖全部 21 个规则对。IoTMediator 检测到 13 个规则对，遗漏 8 个需要环境效应的规则对。IoTGuard 通过 G3、G4 和 R24 检测到 12 个规则对；其余已发布策略对于 T1 均为满足或 N/A。
+% 表~\ref{tab:testbed3-results} 比较了测试平台 3 中 21 个选定有向规则对的静态和运行时检测结果。本工作和 IoTMediator* 在两种设置下均覆盖全部 21 个规则对。IoTMediator 检测到 13 个规则对，遗漏 8 个需要通过物理通道产生影响的规则对。IoTGuard 通过 G3、G4 和 R24 检测到 12 个规则对；其余已发布策略对于 T1 均为满足或 N/A。
 
 
 
@@ -241,21 +241,21 @@ IoTCom detects nine expected pairs. It covers action-trigger, action-condition, 
 
 % IoTCom 检测到 9 个预期规则对，覆盖动作--触发器、动作--条件、相反动作、重复动作和共享通道案例。其 4 个额外结果使用相反方向，或使用位于选定 21 个方向之外的共享通道关系。IoTCheck 检测到 9 个写入冲突规则对。DIAC 检测到 10 个预期规则对并报告 14 个额外控制关系；额外 DIAC 关系包括反向控制和共享能力上的弱冲突。
 
-We execute the 21 directed pairs independently. The tests include action races, later opposed actions, condition bypass, condition enabling and disabling, and chained execution through device states or physical channels. All 21 expected unexpected state transitions occur in the test executions.
+For each of the 21 selected directed rule pairs, we manually construct a trigger sequence and use it to trigger the corresponding rule interaction in a Python rule and device-state simulator. The tests cover action races, later opposing actions, condition bypass, condition enabling and disabling, and chained execution through device states or physical channels. All 21 expected unexpected state transitions occur in these tests. A method is counted as covering a test when the expected transition occurs and the selected rule pair is present in its static detection results. This procedure checks the static results against the triggered state transitions; it does not deploy each method's native runtime detector.
 
-% 我们独立执行 21 个有向规则对。测试包括动作竞争、后续相反动作、条件绕过、条件允许和禁用，以及通过设备状态或物理通道进行的链式执行。全部 21 个预期非预期状态转换均在测试执行中发生。
+% 对于 21 个选定有向规则对，我们分别手动构造触发事件序列，并在 Python 规则和设备状态模拟器中触发相应的规则交互。测试覆盖动作竞争、后续相反动作、条件绕过、条件允许和禁用，以及通过设备状态或物理通道进行的链式执行。全部 21 个预期非预期状态转换均在这些测试中发生。当预期状态转换发生，且选定规则对出现在某方法的静态检测结果中时，记为该方法覆盖这一测试。该过程将静态检测结果与触发的状态转换进行对照验证，并不部署各方法的原生运行时检测器。
 
 \begin{table*}[t]
-\caption{Static reference comparison and runtime scenario replay on Testbed~3. Both use the same 21 selected directed rule pairs; each pair has one independently constructed replay sequence.}
+\caption{Static and runtime detection results on Testbed~3. Both use the same 21 selected directed rule pairs. Runtime tests trigger each rule interaction independently in the simulator; coverage is the fraction of these tests covered by the corresponding static detection results.}
 
-% 测试平台 3 上的静态参考集合比较和运行时场景回放。两者使用相同的 21 个选定有向规则对，每个规则对对应一次独立构建的回放序列。
+% 测试平台 3 上的静态和运行时检测结果。两者使用相同的 21 个选定有向规则对。运行时测试在模拟器中分别触发每个规则交互；覆盖率表示相应静态检测结果覆盖的测试数量占全部测试的比例。
 
 \label{tab:testbed3-results}
 \centering
 \small
 \begin{tabular}{lrrrrrrr|rrr}
 \toprule
-& \multicolumn{7}{c|}{\textbf{Static detection}} & \multicolumn{3}{c}{\textbf{Runtime scenario replay}}\\
+& \multicolumn{7}{c|}{\textbf{Static detection}} & \multicolumn{3}{c}{\textbf{Runtime detection}}\\
 \cmidrule(lr){2-8}\cmidrule(l){9-11}
 \textbf{Method} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Covered} & \textbf{Missed} & \textbf{Coverage}\\
 \midrule
@@ -270,16 +270,14 @@ DIAC & 24 & 10 & 14 & 11 & 0.417 & 0.476 & 0.444 & 10 & 11 & 0.476\\
 \end{tabular}
 \end{table*}
 
-% 表中左侧为静态报告数、TP、FP、FN、精确率、召回率和 F1，右侧为独立场景回放的覆盖数、遗漏数和覆盖率。
+% 表中左侧为静态报告数、TP、FP、FN、精确率、召回率和 F1，右侧为分别触发规则交互后验证覆盖的非预期状态转换数量、遗漏数量和覆盖率。
 
 
-In the scenario replay, this work and IoTMediator* cover all 21 unexpected state transitions because all selected pairs are present in their reference-mapped result sets. IoTMediator covers 13 scenarios. IoTGuard, IoTCom, IoTCheck, and DIAC cover 12, 9, 9, and 10 scenarios, respectively, under the static-pair membership criterion described above.
+In the runtime tests, this work and IoTMediator* cover all 21 triggered unexpected state transitions. IoTMediator covers 13, while IoTGuard, IoTCom, IoTCheck, and DIAC cover 12, 9, 9, and 10, respectively. These counts are obtained by checking each method's static detection results against the rule interaction and unexpected state transition triggered in each test.
 
-% 在场景回放中，本工作和 IoTMediator* 覆盖全部 21 个非预期状态转换，因为全部选定规则对均包含在其参考集合映射结果中。IoTMediator 覆盖 13 个场景；在上述静态规则对成员判据下，IoTGuard、IoTCom、IoTCheck 和 DIAC 分别覆盖 12、9、9 和 10 个场景。
+% 在运行时测试中，本工作和 IoTMediator* 覆盖全部 21 个已触发的非预期状态转换。IoTMediator 覆盖 13 个，IoTGuard、IoTCom、IoTCheck 和 DIAC 分别覆盖 12、9、9 和 10 个。上述数量通过将各方法的静态检测结果与每项测试中触发的规则交互及非预期状态转换进行对照验证获得。
 
-The released event-operation logs provide supplementary replay tests: 464 cases in seven CAI groups, including 79 positive and 385 negative cases. This work detects all 79 positive cases and reports no false alert on the 385 negative cases; none of the seven methods reports a false alert on these negative cases. The supplementary case-level results remain separate from Table~\ref{tab:testbed3-results}, whose runtime columns report coverage of the 21 independent scenarios.
 
-% 发布的事件--操作日志提供补充回放测试：7 个 CAI 组中共 464 个案例，包括 79 个正例和 385 个负例。本工作检测到全部 79 个正例，且未在 385 个负例上产生误报；七种方法均未在这些负例上报告误报。补充案例级结果与表~\ref{tab:testbed3-results} 分开，该表的运行时列报告 21 个独立场景的覆盖率。
 
 \subsection{RQ3: Component Ablation}
 
@@ -287,14 +285,14 @@ The released event-operation logs provide supplementary replay tests: 464 cases 
 
 \label{sec:ablation}
 
-We evaluate five settings using a separate 18-rule Home Assistant ablation archive. It contains 11 expected directed typed interactions and 14 isolated traces: 10 unexpected-state-transition traces, two negative controls, one temperature-boundary trace, and one context-switch control. These counts differ from the seven-method main comparison. TCA-only uses device-state information. TCAE adds Zone, physical channel, and effect direction. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime applies assertion verification without that configuration. FullMethod uses all three components.
+We evaluate five settings using a separate 18-rule Home Assistant configuration. The static test contains 11 expected directed typed rule interactions. For runtime evaluation, we conduct 14 independent tests: ten manually trigger unexpected state transitions, while the other four examine two negative-control cases, a temperature-boundary case, and a context-switch case. These counts differ from the seven-method main comparison. TCA-only uses device-state information. TCAE adds Zone, physical channel, and effect direction. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime applies assertion verification without that configuration. FullMethod uses all three components.
 
-% 我们使用独立的 18 规则 Home Assistant 消融归档评估五种设置。该归档包含 11 条预期有向类型化交互和 14 条独立轨迹：10 条非预期状态转换轨迹、两条负对照、一条温度边界轨迹和一条上下文切换对照。这一规模不同于七种方法的主比较。TCA-only 使用设备状态信息；TCAE 增加区域、物理通道和效应方向；TCAE+Security 增加安全敏感设备配置；TCAE+Runtime 在不使用该配置时应用断言验证；FullMethod 使用全部三个组件。
+% 我们使用独立的 18 规则 Home Assistant 配置评估五种设置。静态测试包含 11 条预期有向类型化规则交互。运行时评估分别进行 14 次独立测试：其中 10 次手动触发非预期状态转换，其余四次检查两种负对照情况、温度边界情况和上下文切换情况。这一规模不同于七种方法的主比较。TCA-only 使用设备状态信息；TCAE 增加区域、物理通道和效应方向；TCAE+Security 增加安全敏感设备配置；TCAE+Runtime 在不使用该配置时应用断言验证；FullMethod 使用全部三个组件。
 
 \begin{table*}[t]
-\caption{Component ablation on the separate 18-rule archive. Static results use 11 directed typed interactions; runtime results use 10 unexpected state transitions over 14 traces.}
+\caption{Component ablation using the separate 18-rule configuration. Static results use 11 directed typed rule interactions; runtime evaluation includes 14 independent tests, ten of which manually trigger unexpected state transitions.}
 
-% 独立 18 规则归档上的组件消融。静态结果使用 11 条有向类型化交互；运行时结果使用 14 条轨迹中的 10 个非预期状态转换。
+% 独立 18 规则配置上的组件消融。静态结果使用 11 条有向类型化规则交互；运行时评估包括 14 次独立测试，其中 10 次手动触发非预期状态转换。
 
 \label{tab:ablation}
 \centering
@@ -330,9 +328,9 @@ Assertion verification excludes many inactive rule interactions identified using
 
 \label{sec:performance}
 
-We measure this work using separate performance archives. The static test uses a 16-rule Home Assistant configuration and repeats the complete analysis seven times. The measured path includes subprocess invocation, parsing, rule modeling, RIG construction, USTG extraction, and static-result output. The median is 709.586~ms, the mean is 712.559~ms, and the P95 is 802.614~ms. These measurements do not use the 18-rule main-comparison configuration.
+We measure static analysis and runtime detection separately. The static test uses a 16-rule Home Assistant configuration and repeats the complete analysis seven times. The measured path includes subprocess invocation, parsing, rule modeling, RIG construction, USTG extraction, and static-result output. The median is 709.586~ms, the mean is 712.559~ms, and the P95 is 802.614~ms. These measurements do not use the 18-rule main-comparison configuration.
 
-% 我们使用独立性能归档测量本工作。静态测试使用包含 16 条规则的 Home Assistant 配置，并将完整分析重复 7 次。测量路径包括子进程调用、解析、规则建模、RIG 构建、USTG 提取和静态结果输出。中位数为 709.586~ms，均值为 712.559~ms，P95 为 802.614~ms。这些测量不使用主比较的 18 规则配置。
+% 我们分别测量静态分析和运行时检测。静态测试使用包含 16 条规则的 Home Assistant 配置，并将完整分析重复 7 次。测量路径包括子进程调用、解析、规则建模、RIG 构建、USTG 提取和静态结果输出。中位数为 709.586~ms，均值为 712.559~ms，P95 为 802.614~ms。这些测量不使用主比较的 18 规则配置。
 
 Runtime detection uses 52 Home Assistant rule events from 12 execution scenarios. Measurement starts when the detection server receives a rule event and ends when runtime detection finishes. The median is 2.168~ms, the mean is 2.785~ms, the P95 is 5.866~ms, and the maximum is 10.072~ms. The measurement excludes pre-server event transport, device communication, and rule-action execution, and is not end-to-end Home Assistant latency.
 
@@ -348,6 +346,6 @@ Runtime detection uses 52 Home Assistant rule events from 12 execution scenarios
     \label{fig:runtime-performance}
 \end{figure}
 
-Figure~\ref{fig:runtime-performance} shows the runtime stages. Context retrieval and USTG traversal have the largest P95 values among the individual stages. The complete server-side detection path remains below 6~ms at P95. These measurements characterize the server-side detection path for the archived rule events.
+Figure~\ref{fig:runtime-performance} shows the runtime stages. Context retrieval and USTG traversal have the largest P95 values among the individual stages. The complete server-side detection path remains below 6~ms at P95. These measurements characterize the server-side detection path for the rule events measured in these tests.
 
-% 图~\ref{fig:runtime-performance} 展示了运行时阶段。上下文检索和 USTG 遍历在各个阶段中具有最大的 P95 值。完整的服务器端检测路径在 P95 下仍低于 6~ms。这些测量反映了归档规则事件对应的服务器端检测路径。
+% 图~\ref{fig:runtime-performance} 展示了运行时阶段。上下文检索和 USTG 遍历在各个阶段中具有最大的 P95 值。完整的服务器端检测路径在 P95 下仍低于 6~ms。这些测量反映了本次测量的规则事件对应的服务器端检测路径。
