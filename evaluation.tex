@@ -257,18 +257,18 @@ For each of the 21 selected directed rule pairs, we construct a sequence of trig
 
 \label{sec:ablation}
 
-We use a separate 18-rule Home Assistant configuration to define six settings. TCA-only uses rule and device-state information. TCAE additionally considers zones, physical channels, and effect directions. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime adds runtime detection without that configuration. TCA+Security+Runtime retains the safety-sensitive device configuration and runtime detection but removes the environmental information introduced by TCAE. FullMethod uses all three components. All settings use the same interaction construction procedure before applying their respective component switches.
+We use a separate 18-rule Home Assistant configuration to define six settings. TCA-only uses rule and device-state information. TCAE additionally considers zones, physical channels, and effect directions. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime adds runtime detection without that configuration. TCA+Security+Runtime retains the safety-sensitive device configuration and runtime detection but removes the zone, physical channel, and effect-direction information introduced by TCAE. FullMethod uses all three components. All settings use the same interaction construction procedure before applying their respective component switches.
 
-% 我们使用独立的 18 规则 Home Assistant 配置设置六组对照。TCA-only 使用规则与设备状态信息。TCAE 在此基础上增加对区域、物理通道和效应方向的考量。TCAE+Security 增加安全敏感设备配置。TCAE+Runtime 不使用该配置，并增加运行时检测。TCA+Security+Runtime 保留安全敏感设备配置和运行时检测，但移除 TCAE 引入的环境信息。FullMethod 使用全部三个组件。所有设置使用相同的交互构建过程，再分别应用各自的组件开关。
+% 我们使用独立的 18 规则 Home Assistant 配置设置六组对照。TCA-only 使用规则与设备状态信息。TCAE 在此基础上增加对区域、物理通道和效应方向的考量。TCAE+Security 增加安全敏感设备配置。TCAE+Runtime 不使用该配置，并增加运行时检测。TCA+Security+Runtime 保留安全敏感设备配置和运行时检测，但移除 TCAE 引入的区域、物理通道和效应方向信息。FullMethod 使用全部三个组件。所有设置使用相同的交互构建过程，再分别应用各自的组件开关。
 
-The Level column in Table~\ref{tab:ablation} specifies which output is scored as the final result. Static settings are scored using their static detection reports against the same 11 directed typed rule interactions. Runtime settings are to be scored using the final monitoring reports from the original 14 trigger tests, which contain ten distinct unexpected state transitions. Only the three static settings have been rerun; the runtime entries remain pending and do not reuse the earlier measurements.
+The Level column in Table~\ref{tab:ablation} specifies which output is scored as the final result. Static settings use their final static detection reports and 13 expected directed typed rule interactions. Runtime settings use their final monitoring reports from 15 independent trigger tests involving 11 distinct unexpected state transitions. In these tests, we set virtual sensor states and time values in the isolated Home Assistant testbed to trigger the corresponding rule interactions. All runtime settings use the same trigger operations.
 
-% 表~\ref{tab:ablation} 的 Level 列指定将哪个阶段的输出作为最终结果评分。Static 设置将静态检测报告与相同的 11 条有向类型化规则交互对照计算指标。Runtime 设置将使用原有 14 次触发测试中的最终动态监测报告评分，其中包含 10 个不同的非预期状态转换。目前仅完成三组静态设置的重新执行；运行时结果仍待测试，不复用此前的测量值。
+% 表~\ref{tab:ablation} 的 Level 列指定将哪个阶段的输出作为最终结果评分。Static 设置使用最终静态检测报告，并以 13 条预期有向类型化规则交互为基准。Runtime 设置使用 15 次独立触发测试中的最终动态监测报告，其中包含 11 个不同的非预期状态转换。测试时，我们在隔离的 Home Assistant 测试平台中设置虚拟传感器状态和时间，触发相应的规则交互。所有运行时设置使用相同的触发操作。
 
 \begin{table*}[t]
-\caption{Component ablation using the separate 18-rule configuration. Level indicates the final output used for scoring. Static results are newly measured against 11 directed typed rule interactions; dashes denote runtime tests not yet completed.}
+\caption{Component ablation on the 18-rule configuration. Level identifies the final output used for scoring. Static results count 13 directed typed rule interactions; runtime results count 11 distinct unexpected state transitions across 15 trigger tests per setting.}
 
-% 独立 18 规则配置上的组件消融。Level 表示用于评分的最终输出阶段。静态结果为针对 11 条有向类型化规则交互重新执行得到的结果；横线表示运行时测试尚未完成。
+% 18 规则配置上的组件消融。Level 指明用于评分的最终输出阶段。静态结果以 13 条有向类型化规则交互为基准；运行时结果统计每组 15 次触发测试中的 11 个不同非预期状态转换。
 
 \label{tab:ablation}
 \centering
@@ -277,24 +277,28 @@ The Level column in Table~\ref{tab:ablation} specifies which output is scored as
 \toprule
 \textbf{Setting} & \textbf{Level} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
 \midrule
-TCA-only & Static & 4 & 3 & 7 & 0.571 & 0.364 & 0.444\\
-TCAE & Static & 11 & 8 & 0 & 0.579 & 1.000 & 0.733\\
-TCAE+Security & Static & 11 & 3 & 0 & 0.786 & 1.000 & 0.880\\
+TCA-only & Static & 5 & 2 & 8 & 0.714 & 0.385 & 0.500\\
+TCAE & Static & 13 & 6 & 0 & 0.684 & 1.000 & 0.813\\
+TCAE+Security & Static & 13 & 1 & 0 & 0.929 & 1.000 & 0.963\\
 \midrule
-TCAE+Runtime & Runtime & --- & --- & --- & --- & --- & ---\\
-TCA+Security+Runtime & Runtime & --- & --- & --- & --- & --- & ---\\
-FullMethod & Runtime & --- & --- & --- & --- & --- & ---\\
+TCAE+Runtime & Runtime & 11 & 2 & 0 & 0.846 & 1.000 & 0.917\\
+TCA+Security+Runtime & Runtime & 5 & 0 & 6 & 1.000 & 0.455 & 0.625\\
+FullMethod & Runtime & 11 & 1 & 0 & 0.917 & 1.000 & 0.957\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-TCA-only detects four expected interactions and misses seven interactions mediated by physical channels. TCAE detects all 11 expected interactions, including the robot-motion and cross-zone illumination cases, increasing recall from 0.364 to 1.000. It produces 19 reports, of which eight are false positives under the retained static reference. Adding the safety-sensitive device configuration reduces the reports from 19 to 14 and the false positives from eight to three without changing the 11 true positives. F1 increases from 0.733 to 0.880.
+TCA-only detects five expected interactions but misses eight interactions mediated by physical channels. TCAE detects all 13 expected interactions and produces six false positives. Adding the safety-sensitive device configuration reduces the reports from 19 to 14 and the false positives from six to one without removing any expected interaction. The remaining static false positive concerns a window-opening rule followed by a window-closing rule; this sequence restores the expected closed state rather than causing an unexpected state transition.
 
-% TCA-only 检测到四条预期交互，遗漏七条通过物理通道产生的交互。TCAE 检测到全部 11 条预期交互，包括机器人运动和跨区域光照案例，将召回率从 0.364 提升至 1.000。它产生 19 个报告，其中八个按保留的静态正例基准被计为误报。增加安全敏感设备配置后，报告数从 19 减少到 14，误报数从八个减少到三个，而 11 个真正例保持不变。F1 从 0.733 提升至 0.880。
+% TCA-only 检测到五条预期交互，但遗漏八条通过物理通道产生的交互。TCAE 检测到全部 13 条预期交互，并产生六个误报。增加安全敏感设备配置后，报告数从 19 减少到 14，误报从六个减少到一个，同时没有遗漏预期交互。剩余静态误报涉及开窗规则执行后再执行关窗规则；这一过程恢复了预期关闭状态，而非造成非预期状态转换。
 
-The three remaining static false positives concern opening and closing the same window, and robot motion disabling the condition for closing that window. They are not among the 11 retained reference interactions. Static analysis identifies these possible interactions but does not establish that an unexpected state transition occurs during a particular execution. Their behavior, and the contribution of assertion verification, require the pending runtime tests; the static results alone do not quantify that contribution.
+TCAE+Runtime detects all 11 unexpected state transitions and produces two false positives. TCA+Security+Runtime detects five and misses six because it lacks the physical channel information needed to identify those interactions. FullMethod detects all 11 transitions and produces one false positive. In the robot-motion test, motion caused by the robot both enables window opening and prevents the window-closing condition from being satisfied. Since the expected state is closed but the window ends up open, both reports describe the same unexpected state transition and are counted once, not as a false positive or as two transitions.
 
-% 剩余三个静态误报涉及打开与关闭同一窗户，以及机器人运动使关窗条件失效，它们不属于保留的 11 条静态基准交互。静态分析识别这些可能的交互，但不能据此确认某次执行中发生了非预期状态转换。这些交互的实际表现及断言验证的作用仍需通过后续运行时测试检查，不能仅用静态结果量化运行时验证的贡献。
+% TCAE+Runtime 检测到全部 11 个非预期状态转换，并产生两个误报。TCA+Security+Runtime 检测到五个、遗漏六个，因为它缺少识别这些交互所需的物理通道信息。FullMethod 检测到全部 11 个非预期状态转换，并产生一个误报。在机器人运动测试中，机器人造成的运动信号既允许开窗，又使关窗条件无法成立。由于预期状态为关闭，而窗户最终开启，这两个报告描述的是同一个非预期状态转换，只计一次，不能将其中一个计为误报，也不能计为两个转换。
+
+The remaining runtime false positive occurs in the window-reopening test. The window opens while the air conditioner is on, but the measured temperature remains at 27.1$^{\circ}$C and does not reach the unsafe cooling threshold defined for that test. The detector nevertheless reports cumulative cooling. TCAE+Runtime also reports ordinary porch-light energy-saving behavior. These results show that physical channel information supports detection coverage and the safety-sensitive device configuration excludes ordinary interactions, while the current runtime assertions can still report a physical interaction before the unsafe state is observed. Static and runtime F1 values use different counting units and are not directly compared to quantify the contribution of runtime verification.
+
+% 剩余运行时误报发生在关窗后重开测试中：空调开启时窗户被打开，但实测温度保持在 27.1$^{\circ}$C，没有达到该测试定义的不安全制冷阈值，检测器仍报告了累积制冷。TCAE+Runtime 还将普通门廊照明节能行为报告为问题。这些结果表明，物理通道信息支持检测覆盖，安全敏感设备配置用于排除普通交互，但当前运行时断言仍可能在尚未观测到不安全状态时报告物理交互。静态和运行时 F1 使用不同的计数单位，不能直接比较二者来量化运行时验证的贡献。
 
 \subsection{RQ4: Detection Latency}
 

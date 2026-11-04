@@ -25,7 +25,7 @@
 - 描述动态实验时直接说明触发事件、规则执行、条件变化、设备状态和检测结果，不将“轨迹”或“回放”作为默认实验名称。中文优先写“手动触发相应规则交互”“分别进行独立测试”，英文根据实际过程使用 `manually trigger the corresponding rule interaction` 或 `independent tests`。
 - 表述习惯不改变实验方式：Testbed3 现有结果来自人工构造触发事件后在 Python 规则和设备状态模拟器中执行；覆盖判据仍为状态转换发生且对应规则对属于相应方法静态结果集。不得仅通过将 replay 改成手动触发，就宣称原生检测器已部署或真实设备实验已完成。
 - 本次按作者要求删除 Evaluation 中 464 个发布日志案例的补充验证中英文段落；原始实验材料保留，不修改其数据。
-- 消融仍区分14次独立测试和其中10个非预期状态转换；性能仍区分12个执行场景与52个规则事件。不得因措辞统一而更改计数单位。
+- 消融按最新核验区分每组15次独立测试、13条类型化静态交互和11个运行时非预期状态转换；性能仍区分12个执行场景与52个规则事件。原14次/10转换只作为历史记录。
 
 ## A.0.2 USTG 与规则交互的指代
 
@@ -143,16 +143,17 @@ The paper must present the following rule-interaction types as a contribution of
 - 已发布 event-operation 日志的464个案例（79正例、385负例）仅用于补充回放；本工作79/0/385/0（TP/FP/TN/FN），不能替代21组主实验，也不能与主实验合成一个指标。
 - 原始来源：`custom_test2/benchmarks/iotmediator_t1_directed_pair_evaluation/directed_pair_evaluation.json` 及 `scripts/run_iotmediator_t1_directed_pair_evaluation.py`；补充日志结果来自 `final_seven_method_results.json`。
 
-### 消融：独立归档与静态重跑（2026-11-04）
+### 消融：六组实测及关窗标注核验（2026-11-04）
 
-- `Level` 指最终评分输出：Static 按静态报告计算指标；Runtime 按动态监测报告计算指标。每个设置只列一行，删除 TCAE+Runtime/Static 与 FullMethod/Static 的重复行。
-- 六组设置：TCA-only、TCAE、TCAE+Security 为 Static；TCAE+Runtime、TCA+Security+Runtime、FullMethod 为 Runtime。新增 TCA+Security+Runtime 保留安全敏感设备配置和断言验证，仅移除 TCAE 环境信息。
-- 静态重跑保留原18规则输入与11条有向类型化正例。所有设置先使用一致的相邻交互展开和效应方向检查，再按需筛选安全敏感设备；安全配置不得补建交互。机器人运动和跨区域光照的条件交互在未启用安全配置时也已生成。
-- 新实测 TP/FP/FN：TCA-only 4/3/7（F1=0.444）；TCAE 11/8/0（F1=0.733）；TCAE+Security 11/3/0（F1=0.880）。静态报告数依次为7、19、14；安全配置的结果是完整TCAE结果的子集。
-- 三个安全筛选后未匹配原正例的静态报告为 IA3→MC1/direct-action、MC1→IA3/direct-action、ICA1→MC1/indirect-condition-disable；按原11正例评分为FP，但不据此声称其在其他执行条件下也不可能产生非预期状态转换。
-- 旧14次独立触发测试、10个运行时非预期状态转换的协议保留；本次三组Runtime尚未实测，不沿用旧8/4/2或10/0/0作为修正后结果，不填写理论推测值。
-- 新来源：`custom_test/results/COMPONENT_ABLATION_STATIC_20261104/results.json`；脚本为 `custom_test/scripts/rerun_component_ablation_20261104.py`，该目录保留输入快照、逐条结果和源代码快照。旧 `PAPER_ABLATION_20260820_18nc_final.json` 及动态归档保持不变，仅作历史证据。
-- 原始 TCAE+Safety 在正文显示为 TCAE+Security，指同一安全敏感设备配置组件。静态11条交互与运行时10个状态转换不是同一单位，不能直接比较跨Level的F1证明组件贡献。
+- `Level` 指最终评分输出：Static 按静态检测报告计算指标；Runtime 按最终动态监测报告计算指标。每个设置只列一行，不重复列出Runtime设置的静态中间结果。
+- 六组设置：TCA-only、TCAE、TCAE+Security 为 Static；TCAE+Runtime、TCA+Security+Runtime、FullMethod 为 Runtime。TCA+Security+Runtime仅移除TCAE的区域、物理通道及效应方向信息，保留安全敏感设备配置与断言验证。
+- 所有设置先采用一致的交互展开和方向检查，再按组件开关筛选。安全配置不能补建交互；TCAE已能生成机器人条件允许、机器人条件禁用和跨区域光照条件禁用交互。
+- 作者确认消融动态集合与主比较一致包含11个不同非预期状态转换，增加MC1→IA3关窗后高温重开测试。每组15次独立触发，三组共45次真实隔离HA执行（42次原过程+3次新增过程）；不使用模拟或旧指标替代。
+- 作者指出ICA1→MC1不应为误报。核验安全配置要求窗户关闭、机器人运动使MC1条件失败，且同一次ICA2开窗，最终窗户开启。静态新增ICA1→MC1/indirect-condition-disable正例；与ICA1→ICA2对应同一个I06，动态不重复计数。静态共13条类型化正例，动态仍11个转换。标注修正单独留痕，原日志incident_id不覆盖。
+- 当前静态TP/FP/FN：TCA-only 5/2/8（F1=0.500）；TCAE 13/6/0（F1=0.813）；TCAE+Security 13/1/0（F1=0.963）。报告数仍为7、19、14，真值修正不代表检测器本身的提升。
+- 当前动态TP/FP/FN：TCAE+Runtime 11/2/0（F1=0.917）；TCA+Security+Runtime 5/0/6（F1=0.625）；FullMethod 11/1/0（F1=0.957）。剩余FullMethod误报来自关窗重开测试中的累积制冷报告；最终温度为27.1°C，未达到该正例规定的过度制冷状态。普通门廊节能控制是TCAE+Runtime的另一误报。
+- 统一结果：`custom_test/results/COMPONENT_ABLATION_UNIFIED_20261104/results.json`。原实测目录为`COMPONENT_ABLATION_RUNTIME_20261104_retry1`及`COMPONENT_ABLATION_WINDOW_SUPPLEMENT_20261104`；每次日志及哈希、标注修正和代码快照均保留。首轮连接失败目录不参与计分。未修改.env、HA自动化配置或真实设备。
+- 原11条静态/10个转换的结果、扩为12条静态的中间基准及旧归档仅作追溯。13条静态正例与11个动态转换单位不同，不用跨Level的F1差值单独证明组件贡献。七方法主比较仍为原单独归档，未重跑各基线，不能把消融新结果直接替换到主比较表。
 
 ### 指标与性能
 
