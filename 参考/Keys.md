@@ -20,6 +20,19 @@
 | 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
 
+## A.0.4 统一有向规则对评估口径（2026-11-04，优先于下方旧表）
+
+- Testbed2、Testbed3及消融统一以有向规则对`(A,B)`为评分单位；A→B与B→A不同。同方向的不同交互类型、重复报告、跨测试重复均合并一次。静态和动态必须使用同一正例集合，不再以13条类型化静态交互和11个动态转换分别评分。
+- 保留原本有方向的动作→触发、条件允许和条件禁用。原本无方向的动作冲突、重复/共同控制或状态互斥报告，按作者确认展开A→B及B→A，随后按有向对去重。不得根据正例选择方向；不能把保存字段的排列误当成方法给出的方向。
+- 标准正例按安全结果判定，不随预测双向自动扩张：两个方向都危险时都纳入；如IA3→MC1恢复关窗安全状态则排除，MC1→IA3破坏预期关闭则纳入。机器人ICA1→ICA2与ICA1→MC1是两个不同有向规则对，不能因为属于同一窗户状态转换而合并。
+- Testbed2由已确认正例及危险反向构成15个有向正例；Testbed3以IoTMediator发布25条CAI记录为标准，9条无方向动作冲突双向展开并与其余类型去重后为30个有向正例。不再只取21个无向组的首个方向。
+- 本方案必须以安全敏感设备配置判断执行顺序：阻断保护动作和允许不安全动作保留；恢复预期安全状态的反向过程排除。此前辅助实现仅按设备敏感性筛选和反向匹配，不完全等价于此定义，旧消融数字不作为新口径的最终测量。
+- 新统计路径：`custom_test2/benchmarks/directed_shared_oracle_20261104/results.json`，含独立标准集合、逐条预测、双向展开依据、TP/FP/FN集合、原始触发、哈希与代码快照。Testbed3本方案/IoTMediator*独立映射报告32对，命中30，2对未匹配，不再使用`set(expected)`构造预测。
+- 新静态表是输出重算/映射，其中Testbed2本方案安全方向门为本次重建逻辑，需正式检测入口复测；Testbed2 IoTGuard只有策略到规则对的后果映射，没有独立静态规则对输出。
+- 动态重算当前仅为“统一外部激活判据对已有触发记录的映射验证”：Testbed2复用15项HA实测输入，Testbed3复用21项Python规则/状态执行输入；不是七种原生动态检测器重跑，不能把对称展开后的全覆盖解释为每个反向都被独立执行过。未观察顺序清单保留。
+- Testbed2 IoTGuard原两条对照策略告警另列保留，一条缺少先行规则执行、一条仅单规则安防模式动作，不能借双向展开补造第二条规则。其部分规则对映射FP=0不代表完整原始告警FP=0。
+- 下方Testbed2/3及消融旧数值表仅作为历史追溯；在新动态检测证据完整前，不自动将外部映射数值写成论文原生运行时实测结果。TP/FP/FN按集合交/差计算，不人为追求FullMethod满分。
+
 ## A.0.3 动态评估的触发过程表述
 
 - 描述动态实验时直接说明触发事件、规则执行、条件变化、设备状态和检测结果，不将“轨迹”或“回放”作为默认实验名称。中文优先写“手动触发相应规则交互”“分别进行独立测试”，英文根据实际过程使用 `manually trigger the corresponding rule interaction` 或 `independent tests`。
@@ -83,8 +96,8 @@ The paper must present the following rule-interaction types as a contribution of
 4. **direct-condition-disable**: a source action directly makes a target condition unsatisfied.
 5. **indirect-condition-allow**: a source environmental effect makes a target condition satisfiable.
 6. **indirect-condition-disable**: a source environmental effect makes a target condition unsatisfied.
-7. **direct-action**: two rules write opposed states to the same safety-sensitive device; storage may preserve direction, but detection/incident scoring is direction-neutral.
-8. **indirect-action**: actions on different entities have opposed or risk-relevant cumulative effects through a shared reachable physical channel; storage may preserve direction, but detection/incident scoring is direction-neutral. It has two subtypes: **opposed-effect** and **cumulative-effect**.
+7. **direct-action**: two rules write opposed states to the same device; evaluation keeps ordered rule pairs and applies the safety-sensitive device configuration to each order. Symmetric baseline reports are expanded into both orders as specified in A.0.4.
+8. **indirect-action**: actions on different entities have opposed or risk-relevant cumulative effects through a shared reachable physical channel. Each unsafe order is a separate directed evaluation pair; symmetric reports expand into both orders. It has two subtypes: **opposed-effect** and **cumulative-effect**.
 
 `environment-trigger` is deliberately not called “indirect-trigger” in this manuscript. This avoids ambiguity with device/state-trigger propagation and emphasizes the physical environmental bridge.
 
@@ -93,7 +106,7 @@ The paper must present the following rule-interaction types as a contribution of
 
 1. RIG/USTG 的 trigger 与 condition interaction 以 `(source_rule_uid, target_rule_uid, interaction_type)` 作为有向、带类型 interaction。
 2. `direct-action` 和 `indirect-action` 在静态存储中可有方向，以保留来源/目标动作证据。
-3. `direct-action` 和 `indirect-action` 的检测/incident 汇总 **不按方向重复计数**；动态日志保留实际执行顺序和两方向分析，为未来处理策略提供输入。
+3. 当前评估保留方向：A→B与B→A分别计数；同方向跨类型去重。对称动作报告的双向展开规则见A.0.4，不再使用旧incident方向中立汇总。
 4. 论文不以无向图作为模型或主要结果；历史的“untyped undirected pairs”仅在必要时作为派生统计，不在方法定义中使用。
 5. `R03` 和 `R04` 合并为 `I03 HVAC counter-control`；不是两起独立现实事故。
 
@@ -115,7 +128,7 @@ The paper must present the following rule-interaction types as a contribution of
 - 该数据使用合成 `whole_home` Zone，没有真实空间真值或完整人工正负标注；不报告 Precision/Recall/F1，不据此宣称验证了真实跨区域可达性。
 - 原始来源：`Large_Scale_Testing/reports/FINAL_REPORT.json` 与 `PAPER_USTG_RULE_PAIR_STATISTICS.json`。
 
-### Testbed2：七方法主比较
+### Testbed2：七方法主比较（以下旧归档数值已被A.0.4新口径替代，勿直接用于新表）
 
 - 主比较：18 条规则、22 个独立物理设备与传感器、一个逻辑安全模式状态、5 个区域和5种物理通道；安全敏感设备配置指定六个设备。
 - 静态原始类型化结果与规则对投影分开：本工作 12 条类型化交互投影为 11 个唯一规则对。评估脚本通过 `tuple(sorted((a,b)))` 投影，比较时忽略方向和类型；不得将这 11 个规则对称作有向比较单位。模型和示例表仍保留实际方向。
@@ -133,7 +146,7 @@ The paper must present the following rule-interaction types as a contribution of
 | IoTCheck | 1/3/10 | 1/2/10 |
 | DIAC | 2/2/9 | 3/1/8 |
 
-### Testbed3：发布规则对与独立场景回放
+### Testbed3：发布规则对与独立场景回放（以下旧21组口径仅历史）
 
 - IoTMediator T1：14 条规则、20 个独立物联网设备与传感器、25 条 CAI 记录、21 个无向规则对组、23 个不同记录方向；每组取第一条发布记录的方向，形成21个选定有向规则对。
 - 静态为发布候选集合的一致性比较，不是独立风险真值评估。原始脚本对本工作和 IoTMediator* 直接采用 `set(expected)`；必须说明参考集合映射，不可将 21/21 宣称为独立静态发现验证。
@@ -143,7 +156,7 @@ The paper must present the following rule-interaction types as a contribution of
 - 已发布 event-operation 日志的464个案例（79正例、385负例）仅用于补充回放；本工作79/0/385/0（TP/FP/TN/FN），不能替代21组主实验，也不能与主实验合成一个指标。
 - 原始来源：`custom_test2/benchmarks/iotmediator_t1_directed_pair_evaluation/directed_pair_evaluation.json` 及 `scripts/run_iotmediator_t1_directed_pair_evaluation.py`；补充日志结果来自 `final_seven_method_results.json`。
 
-### 消融：六组实测及关窗标注核验（2026-11-04）
+### 消融：六组实测及关窗标注核验（旧类型/incident计数，仅历史）
 
 - `Level` 指最终评分输出：Static 按静态检测报告计算指标；Runtime 按最终动态监测报告计算指标。每个设置只列一行，不重复列出Runtime设置的静态中间结果。
 - 六组设置：TCA-only、TCAE、TCAE+Security 为 Static；TCAE+Runtime、TCA+Security+Runtime、FullMethod 为 Runtime。TCA+Security+Runtime仅移除TCAE的区域、物理通道及效应方向信息，保留安全敏感设备配置与断言验证。
