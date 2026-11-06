@@ -4,16 +4,30 @@
 
 \label{sec:challenges}
 
-The motivating example shows that both rule configurations and smart home deployments can affect the occurrence of unexpected state transitions. We discuss the challenges of designing an unexpected-state-transition detection system for smart home systems.
+The motivating example shows that detecting unexpected state transitions requires both an analysis of possible rule interactions and a check of their safety consequences during execution. We discuss three challenges that connect these requirements to the system design.
 
-% motivating example表明，规则配置和智能家居部署都会影响非预期状态转的发生。我们讨论在设计智能家居非预期状态转换检测系统时面临的挑战。
+% 动机示例表明，检测非预期状态转换既需要分析可能的规则交互，也需要检查其在执行过程中的安全后果。下面讨论将这些要求落实到系统设计时面临的三项挑战。
 
-% 更关注安全风险，低误报
-Static analysis can identify a large number of potential interactions, most of which may exist only in static analysis and do not pose actual risks. Furthermore, most rule interactions may be ordinary interactions rather than causing unexpected state transitions. For example, a user might configure two rules: turn off the humidifier when the humidity is above 55, and turn on the humidifier when the humidity is below 45. These two rules control the same device to perform opposite actions and are cyclically triggered through environmental effects to maintain household humidity within a comfortable range. However, such a rule interaction does not constitute an unexpected state transition. Therefore, eliminating these false positives is necessary to prevent frequent alerts from disrupting daily life.
+\paragraph{Representing rule interactions across devices and physical channels.}
 
-% 静态分析能够识别出大量潜在交互，其中大多数可能只存在于静态分析结果中，并不构成实际风险。此外，大多数规则交互可能只是普通的规则交互，而不会引发非预期状态转换。例如，用户可能配置两条规则：湿度高于 55 时关闭加湿器，湿度低于 45 时打开加湿器。这两条规则控制同一设备执行相反动作，并通过环境效应循环触发，以将家庭湿度维持在舒适范围内。然而，此类规则交互并不构成非预期状态转移。因此，消除这些误报对于避免频繁告警干扰日常生活是必要的。
+% 表示跨设备和物理通道的规则交互。
 
-% 易维护
-Runtime detection can mitigate false positives from static analysis to some extent, but it requires state retrieval, event matching, and maintenance of execution contexts. In addition, modeling and analyzing the physical environment can enable a detector to observe associations between rules through physical channels, but it requires additional training~\cite{ding2021iotsafe}. The cost of these approaches increases with the number of rules in a smart home system. When devices are added or removed, room layouts are changed, or external conditions change---for example, across seasons or when homes in different climates share their rule sets---physical-environment model parameters can become stale. Since home deployments are not static, a solution that enables low-effort deployment and low-cost updates and maintenance is necessary.
+Rule configurations describe triggers, conditions, and actions, but do not directly describe the physical effects of device actions. In the motivating example, the bedroom light and balcony sensor use different device states, while the light's reachable zone and positive illuminance effect connect Rule A to Rule B's condition. A detector must represent this information together with direct device-state dependencies and distinguish effects on triggers, conditions, and actions. Simply grouping devices by physical channel can introduce interactions between devices that cannot affect one another. The representation must preserve the zone, reachability, and effect direction needed to explain each interaction, while allowing the deployment information to be updated when devices or layouts change.
 
-% 运行时检测能够在一定程度上缓解静态分析造成的误报，但它需要进行状态获取、事件匹配和执行上下文维护。除此之外，对物理环境进行建模分析虽然能够使得检测器观察到规则间通过物理通道的关联，但是它需要额外的训练~\cite{ding2021iotsafe}。以上工作的成本会随被智能家居系统中的规则数量的增加而增长。当家庭增减设备、更改房间布局、或外部条件的更新（如季节更新，或者不同气候的家庭之前相互分享各自的规则集）都会环境模型参数过时。由于用户的家庭部署并非静态不变，因此需要一种能实现低用户投入部署以及低成本更新和维护的方案。
+% 规则配置描述触发器、条件和动作，但不直接描述设备动作的物理效应。在动机示例中，卧室灯与阳台传感器使用不同的设备状态，而灯光的可达区域和正向光照强度效应将规则 A 与规则 B 的条件联系起来。检测器需要将这些信息与直接设备状态依赖共同表示，并区分对触发器、条件和动作的影响。仅按物理通道对设备分组，可能在无法相互影响的设备之间引入交互。因此，表示中必须保留解释每条交互所需的区域、可达性和效应方向，同时允许在设备或布局改变时更新部署信息。
+
+\paragraph{Distinguishing ordinary interactions from safety risks.}
+
+% 区分普通交互与安全风险。
+
+Identifying a rule interaction does not by itself establish an unexpected state transition. Lighting changes and coordinated device control can be ordinary household behavior. In the motivating example, increasing balcony illuminance becomes a safety concern because it can prevent a camera from providing required night monitoring, not merely because the two rules share the illuminance physical channel. A detector must relate an interaction to the expected state or protection function of a safety-sensitive device under the applicable context. This judgment must consider both actions that move devices away from expected states and interactions that block protective actions. It must also distinguish an execution order that violates the expected state from one that restores it.
+
+% 识别出规则交互本身并不能说明存在非预期状态转换。照明变化和设备之间的协同控制都可能属于普通家庭行为。在动机示例中，提高阳台光照强度之所以与安全有关，是因为它可能阻止摄像头提供所需的夜间监控，而不仅仅因为两条规则共享光照强度物理通道。检测器需要在适用上下文中，将交互与安全敏感设备的预期状态或保护功能联系起来。判断时既要考虑使设备偏离预期状态的动作，也要考虑阻止保护动作的交互；还需要区分违反预期状态的执行顺序与恢复预期状态的执行顺序。
+
+\paragraph{Checking whether a selected interaction occurs during execution.}
+
+% 检查所选交互是否在执行过程中发生。
+
+Static analysis describes what rules may do, but not which relevant events and states occur together in a particular execution. The bedroom light may be turned off before 19:00, or its effect may not make the balcony illuminance exceed the threshold. In either case, the static interaction does not establish that camera activation is prevented. Runtime detection must check the source execution, the persistence of its relevant effects, the target trigger or condition, and the required safety context. It also needs to distinguish a condition blocked by the selected interaction from an unrelated condition failure. Checking only interactions selected by static analysis avoids comparing every event with every installed rule, but requires the static result to retain the evidence needed for assertion verification.
+
+% 静态分析描述规则可能产生的行为，但不能确定某次执行中哪些相关事件和状态会共同出现。卧室灯可能在 19:00 前关闭，或其效应未使阳台光照强度超过阈值。在这两种情况下，静态交互都不能说明摄像头启动受到了阻止。运行时检测需要检查源规则执行、相关效应是否持续、目标触发器或条件，以及所需的安全上下文；还需要区分由所选交互阻止的条件与无关原因造成的条件失败。只检查静态分析选出的交互，可以避免将每个事件与全部已安装规则进行比较，但也要求静态结果保留断言验证所需的证据。

@@ -1,67 +1,46 @@
 \section{Background}
 
+% 背景
+
 \label{sec:background}
 
-\subsection{Rules and Environmental Effects}
+\subsection{Rules and Physical Channels}
 
-A rule in smart home is commonly represented by a trigger, optional conditions, and one or more actions. Let a rule be $r=\langle T,C,A\rangle$, where $T$ is a subscribed event, $C$ is a conjunction of state predicates, and $A$ is a set of device commands. A platform evaluates $C$ after $T$ occurs and executes $A$ when $C$ holds. This representation demonstrates that the $A$ of a rule can interact with other rules, or even with itself, either directly or indirectly by controlling device states. For example, if the action of one rule is to turn on a porch light, this action triggers another rule whose trigger is ``porch light turns on.''
+% 规则与物理通道
 
-% 智能家居的自动化规则通常由一个触发器、可选条件以及一个或多个动作表示。令一条规则为 $r=\langle T,C,A\rangle$，其中 $T$ 是一个已订阅事件，$C$ 是状态谓词的合取，$A$ 是一组设备命令。平台在 $T$ 发生后对 $C$ 进行求值，并在 $C$ 成立时执行 $A$。该表示表明，一条规则的 $A$ 可以通过控制设备状态以直接或者间接的形式与其他规则、甚至与其自身交互：例如，如果有一个规则的执行动作是``打开门廊灯''，该执行动作将触发另一条以“门廊灯打开”为触发器的规则。
+A rule in a smart home system is commonly represented as $r=\langle T,C,A\rangle$, where $T$ is a subscribed event, $C$ is a conjunction of optional state predicates, and $A$ is a set of device commands. The platform evaluates $C$ after $T$ occurs and executes $A$ when $C$ holds. A source action can change a state used by another rule's trigger or condition, or write a different state to a device controlled by another rule. These direct dependencies can be identified by comparing the entities and state requirements in rule configurations.
 
-Rules interact through direct state dependencies and environmental effects. Rules can directly alter device states, which may trigger events subscribed to by other rules, cause the condition predicates of other rules to become satisfied or unsatisfied, or lead to multiple rules controlling the same device to perform different actions. In addition, a rule's action may affect environmental physical quantities—such as temperature, illumination, humidity, water flow, motion, or others—by controlling devices. The resulting state may subsequently trigger an event subscribed to by another rule, or cause the condition of another rule to become satisfied or unsatisfied. Alternatively, two different devices may exert opposed or cumulative effects on a shared physical channel. Observing these rule interactions requires an observer to possess both rule semantic information and deployment-specific environmental information.
+% 智能家居系统中的规则通常表示为 $r=\langle T,C,A\rangle$，其中 $T$ 为已订阅事件，$C$ 为可选状态谓词的合取，$A$ 为一组设备命令。平台在 $T$ 发生后对 $C$ 求值，并在 $C$ 成立时执行 $A$。源动作可以改变另一条规则的触发器或条件所使用的状态，也可以向另一条规则控制的设备写入不同状态。通过比较规则配置中的实体和状态要求，可以识别这些直接依赖。
 
-% 规则通过直接状态依赖和环境影响发生交互。规则能够直接改变设备状态，从而可能触发其他规则所订阅的事件，或者使其他规则的条件谓词满足或不满足，或者导致多条规则控制同一设备执行不同动作。此外，规则的动作还可通过控制设备影响温度、光照、湿度、水流量、运动等环境物理量，由此产生的状态随后可能触发另一条规则所订阅的事件，或使另一条规则的条件谓词满足或不满足。又或者，两个不同设备可以在共享物理通道上产生相反或累积的效应。为了发现此类规则交互，要求检测系统能够同时分析规则语义信息和特定的环境信息。
+Rules can also interact through physical channels, including temperature, illuminance, humidity, motion, and water flow. An action on one device can change a physical quantity observed by another device, thereby affecting another rule's trigger or condition. Actions on different devices can also have opposed or cumulative effects on the same physical channel. The channel alone does not determine whether an interaction is possible: the source device's effects must reach the relevant zone, and their directions must support or oppose the target requirement. Device deployment information therefore complements the rule configuration.
+
+% 规则还可以通过温度、光照强度、湿度、运动和水流等物理通道产生交互。一个设备上的动作可以改变另一个设备观测到的物理量，从而影响另一条规则的触发器或条件。不同设备上的动作还可以对同一物理通道产生相反或累积的效应。仅凭物理通道并不能确定交互是否可能发生：源设备的效应需要到达相关区域，且其方向需要支持或抵消目标要求。因此，设备部署信息是对规则配置的补充。
 
 \subsection{Threat Model}
+
 % 威胁模型
 
 \label{sec:threat-model}
 
-We consider a smart home in which residents can configure rules themselves or install rules from public rule platforms. Unexpected state transitions can arise from benign rule composition: a resident may combine individually plausible rules without accounting for their joint effects. We also consider an adversary who injects or promotes a malicious rule through a public rule platform for users to download and install. The malicious rule may appear benign in isolation and may use only the permissions needed for its advertised functionality; its risk arises after composition with rules already deployed in the home~\cite{chi2023detecting}. Attackers that directly compromise devices are outside the threat model.
+We consider smart home systems in which residents configure rules or install rules from public rule platforms. Unexpected state transitions can result from a resident combining individually plausible rules without considering their joint effects. We also consider an adversary who injects or promotes a malicious rule through a public rule platform for residents to download and install. Such a rule may appear benign in isolation and use only the permissions needed for its advertised functionality; its risk arises when it interacts with rules already deployed in the home~\cite{chi2023detecting}. Attackers that directly compromise devices are outside the threat model.
 
-% 我们考虑这样一种智能家居场景：住户可以自己设置规则，也可以从公共规则平台安装规则。良性规则的组合也可能引发非预期状态转移：住户可能组合了单独看来合理的规则，却没有考虑它们的联合作用。我们还考虑攻击者通过公开规则平台注入或推广恶意规则，供用户下载和安装。该恶意规则单独看起来可能是良性的，并且可能仅使用其宣称功能所需的权限，其风险在于与家庭中已部署的规则组合之后才会显现~\cite{chi2023detecting}。所有对设备进行直接攻击的攻击者均被排除在威胁模型之外。
+% 我们考虑住户自行配置规则或从公共规则平台安装规则的智能家居系统。住户可能组合单独看来合理的规则，却未考虑它们的联合作用，从而造成非预期状态转换。我们还考虑攻击者通过公共规则平台注入或推广恶意规则，供住户下载和安装。这种规则单独看来可能是良性的，且仅使用其宣称功能所需的权限；其风险在于与家庭中已部署规则发生交互后才会显现~\cite{chi2023detecting}。直接攻陷设备的攻击者不在威胁模型范围内。
 
-A malicious rule can execute normally and generate trusted events. By altering device states, it can affect physical channels and subsequent rules, ultimately causing unexpected state transitions. Its effects propagate along the following path:
+This work detects unexpected state transitions caused by rule interactions, rather than determining whether an individual rule or event is malicious. It uses the supplied rule configurations, device deployment information, and expected safety-sensitive device states as analysis inputs. Manual device operations are not the detection target. The focus is whether an interaction changes a required device state or prevents a protective action, such as activating a camera or maintaining fire-protection water supply, during automated operation.
 
-% 恶意规则能够正常执行并产生可信的事件，通过影响设备的状态，来对物理环境与后续规则产生影响，最终导致非预期状态转换。其影响沿如下路径传播：
-
-\[
-\begin{aligned}
-    \text{rule action}
-    &\rightarrow \text{device state}\\
-    &(\rightarrow \text{environment state})\\
-    &\rightarrow \text{later rule}\\
-    &\rightarrow \text{unexpected state transition}
-\end{aligned}
-\]
-
-% 规则动作 $\rightarrow$ 设备状态 ($\rightarrow$ 环境状态) $\rightarrow$ 后续规则 $\rightarrow$ 非预期状态转移。
-
-For example, Rule A is configured to switch the home mode to ``Away Mode'' when the user is away. Rule B is defined to turn off the living-room camera when a motion sensor detects motion and the home mode is ``In Home Mode''. If an untrusted indication changes the home mode from ``Away Mode'' to ``In Home Mode'', it can satisfy the condition of the camera-control rule and cause the camera to be turned off. For example, an attacker can inject a malicious Rule C that switches the home mode to ``In Home Mode'' and starts the living-room robot vacuum when a door or window sensor becomes open. This combination produces a risk-relevant effect.
-
-% 例如，规则A设置当用户不在家时，将家庭模式切换为``Away Mode''；而规则B定义为，当运动传感器观测到运动，且家庭模式是``In Home Mode''时，关闭客厅摄像头。如果一个不可信的指示（例如攻击者注入的恶意规则C：当门窗传感器变为打开的状态，将家庭模式切换为``In Home Mode''并启动客厅的扫地机器人）将家庭模式从``Away Mode''改变为``In Home Mode''，就可能满足摄像头控制规则的条件并使摄像头关闭。这种组合会产生与风险相关的影响。
-
-This work focuses on safety risks in smart home systems where interactions between rules can cause unexpected state transitions, such as a door being opened without the resident's awareness. We do not consider extreme cases in which a resident abandons smart home automation and manually operates a device. For example, even during a fire, a resident can manually open the door; manual operations have the highest priority and are not affected by automation rules. Instead, we focus on whether rule interactions can prevent a smoke alarm or fire sprinkler from being activated as expected, thereby creating a safety risk during a fire.
-
-% 本工作关注在智能家居环境下，规则之间的交互可能引发非预期状态转移，导致的安全隐患，例如门被意外打开，而用户并不知情。不考虑需要舍弃智能家居自动化功能进行手动操作的极端情况，例如即使发生火灾，此时用户可以通过手动操作来打开家门，用户的手动操作将具有最高权限，不受自动化规则的影响。相反的，我们更关注在这种情况下是否存在自动化规则交互导致烟雾报警器/消防喷淋头没有按照预期启动，导致火灾发生。
+% 本工作检测规则交互导致的非预期状态转换，而不是判断某条规则或某个事件本身是否恶意。分析输入包括所提供的规则配置、设备部署信息和安全敏感设备预期状态。手动设备操作不是检测目标；本工作关注自动化运行过程中，交互是否改变所需设备状态，或阻止启动摄像头、维持消防供水等保护动作。
 
 \subsection{Motivating Example}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\columnwidth]{motivating_example_figure.png}
-    \caption{Rule A activates the bedroom light when motion is detected in the bedroom; the light affects the balcony illuminance sensor, causing Rule B's condition to become unsatisfied.}
+% 动机示例
 
-% 规则A在卧室运动激活卧室灯；灯光照明影响到阳台照度传感器，使得规则B的条件失效。
+Figure~\ref{fig:motivating-example} shows the same lighting and camera rules introduced above. Rule A turns on the bedroom light when the bedroom motion sensor is triggered. Rule B is triggered at 19:00 and starts the outdoor camera if the balcony illuminance is below a configured threshold. The resident requires the camera to provide night monitoring. Initially, the camera is off and the balcony illuminance is below the threshold, so Rule B would normally start the camera. The two rules neither write to the same device nor form a direct device-state dependency.
 
-    \label{fig:motivating-example}
-\end{figure}
+% 图~\ref{fig:motivating-example} 展示了前文介绍的照明与摄像头规则。规则 A 在卧室运动传感器被触发时打开卧室灯。规则 B 在 19:00 被触发，并在阳台光照强度低于配置阈值时启动室外摄像头。住户要求摄像头提供夜间监控。初始时，摄像头关闭，阳台光照强度低于阈值，因此规则 B 正常情况下会启动摄像头。两条规则既不写入同一设备，也没有直接的设备状态依赖关系。
 
-Consider the two rules in Figure~\ref{fig:motivating-example}. Rule A specifies, ``turn on the bedroom light when the bedroom motion sensor is triggered.'' Rule B specifies, ``at 19:00, start the outdoor camera if the illuminance sensor located on the balcony is below a configured threshold.'' At the platform level, the two rules appear unrelated: Rule A controls a bedroom light, whereas Rule B reads an illuminance sensor located on the balcony and controls an outdoor camera. They neither write to the same entity nor have a direct device-state dependency.
+In this deployment, the bedroom light can illuminate the balcony and has a positive effect on the illuminance physical channel there. If Rule A turns on the light before 19:00 and the resulting illuminance remains above the threshold, Rule B's condition is false when its time trigger occurs. The camera-start action is not executed, and the camera remains off instead of providing the required night monitoring. The rule executions follow their own configurations, but their interaction prevents the expected protective action:
 
-% 考虑图~\ref{fig:motivating-example} 中的两条规则。规则A规定``当卧室运动传感器被触发时打开卧室灯''。规则B规定``当时间为19:00，如果光照亮度传感器（位于阳台）低于配置阈值，启动室外摄像头''。在平台层面，这两条规则看似无关：规则 A 控制一盏卧室灯，而规则 B 读取位于阳台的光照传感器并控制室外摄像头。它们既不写入同一实体，也没有直接的设备状态依赖关系。
-
-In a home layout such as that shown in Figure~\ref{fig:motivating-example}, this rule interaction can create a security risk and is therefore regarded as an unexpected state transition. Rule A controls a bedroom light, but its effect range includes both the bedroom and the balcony, and it has a positive effect on the illuminance physical channel within this range. Therefore, if Rule A is triggered before 19:00 and turns on the bedroom light, the illuminance on the balcony may increase and cause Rule B's condition to become false. Rule B then does not execute its camera-start action, meaning that the outdoor camera is not turned on at night as expected by the resident. The resulting path is:
+% 在这一部署中，卧室灯能够照到阳台，并对该区域的光照强度物理通道产生正向效应。如果规则 A 在 19:00 前打开灯，且由此产生的光照强度持续高于阈值，规则 B 在时间触发器发生时的条件便不成立。摄像头启动动作不会执行，摄像头保持关闭，而没有提供所需的夜间监控。两条规则各自遵循其配置，但它们的交互阻止了预期保护动作：
 
 \[
 \begin{aligned}
@@ -69,24 +48,16 @@ In a home layout such as that shown in Figure~\ref{fig:motivating-example}, this
     &\rightarrow \text{bedroom light on}\\
     &\rightarrow \text{balcony illuminance increases}\\
     &\rightarrow \text{Rule B's condition becomes false}\\
-    &\rightarrow \text{Rule B's action is cancelled}
+    &\rightarrow \text{camera remains off}.
 \end{aligned}
 \]
 
-% 在类似~\ref{fig:motivating-example}展示的家庭布局中，该规则交互可能会引发安全风险，因此被视为非预期状态转换。规则A的执行动作包含卧室灯，但是其影响范围却是卧室与阳台，能对影响范围的光照强度这一参数产生正面影响（使光照亮度升高）。因此，若在19:00之前,规则A被触发，控制卧室灯被打开，阳台的光照强度随之增加，就可能使规则 B 的条件变为假。规则 B 便不会执行其启动摄像头的动作，即室外摄像头未按照用户期望，在夜间开启。由此形成的路径为：卧室运动 $\rightarrow$ 卧室灯打开 $\rightarrow$ 阳台光照强度增加 $\rightarrow$ 规则B条件变为假 $\rightarrow$ 规则B的执行动作被取消。
+% 卧室运动被检测到 $\rightarrow$ 卧室灯打开 $\rightarrow$ 阳台光照强度升高 $\rightarrow$ 规则 B 的条件不成立 $\rightarrow$ 摄像头保持关闭。
 
-The unexpected state transition described above may result from a user's misconfiguration of one rule after ignoring the effects of physical interactions among devices in the home, or from a user installing a rule set published on a public platform. For example, an attacker can publish the two rules above as part of a ``smart home rule set.'' Once a user downloads and uses these rules, Rule A and Rule B can interact under the user's home layout, causing the camera to remain inactive without the user's awareness rather than being turned on as expected.
+The same rule configurations do not imply the same result in every home or execution. If the bedroom light cannot reach the balcony sensor, this physical interaction is absent. If it reaches the sensor but does not raise illuminance above the threshold, Rule B's condition still holds. If the camera is already operating as required, the condition failure need not produce the same safety consequence. Even in the illustrated deployment, the interaction does not occur if the light is off when Rule B is evaluated. These distinctions separate a possible interaction, its safety consequence, and its occurrence during a particular execution.
 
-% 以上非预期状态转换之所以发生，可能可能是因为用户忽视了设备在家庭中的物理交互的影响对其中某一条规则的错误配置，也可能是因为用户安装了公共平台发布的规则集合。例如，攻击者可以发布以上两条规则到``智能家居规则集合''中，一旦用户下载并使用这些规则，在当前用户的家庭布局下，规则A与规则B将发生交互，并在用户不知情的情况下，没有按照预期开启摄像头。
+% 同样的规则配置并不意味着在所有家庭或每次执行中都会得到同样结果。如果卧室灯无法影响阳台传感器，这一物理交互便不存在；如果灯光能够到达，但未使光照强度超过阈值，规则 B 的条件仍然成立；如果摄像头已经按要求运行，条件失败也不一定产生同样的安全后果。即使在图示部署中，若规则 B 求值时卧室灯已关闭，该交互也不会发生。这些区别说明，需要分别判断交互是否可能存在、其安全后果是什么，以及它是否在某次执行中发生。
 
-The example reveals three requirements. First, a detector must identify potential unexpected state transitions caused by cross-zone physical effects. In this example, the increase in illuminance caused by Rule A can affect the balcony, thereby disabling Rule B's ``low-illuminance'' condition and ultimately preventing the outdoor camera from being turned on as expected.
+The example therefore requires a detector to connect the source action to the target condition through deployment-specific physical channel information, evaluate the consequence against the expected camera state, and check the corresponding rule events and device states during execution. The following section describes the challenges in meeting these requirements.
 
-% 该示例揭示了三项需求。第一，检测器必须识别由跨区域环境效应造成的潜在非预期状态转移。在此例中，规则 A 导致的光照强度升高可以影响到达阳台，从而禁用规则 B 的``低照度''条件，最终使得室外摄像头没有按照预期被开启。
-
-Second, a systematic rule-interaction taxonomy is needed to distinguish this cross-zone, direction-sensitive condition-disable interaction from other forms of interaction evidence. IoTGuard~\cite{celik2019iotguard} relies on specified policies; without a relevant safety policy, it cannot detect this type of unexpected state transition. IoTCom~\cite{alhanahnah2020scalable} and IoTCheck~\cite{trimananda2020understanding} are similar in this respect. Although IoTCom defines physical channels, neither method defines the rule-interaction type associated with the example above.
-
-% 第二，需要一套系统化的规则交互分类法，以将这种跨区域、方向敏感的条件禁用交互与其他形式的交互证据区分开来。IoTGuard~\cite{celik2019iotguard}依赖于提供的策略，如果没有配置相关安全策略，它将无法检测该类型的非预期状态转换。IoTCom~\cite{alhanahnah2020scalable}和IoTCheck~\cite{trimananda2020understanding}类似，虽然IoTCom定义了物理通道，但两者都没有定义与上述示例相关的规则交互类型。
-
-Third, static analysis may observe many rule interactions, most of which represent normal behavior rather than unexpected state transitions. For example, a detector may observe many rule interactions that account for physical effects but do not necessarily cause unexpected state transitions. If multiple rules control the activation or deactivation of various lights in a home, different rules can interact indirectly through the illuminance physical channel, producing $n^2$-scale rule-interaction reports. However, not all of these rule interactions cause unexpected state transitions. Moreover, these interactions may not occur in an actual home. For example, the rule interaction shown in Figure~\ref{fig:motivating-example} may not occur in another home layout where no bedroom light can affect the illuminance sensor used by Rule B.
-
-% 第三，静态分析可能观察到许多规则交互，其中大多数表示正常行为而不是非预期状态转换。例如检测器可能观察到许多考虑环境效应的规则交互，这些交互不一定导致非预期状态转换，例如多个规则控制开启或关闭房屋内的多种灯光，不同规则在光照强度这个物理通道上产生间接交互，会导致产生$n^2$级别数量的规则交互报告，但是这些规则交互并非全部都会导致非预期状态转换。而且这些交互不一定会在真实世界中发生，例如~\ref{fig:motivating-example}示例的规则交互在另一个家庭布局中（例如任意卧室灯无法影响到规则B的光照传感器的家庭布局）则可能不会发生。
+% 因此，该示例要求检测器利用具体部署中的物理通道信息，将源动作与目标条件联系起来；根据摄像头预期状态判断交互后果；并在执行过程中检查对应的规则事件和设备状态。下面讨论满足这些要求所面临的挑战。

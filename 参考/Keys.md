@@ -77,6 +77,17 @@
 - 只有 Evaluation 在首次定义测试床和公共规则标识符后，才使用 `R01`--`R18` 等评测编号；表、图和交叉引用也遵循相同规则。
 - 若需复用前文示例到后文评测，后文应重新说明其与测试床规则的对应关系；前文不得反向预告该对应关系。
 
+## A.1.2 前置章节叙事与统一动机示例（2026-11-06）
+
+- 论证主线沿用作者与师姐提供的描述：规则之间的隐含交互可能影响安全敏感设备；分别判断交互如何产生、是否违反预期安全状态、以及是否在当前执行中发生。不要将正文组织成攻击方式分类或攻击者能力综述。
+- Introduction按安全问题、已有分析能力、具体案例、检测不足、关键观察、混合检测方案和贡献展开。静态分析、形式化验证、物理通道、安全策略与运行时监测是互补能力，不宣称这些能力互斥，也不宣称混合检测本身首次提出。
+- 前置章节统一以“卧室灯影响阳台光照强度，阻止室外摄像头夜间启动”为动机。Rule A为运动触发开灯；Rule B严格保持19:00时间触发、低光照强度为条件，不能改成低照度直接触发。适用上下文明确为需要夜间监控且摄像头尚未开启。
+- 动机图在Introduction出现一次，复用已有motivating_example_figure.png；fig:introduction-example与fig:motivating-example指向同一图。Background只展开同一案例，不再引入robot作为第二个主例子。未被主文输入的motivated_example.tex和原图文件不删除。
+- Challenges按表示直接/物理交互、区分普通交互与安全风险、确认当前执行三项组织，对应TCAE/RIG、the safety-sensitive device configuration/USTG、runtime detection/assertion verification。Design使用这些已有术语衔接，不新增机制或公式。
+- 复用作者现有描述，少用自行压缩的复合词。smart home、physical channel、device deployment information继续无额外连字符；必要类型名及safety-sensitive、post-execution等保留。
+- 公允描述已有能力：IoTMediator原文明确允许静态物理交互关系与动态验证，不将本地TCA-only比较适配器的限制写成原论文完全不支持physical channel。避免未经逐条验证就声称其他方法不能处理动机案例。
+- 实验有效性核查尚未完成。前置章节只保留已核对的数据规模，不写入暂定15/30正例表、消融满分或未经复测的动态改善结论。本次不修改Evaluation数值、公式、断言表和实现。
+
 ## A.2 Threat model
 
 - Sources: (i) attacker-installed/injected platform-authorized rules; (ii) user misconfiguration combining individually plausible rules.
