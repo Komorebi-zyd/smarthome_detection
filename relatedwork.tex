@@ -66,9 +66,9 @@ iRuler~\cite{wang2019charting} analyzes attack paths created by trigger-action r
 
 % 多平台动态检测。
 
-IoTMediator~\cite{chi2023detecting} detects CAI and CMAI patterns and verifies interaction threats through event and state assertions. Its CAI patterns include condition enabling, condition disabling, race conditions, chained execution, action revert, infinite loops, and condition bypass. Our evaluation uses its released T1 rules and CAI records for the static reference comparison and independent runtime scenario replay, with the released event-operation logs used for supplementary replay. We also evaluate IoTMediator*, an external adaptation that adds physical channel and Zone information. These replay and adaptation results do not represent a new native multi-platform deployment.
+IoTMediator~\cite{chi2023detecting} detects CAI and CMAI patterns and verifies interaction threats through event and state assertions. Its CAI patterns include condition enabling, condition disabling, race conditions, chained execution, action revert, infinite loops, and condition bypass. Our evaluation distinguishes IoTMediator, which reproduces the original detection method, from IoTMediator*, which incorporates compatible physical channel and Zone functionality. Physical channels are not the original work's main focus; compatibility with this functionality does not mean that both evaluated versions enable it. The released T1 rules and CAI records provide the static reference. Supplementary execution of the released verification module is kept separate from this work's Home Assistant tests and does not represent a new native multi-platform deployment.
 
-% IoTMediator~\cite{chi2023detecting} 检测 CAI 和 CMAI 模式，并通过事件和状态断言验证交互威胁。其 CAI 模式包括条件允许、条件禁用、竞争条件、链式执行、动作撤销、无限循环和条件绕过。本文评估使用其已发布的 T1 规则和 CAI 记录进行静态参考集合比较及独立运行时场景回放，并使用发布的事件--操作日志进行补充回放。我们还评估增加物理通道和区域信息的外部适配版本 IoTMediator*。这些回放和适配结果不表示一次新的原生多平台部署。
+% IoTMediator~\cite{chi2023detecting} 检测 CAI 和 CMAI 模式，并通过事件和状态断言验证交互威胁。其 CAI 模式包括条件允许、条件禁用、竞争条件、链式执行、动作撤销、无限循环和条件绕过。本文评估区分复现原检测方法的IoTMediator，以及接入兼容的物理通道和区域功能的IoTMediator*。物理通道并非原工作的关注重点，能够兼容该功能并不表示本次两个版本均启用它。已发布的T1规则与CAI记录提供静态参考集合。发布验证模块的补充执行与本工作的Home Assistant测试分别保留，不表示新的原生多平台部署。
 
 \paragraph{Feature interactions.}
 
