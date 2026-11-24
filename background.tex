@@ -22,13 +22,13 @@ Rules can also interact through physical channels, including temperature, illumi
 
 \label{sec:threat-model}
 
-We consider smart home systems in which residents configure rules or install rules from public rule platforms. Unexpected state transitions can result from a resident combining individually plausible rules without considering their joint effects. We also consider an adversary who injects or promotes a malicious rule through a public rule platform for residents to download and install. Such a rule may appear benign in isolation and use only the permissions needed for its advertised functionality; its risk arises when it interacts with rules already deployed in the home~\cite{chi2023detecting}. Attackers that directly compromise devices are outside the threat model.
+We consider smart home systems in which residents configure rules or install rules from public rule platforms. Unexpected state transitions can result from a resident combining individually plausible rules without considering their joint effects. We also consider an adversary who injects or promotes a malicious rule through a public rule platform for residents to download and install. Such a rule may appear benign in isolation and use only the permissions needed for its advertised functionality. Its risk arises when it interacts with rules already deployed in the home~\cite{chi2023detecting}. We assume that devices and the automation platform operate as configured.
 
-% 我们考虑住户自行配置规则或从公共规则平台安装规则的智能家居系统。住户可能组合单独看来合理的规则，却未考虑它们的联合作用，从而造成非预期状态转换。我们还考虑攻击者通过公共规则平台注入或推广恶意规则，供住户下载和安装。这种规则单独看来可能是良性的，且仅使用其宣称功能所需的权限；其风险在于与家庭中已部署规则发生交互后才会显现~\cite{chi2023detecting}。直接攻陷设备的攻击者不在威胁模型范围内。
+% 我们考虑住户自行配置规则或从公共规则平台安装规则的智能家居系统。住户可能组合单独看来合理的规则，却未考虑它们的联合作用，从而造成非预期状态转换。我们还考虑攻击者通过公共规则平台注入或推广恶意规则，供住户下载和安装。这种规则单独看来可能是良性的，且仅使用其宣称功能所需的权限。其风险在于与家庭中已部署规则发生交互后才会显现~\cite{chi2023detecting}。我们假设设备和自动化平台按配置运行。
 
-This work detects unexpected state transitions caused by rule interactions, rather than determining whether an individual rule or event is malicious. It uses the supplied rule configurations, device deployment information, and expected safety-sensitive device states as analysis inputs. Manual device operations are not the detection target. The focus is whether an interaction changes a required device state or prevents a protective action, such as activating a camera or maintaining fire-protection water supply, during automated operation.
+We detect unexpected state transitions caused by interactions between automation rules. The analysis uses rule configurations, device deployment information, and the safety-sensitive device configuration to identify interactions that can change a required device state or block a protective action, such as starting a camera or maintaining the water supply for fire protection.
 
-% 本工作检测规则交互导致的非预期状态转换，而不是判断某条规则或某个事件本身是否恶意。分析输入包括所提供的规则配置、设备部署信息和安全敏感设备预期状态。手动设备操作不是检测目标；本工作关注自动化运行过程中，交互是否改变所需设备状态，或阻止启动摄像头、维持消防供水等保护动作。
+% 我们检测自动化规则交互引发的非预期状态转换。分析根据规则配置、设备部署信息和安全敏感设备配置，识别可能改变设备所需状态或阻止保护动作的交互，例如阻止摄像头启动或影响消防供水。
 
 \subsection{Motivating Example}
 
@@ -38,9 +38,9 @@ Figure~\ref{fig:motivating-example} shows the same lighting and camera rules int
 
 % 图~\ref{fig:motivating-example} 展示了前文介绍的照明与摄像头规则。规则 A 在卧室运动传感器被触发时打开卧室灯。规则 B 在 19:00 被触发，并在阳台光照强度低于配置阈值时启动室外摄像头。住户要求摄像头提供夜间监控。初始时，摄像头关闭，阳台光照强度低于阈值，因此规则 B 正常情况下会启动摄像头。两条规则既不写入同一设备，也没有直接的设备状态依赖关系。
 
-In this deployment, the bedroom light can illuminate the balcony and has a positive effect on the illuminance physical channel there. If Rule A turns on the light before 19:00 and the resulting illuminance remains above the threshold, Rule B's condition is false when its time trigger occurs. The camera-start action is not executed, and the camera remains off instead of providing the required night monitoring. The rule executions follow their own configurations, but their interaction prevents the expected protective action:
+In this deployment, the bedroom light can illuminate the balcony and has a positive effect on the illuminance physical channel there. If Rule A turns on the light before 19:00 and the resulting illuminance is at or above the threshold when Rule B is evaluated, Rule B's condition is false. The camera-start action is not executed, and the camera remains off instead of providing the required night monitoring. The rule executions follow their own configurations, but their interaction prevents the expected protective action:
 
-% 在这一部署中，卧室灯能够照到阳台，并对该区域的光照强度物理通道产生正向效应。如果规则 A 在 19:00 前打开灯，且由此产生的光照强度持续高于阈值，规则 B 在时间触发器发生时的条件便不成立。摄像头启动动作不会执行，摄像头保持关闭，而没有提供所需的夜间监控。两条规则各自遵循其配置，但它们的交互阻止了预期保护动作：
+% 在这一部署中，卧室灯能够照到阳台，并对该区域的光照强度物理通道产生正向效应。如果规则 A 在 19:00 前打开灯，且规则 B 求值时光照强度达到或超过阈值，规则 B 的条件便不成立。摄像头启动动作不会执行，摄像头保持关闭，而没有提供所需的夜间监控。两条规则各自遵循其配置，但它们的交互阻止了预期保护动作：
 
 \[
 \begin{aligned}
@@ -54,10 +54,10 @@ In this deployment, the bedroom light can illuminate the balcony and has a posit
 
 % 卧室运动被检测到 $\rightarrow$ 卧室灯打开 $\rightarrow$ 阳台光照强度升高 $\rightarrow$ 规则 B 的条件不成立 $\rightarrow$ 摄像头保持关闭。
 
-The same rule configurations do not imply the same result in every home or execution. If the bedroom light cannot reach the balcony sensor, this physical interaction is absent. If it reaches the sensor but does not raise illuminance above the threshold, Rule B's condition still holds. If the camera is already operating as required, the condition failure need not produce the same safety consequence. Even in the illustrated deployment, the interaction does not occur if the light is off when Rule B is evaluated. These distinctions separate a possible interaction, its safety consequence, and its occurrence during a particular execution.
+The same rule configurations do not imply the same result in every home or execution. If the bedroom light cannot reach the balcony sensor, this physical interaction is absent. Rule B's condition holds if the measured illuminance stays below the threshold. If the camera is already operating as required, the condition failure need not produce the same safety consequence. Even in the illustrated deployment, the interaction does not occur if the light is off when Rule B is evaluated. These distinctions separate a possible interaction, its safety consequence, and its occurrence during a particular execution.
 
-% 同样的规则配置并不意味着在所有家庭或每次执行中都会得到同样结果。如果卧室灯无法影响阳台传感器，这一物理交互便不存在；如果灯光能够到达，但未使光照强度超过阈值，规则 B 的条件仍然成立；如果摄像头已经按要求运行，条件失败也不一定产生同样的安全后果。即使在图示部署中，若规则 B 求值时卧室灯已关闭，该交互也不会发生。这些区别说明，需要分别判断交互是否可能存在、其安全后果是什么，以及它是否在某次执行中发生。
+% 同样的规则配置并不意味着在所有家庭或每次执行中都会得到同样结果。如果卧室灯无法影响阳台传感器，这一物理交互便不存在。如果测得的光照强度仍低于阈值，规则 B 的条件成立。如果摄像头已经按要求运行，条件失败也不一定产生同样的安全后果。即使在图示部署中，若规则 B 求值时卧室灯已关闭，该交互也不会发生。这些区别说明，需要分别判断交互是否可能存在、其安全后果是什么，以及它是否在某次执行中发生。
 
-The example therefore requires a detector to connect the source action to the target condition through deployment-specific physical channel information, evaluate the consequence against the expected camera state, and check the corresponding rule events and device states during execution. The following section describes the challenges in meeting these requirements.
+The example therefore requires a detector to connect the source action to the target condition through deployment-specific physical channel information, evaluate the consequence against the expected camera state, and check the corresponding rule events and device states during execution.
 
-% 因此，该示例要求检测器利用具体部署中的物理通道信息，将源动作与目标条件联系起来；根据摄像头预期状态判断交互后果；并在执行过程中检查对应的规则事件和设备状态。下面讨论满足这些要求所面临的挑战。
+% 因此，该示例要求检测器利用具体部署中的物理通道信息，将源动作与目标条件联系起来，根据摄像头预期状态判断交互后果，并在执行过程中检查对应的规则事件和设备状态。

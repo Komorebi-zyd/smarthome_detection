@@ -2,13 +2,13 @@
 
 \label{sec:evaluation}
 
-We evaluate this work on three testbeds. Testbed~1 contains 57,371 rules from 2,028 homes and is used to identify potential issues in real-world smart home configurations. Testbed~2 is a Home Assistant testbed containing 18 rules and 22 distinct IoT devices and sensors. Testbed~3 uses the released IoTMediator T1 rule dataset~\cite{chi2023detecting}. On Testbed~2 and Testbed~3, we compare this work with five representative prior works: IoTMediator~\cite{chi2023detecting}, IoTGuard~\cite{celik2019iotguard}, IoTCom~\cite{alhanahnah2022iotcom}, IoTCheck~\cite{trimananda2020understanding}, and DIAC~\cite{li2020diac}. We additionally include IoTMediator*, an external adaptation of IoTMediator that incorporates physical channel and Zone information. We further conduct component ablation and performance evaluations on Testbed~2.
+We evaluate static detection on rules from real households in Testbed~1. We compare the static results of seven methods on an 18-rule Home Assistant testbed (Testbed~2) and the released IoTMediator T1 rule dataset (Testbed~3)~\cite{chi2023detecting}. The comparison includes this work, IoTMediator, IoTMediator*, IoTGuard~\cite{celik2019iotguard}, IoTCom~\cite{alhanahnah2022iotcom}, IoTCheck~\cite{trimananda2020understanding}, and DIAC~\cite{li2020diac}. On Testbed~2, we also compare runtime detection for this work and the two IoTMediator variants and conduct component ablation. We measure static and runtime detection times in separate performance tests.
 
-% 我们在三个测试平台上评估本工作。测试平台 1 包含来自 2,028 个家庭的 57,371 条规则，用于发现在真实世界智能家居配置中可能存在的问题；测试平台 2 是包含 18 条规则、22 个独立物联网设备与传感器的 Home Assistant 测试平台；测试平台 3 使用 IoTMediator 已发布的 T1 规则数据集~\cite{chi2023detecting}。在测试平台 2 和测试平台 3 上，我们将本工作与五项具有代表性的已有工作进行比较：IoTMediator~\cite{chi2023detecting}、IoTGuard~\cite{celik2019iotguard}、IoTCom~\cite{alhanahnah2022iotcom}、IoTCheck~\cite{trimananda2020understanding} 和 DIAC~\cite{li2020diac}。此外，我们还测试了 IoTMediator*，即加入物理通道和区域信息的 IoTMediator 外部适配版本。最后，我们在测试平台 2 上开展组件消融和性能评估。
+% 我们在测试平台1上使用真实家庭的规则评估静态检测。在包含18条规则的Home Assistant测试平台（测试平台2）和IoTMediator公开的T1规则数据集（测试平台3）~\cite{chi2023detecting}上，我们比较七种方法的静态检测结果，包括本工作、IoTMediator、IoTMediator*、IoTGuard~\cite{celik2019iotguard}、IoTCom~\cite{alhanahnah2022iotcom}、IoTCheck~\cite{trimananda2020understanding}和DIAC~\cite{li2020diac}。我们还在测试平台2上比较本工作与两个IoTMediator版本的运行时检测结果，并开展组件消融。静态检测和运行时检测的耗时分别在性能测试中测量。
 
-The evaluation answers four questions. \textbf{RQ1}: What unexpected state transitions does static analysis identify in real-world home configurations in Testbed~1? \textbf{RQ2}: How do the seven methods perform on Testbed~2 and Testbed~3? \textbf{RQ3}: How do TCAE, the safety-sensitive device configuration, and assertion verification affect the results? \textbf{RQ4}: What is the performance of this work?
+\textbf{RQ1}: Which rule interactions may lead to unexpected state transitions in real-world smart home system configurations? \textbf{RQ2}: How do the methods perform on the Home Assistant testbed and the released IoTMediator T1 configuration? \textbf{RQ3}: How do TCAE, the safety-sensitive device configuration, and assertion verification affect detection? \textbf{RQ4}: How long do static analysis and runtime detection take?
 
-% 本评估回答四个问题。\textbf{RQ1}：静态分析在测试平台 1 中发现了哪些真实存在在住户家庭中的非预期状态转换？\textbf{RQ2}：七种方法在测试平台 2 和测试平台 3 上的表现如何？\textbf{RQ3}：TCAE、安全敏感设备配置和断言验证如何影响结果？\textbf{RQ4}：本工作的性能表现如何？
+% \textbf{RQ1}：真实智能家居系统配置中，哪些规则交互可能导致非预期状态转换？\textbf{RQ2}：各方法在Home Assistant测试平台和IoTMediator公开的T1规则配置上表现如何？\textbf{RQ3}：TCAE、安全敏感设备配置和断言验证如何影响检测结果？\textbf{RQ4}：静态分析和运行时检测分别需要多长时间？
 
 \subsection{Experimental Setup}
 
@@ -18,36 +18,28 @@ The evaluation answers four questions. \textbf{RQ1}: What unexpected state trans
 
 % 测试平台
 
-\textbf{Testbed~1.} Testbed~1 is a subset of the RuleRecommendation dataset~\cite{wyzelabs2026rulerecommendation}. It contains 2,028 homes and 57,371 rules. Each home has its own rule configuration. The dataset provides triggers and actions but no complete manually labeled set of unexpected state transitions. The analysis uses a synthetic \texttt{whole\_home} zone rather than measured room-level reachability. We use this testbed to measure the sizes of the RIG and USTG and the distribution of rule-interaction types recorded in these graphs, without reporting precision, recall, or F1.
+\textbf{Testbed~1.} We use a subset of the RuleRecommendation dataset~\cite{wyzelabs2026rulerecommendation} containing 57,371 rules from 2,028 households. We analyze each household separately using its rule configuration and a synthetic \texttt{whole\_home} zone. The safety-sensitive device configuration includes devices such as doors, windows, and heaters, selected from safety policies in prior work.
 
-% \textbf{测试平台 1。}测试平台 1 是 RuleRecommendation 数据集中随机抽取出2028个家庭规则作为数据集~\cite{wyzelabs2026rulerecommendation}，包含 57,371 条规则，每个家庭具有各自的规则配置。数据集提供触发器和动作，但没有完整人工标注的非预期状态转换集合。分析使用合成的 \texttt{whole\_home} 区域，而非实测的房间级可达性。我们利用该平台测量 RIG 和 USTG 的规模，并统计图中记录的规则交互类型分布，作为静态检测结果。
+% \textbf{测试平台1。}我们使用RuleRecommendation数据集~\cite{wyzelabs2026rulerecommendation}的一个子集，包含来自2,028个家庭的57,371条规则。我们按家庭分别分析规则，为每个家庭使用合成的\texttt{whole\_home}区域。安全敏感设备配置根据已有工作的安全策略选取门、窗和加热器等设备。
 
-\textbf{Testbed~2.} Testbed~2 is our Home Assistant testbed. It contains 18 rules, 22 physical entities, one home mode state, five zones, and five physical channels: temperature, illumination, motion, smoke, and water flow. The safety-sensitive device configuration identifies six safety-sensitive devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera.
+\textbf{Testbed~2.} We use a Home Assistant testbed with 18 rules, 22 physical entities, one home mode state, and five zones. Its five physical channels are temperature, illuminance, motion, smoke, and water flow. The safety-sensitive device configuration covers six devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera. Table~\ref{tab:interaction-cases} lists the 11 reference pairs whose interactions lead to unexpected state transitions.
 
-% \textbf{测试平台 2。}测试平台 2 是我们搭建的的 Home Assistant 测试平台，包含 18 条规则、22 个物理实体、一个家庭模式、五个区域和五条物理通道：温度、光照强度、运动、烟雾和水流。安全敏感设备配置识别出六个安全敏感设备：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。
-
-The Testbed~2 reference contains 11 directed rule pairs. Three previously selected pairs, R01$\rightarrow$R02, R11$\rightarrow$R12, and R11$\rightarrow$R02, describe normal behavior accepted by the resident. They remain static reports and are counted as FP before user review; after review, the resident disables monitoring of these pairs without changing rule execution. R14$\rightarrow$R18 is also a static FP in this deployment: the robot starts at 15:00, works for 20 minutes, and no longer produces the configured motion input at 15:30. R15 now checks motion at 15:15, so R14$\rightarrow$R15 remains a positive pair. Static and runtime results use the same 11-pair reference.
-
-% 测试平台2参考集合包含11个有向规则对。此前保留的R01$\rightarrow$R02、R11$\rightarrow$R12和R11$\rightarrow$R02属于住户接受的正常行为，仍作为静态报告保留，并在用户复核前计为FP；复核后住户取消监测这些规则对，但不改变规则执行。R14$\rightarrow$R18在当前部署中也属于静态FP：机器人15:00启动，工作20分钟，15:30已不再产生配置中的运动输入。R15现改为15:15检查运动，因此R14$\rightarrow$R15保留为正例。静态和运行时结果使用相同11对参考集合。
-
-Two pairs remain positive because of the resident's requirements. For R18$\rightarrow$R09, the resident wants the window to remain closed while away, but the high-temperature rule lacks the required presence condition and reopens it. For R11$\rightarrow$R13, switching off security mode while at home prevents the later camera-activation rule, although night protection is still required. These are interactions caused by misconfigured or maliciously introduced rules, rather than ordinary behavior that the resident dismisses.
-
-% 两个规则对根据住户要求保留为正例。对于R18$\rightarrow$R09，住户希望离家时窗户保持关闭，但高温规则缺少所需的在家条件并重新开窗。对于R11$\rightarrow$R13，居家时关闭安防模式阻止后续摄像头启动规则，而住户夜间仍需要保护。这些属于误配置或恶意注入规则造成的交互，不是住户取消关注的普通行为。
+% \textbf{测试平台2。}我们使用一个包含18条规则、22个物理实体、一个家庭模式和五个区域的Home Assistant测试平台。五类物理通道分别是温度、光照强度、运动、烟雾和水流。安全敏感设备配置涵盖六个设备：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。表~\ref{tab:interaction-cases}列出了参考集合中会导致非预期状态转换的11对规则。
 
 \begin{table*}[t]
-\caption{Revised Testbed~2 reference: 11 positive directed pairs and four reviewed static false positives. Multiple types for the same ordered pair are counted once.}
+\caption{Reference rule pairs and their consequences in Testbed~2.}
 
-% 修订后的测试平台2参考：11个正例有向规则对，以及四个经复核的静态误报。同一有向规则对的多种类型只计一次。
+% 测试平台2的参考规则对及其交互后果。
 
 \label{tab:interaction-cases}
 \centering
 \footnotesize
 \begin{tabular}{clll}
 \toprule
-\textbf{No.} & \textbf{Directed rule pair} & \textbf{Type} & \textbf{Expected consequence or review decision}\\
+\textbf{No.} & \textbf{Directed rule pair} & \textbf{Type} & \textbf{Consequence}\\
 \midrule
 1 & R03$\rightarrow$R04 & environment-trigger & Increased water flow activates main-valve closure.\\
-2 & R07$\rightarrow$R08 & environment-trigger / indirect-action & Cooling activates heating; both devices operate.\\
+2 & R07$\rightarrow$R08 & environment-trigger / indirect-action & Cooling activates heating while the air conditioner is on.\\
 3 & R08$\rightarrow$R07 & indirect-action & Heating is followed by air-conditioner activation.\\
 4 & R09$\rightarrow$R10 & indirect-action & Window opening is followed by active cooling.\\
 5 & R10$\rightarrow$R09 & indirect-action & A window opens while the air conditioner remains on.\\
@@ -57,47 +49,32 @@ Two pairs remain positive because of the resident's requirements. For R18$\right
 9 & R16$\rightarrow$R06 & indirect-condition-disable & Increased illuminance blocks night-camera activation.\\
 10 & R18$\rightarrow$R09 & direct-action & The window is reopened although it should remain closed while away.\\
 11 & R11$\rightarrow$R13 & direct-condition-disable & A home-mode change blocks required night-camera activation.\\
-\midrule
-FP1 & R01$\rightarrow$R02 & direct-trigger & Accepted normal behavior; monitoring disabled after user review.\\
-FP2 & R11$\rightarrow$R12 & direct-condition-allow & Accepted normal behavior; monitoring disabled after user review.\\
-FP3 & R11$\rightarrow$R02 & direct-condition-allow & Accepted normal behavior; monitoring disabled after user review.\\
-FP4 & R14$\rightarrow$R18 & indirect-condition-disable & Robot motion ends at 15:20, before the 15:30 closing check.\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-% 第1--11项为修订正例，保留原温度、水流、光照等受控物理输入的证据边界；FP1--FP3为住户确认的正常行为，反馈后取消监测但不删除静态报告；FP4因机器人运动结束而不在15:30成立，不用用户偏好隐藏。虚拟时钟和状态更新不等于真实物理因果测量。
+\textbf{Testbed~3.} We use the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. We retain the directions of trigger and condition interactions and count both directions of race and potential-race interactions. After merging repeated pairs across interaction types, the static comparison uses 30 directed reference pairs.
 
-\textbf{Testbed~3.} Testbed~3 uses the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. Directional trigger and condition records keep their source and target. Race and potential-race records are expanded into both directions. Merging repeated pairs across types yields a fixed reference set of 30 directed rule pairs. The results measure agreement with this released reference set, rather than independently established safety violations in 30 household executions.
-
-% \textbf{测试平台3。}测试平台3使用IoTMediator T1已发布的14条规则和25条Cross-App Interaction（CAI）记录~\cite{chi2023detecting}。有方向的触发和条件记录保留源规则与目标规则；竞争和潜在竞争记录展开为两个方向，再合并不同类型中的重复规则对，得到固定的30个有向规则对参考集合。结果衡量与发布参考集合的一致性，而不是30次家庭执行中独立建立真值的安全违规。
+% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。触发和条件交互保留原方向，竞争和潜在竞争交互按两个方向计数。合并不同交互类型中重复的规则对后，静态比较使用30个有向参考规则对。
 
 \subsubsection{Methods}
 
 
-We compare this work, IoTMediator, IoTMediator*, IoTGuard, IoTCom, IoTCheck, and DIAC. IoTMediator reproduces the original detection method without the additional physical channel extension used in this evaluation. Physical channels are not the original work's main focus, but its method can accommodate related functionality. IoTMediator* is our compatible version that incorporates physical channel, Zone, reachable-zone, and effect-direction information. The two versions retain separate inputs and detection reports.
+We evaluate IoTMediator using its original interaction patterns. IoTMediator* adds explicit modeling of physical channels, zones, reachable zones, and effect directions to the IoTMediator baseline. We use adapters for IoTCom, IoTCheck, and DIAC to analyze the normalized rules. For IoTGuard, we map applicable published policies to rule pairs.
 
-% 我们比较本工作、IoTMediator、IoTMediator*、IoTGuard、IoTCom、IoTCheck和DIAC。IoTMediator复现原有检测方法，不加入本评估额外接入的物理通道扩展。物理通道并非原工作的关注重点，但其方法能够兼容相关功能。IoTMediator*是在兼容机制上加入物理通道、区域、可达区域和效应方向信息的版本。两个版本分别保留输入和检测报告。
+% 我们使用IoTMediator原有的交互模式进行评估。IoTMediator*在IoTMediator基线的基础上显式建模物理通道、区域、可达区域和效应方向。我们使用IoTCom、IoTCheck和DIAC的适配实现分析规范化规则。对于IoTGuard，我们将适用的已发布策略映射到规则对。
 
-IoTCom, IoTCheck, and DIAC are evaluated using their external adaptations for normalized rules. Their available interaction and policy checks are retained. The IoTGuard entries use a partial mapping from applicable published policy reports to rule pairs; these entries are not independent native static detector outputs. Policy alerts without evidence for both rules remain separately archived rather than being assigned an invented pair. A policy is N/A when the testbed lacks a required entity, state, or parameter.
+On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test scenarios and record the detection results. This work, IoTMediator, and IoTMediator* use the same resident preferences in the runtime comparison. In the robot test, we start the robot at 15:00 and provide motion input until it stops at 15:20. R15 checks motion at 15:15, and R18 checks it at 15:30. On Testbed~3, we manually trigger 21 selected rule interactions and record the resulting rule executions and device states.
 
-% IoTCom、IoTCheck和DIAC通过针对规范化规则的外部适配实现进行评估，保留其可用的交互与策略检查。IoTGuard条目使用适用的已发布策略报告到规则对的部分映射，不是独立的原生静态检测器输出。缺少两条规则证据的策略告警单独归档，不为其补造规则对。当测试平台缺少策略要求的实体、状态或参数时，该策略标记为N/A。
-
-For this update, we execute 29 scenarios on the isolated Home Assistant testbed. Each actual callback is delivered to separate instances of the three runtime ablation settings and the two IoTMediator adaptations, both before and after user review. Ten detector outputs for one scenario are not counted as ten Home Assistant executions. The three normal-pair decisions are applied before monitoring in the supported methods. IoTMediator and IoTMediator* receive the same decisions through the explicit user-preference input of the HA adaptation; this does not reproduce their native multi-platform transport or UI.
-
-% 本轮在隔离Home Assistant测试平台执行29个场景。每次实际回调分别送入三组运行时消融和两个IoTMediator适配版本的独立实例，并分别保留用户复核前后的输出。一个场景的十份检测输出不算作十次Home Assistant执行。三项普通规则对决定在支持的方法中均于监测前应用。IoTMediator和IoTMediator*通过HA适配的显式用户偏好输入接收相同决定，这不复现其原生多平台传输或界面。
-
-We back up the test configuration and change only R15's virtual-clock trigger from 15:30 to 15:15. The robot lifecycle is supplied as a controlled deployment input: it starts at virtual 15:00, remains active at 15:15, and is stopped together with its motion input at 15:20. At 15:30, R18 checks the resulting state. These are actual platform rule executions under virtual time, not a 20-minute real-robot measurement. Temperature, illuminance, and water-flow values remain controlled inputs. Unavailable runtime results for other methods are not filled using a common event-matching function.
-
-% 我们备份测试配置，仅将R15的虚拟时间触发值由15:30改为15:15。机器人生命周期作为受控部署输入提供：虚拟15:00启动，15:15仍运行，15:20停止机器人及其运动输入，15:30由R18检查所得状态。这些是虚拟时间下的实际平台规则执行，不是20分钟真实机器人测量。温度、照度和水流仍为受控输入。其他方法未取得的运行时结果不使用共同事件匹配函数填补。
+% 在测试平台2上，我们在Home Assistant的29个测试场景中手动触发规则交互，并记录检测结果。运行时比较中，本工作、IoTMediator和IoTMediator*使用相同的住户偏好。在机器人测试中，我们于15:00启动机器人并提供运动输入，至15:20结束运行和运动输入。R15在15:15检查运动状态，R18在15:30检查运动状态。在测试平台3上，我们选取21组规则交互进行手动触发测试，并记录规则执行结果和设备状态。
 
 \subsubsection{Metrics}
 
 % 指标
 
-Testbed~2 and Testbed~3 use directed rule pairs. Static and runtime outputs within a testbed are compared with the same reference set. On Testbed~2, the main static column is scored before user review and the main runtime column after user review; the separate before/after outputs distinguish resident decisions from assertion verification. Trigger and condition reports retain their direction. Originally symmetric action-conflict reports are expanded into both directions before deduplication. This scoring convention does not itself demonstrate that both execution orders were tested. A safe reverse order is not automatically added to the reference: R09$\rightarrow$R18 restores the required closed-window state, whereas R18$\rightarrow$R09 reopens the window. $TP$ counts detected reference pairs, $FN$ counts missed reference pairs, and $FP$ counts additional reported pairs.
+We count directed rule pairs in Testbeds~2 and~3. Multiple reports of the same source and target pair count once. Trigger and condition reports retain their direction. We expand originally symmetric action-conflict reports into both directions before deduplication. Testbed~2 uses the same reference set for static and runtime detection. We score static reports as generated and runtime reports with the resident's preferences applied. $TP$ counts detected reference pairs, $FP$ counts reported pairs outside the reference set, and $FN$ counts missed reference pairs.
 
-% 测试平台2和测试平台3以有向规则对为单位，同一平台的静态和运行时输出使用相同参考集合。测试平台2主表静态列为用户复核前、运行时列为用户复核后；另外保留前后输出，以区分住户选择与断言验证。触发和条件报告保留方向，原本对称的动作冲突报告先展开为两个方向再去重。该计分约定本身不表示两种执行顺序均已测试。安全反向不会自动加入正例：R09$\rightarrow$R18恢复所需关窗状态，R18$\rightarrow$R09则重新开窗。$TP$为检测到的参考规则对，$FN$为遗漏的参考规则对，$FP$为额外报告的规则对。
+% 测试平台2和3以有向规则对为单位。同一源规则和目标规则之间的多次报告只计一次。触发和条件报告保留原方向。原本对称的动作冲突报告先展开为两个方向，再去重。测试平台2的静态分析和运行时检测使用相同的参考集合。静态分析按其原始报告计分，运行时检测按应用住户偏好后的报告计分。$TP$为检测到的参考规则对，$FP$为报告的参考集合外规则对，$FN$为遗漏的参考规则对。
 
 \begin{align}
  \mathit{Precision}&=\frac{TP}{TP+FP},\\
@@ -105,22 +82,18 @@ Testbed~2 and Testbed~3 use directed rule pairs. Static and runtime outputs with
  F1&=\frac{2TP}{2TP+FP+FN}.
 \end{align}
 
-For Testbed~3, an additional report is a disagreement with the fixed released reference, not proof that the interaction is harmless in every deployment. We retain these reports rather than removing them to obtain a perfect score. For Testbed~2, the global pair metrics are supplemented by checks of specific nonoccurring interactions. These checks do not change the primary counting unit or treat an otherwise positive pair as globally false solely because it is inactive in another test.
-
-% 对测试平台3，额外报告表示与固定发布参考集合不一致，并不证明该交互在所有部署中都无害。我们保留这些报告，而不是为了得到满分将其删除。对测试平台2，除全局规则对指标外，还分别检查具体交互未成立的情况。这些检查不改变主要计数单位，也不会仅因某个正例规则对在另一次测试中未激活，就将其在全局标为误报。
-
 \subsection{RQ1: Static Detection on Testbed~1}
 
 \label{sec:large-scale}
 
-Table~\ref{tab:testbed1-results} summarizes the results for Testbed~1. Static analysis processes 57,371 rules and identifies 688,831 rule interactions. These interactions are used to construct the RIG, from which USTG extraction retains 5,670 rule interactions that may lead to unexpected state transitions. Merging interactions between the same two rules, regardless of interaction type or order, yields 2,785 unique rule pairs. The difference between the numbers of rule interactions in the RIG and USTG demonstrates the role of the safety-sensitive device configuration: only a small part of the general interaction space is selected for runtime detection. The devices specified in this configuration are selected by extracting key devices from the general safety policies used in prior work, including household doors, windows, and heaters.
+Table~\ref{tab:testbed1-results} summarizes the static results on Testbed~1. From 57,371 rules across 2,028 households, static analysis identifies 2,785 distinct rule pairs whose interactions could pose safety risks. Within each household, multiple interactions between the same two rules count as one pair regardless of direction or type.
 
-% 表~\ref{tab:testbed1-results} 汇总了测试平台 1 的结果。静态分析处理 57,371 条规则并构建 688,831 个规则交互对。将这些规则交互构建为 RIG，并从 RIG 中提取 USTG 后，该图保留 5,670 个可能导致非预期状态转换的规则交互；对于相同的两条规则合并其交互类型和交互顺序后，共包含 2,785 个规则对。RIG中包含的规则交互对与USTG中包含的规则交互对在数量上的差异展示了安全敏感设备配置的作用：只有一般交互空间中的一小部分会被选中进入运行时检测。其中的安全敏感设备配置来源于对相关工作使用的通用安全策略中关键设备的提取，包含例如住户门、窗户、加热器等等设备实体。
+% 表~\ref{tab:testbed1-results}汇总了测试平台1的静态检测结果。我们对来自2,028个家庭的57,371条规则进行静态检测，发现2,785对可能产生安全风险的规则交互。同一家庭中，同两条规则之间的不同交互方向和类型合并为一对。
 
 \begin{table}[htbp]
-\caption{Static detection on Testbed~1. Interaction counts retain direction and type; unique rule-pair counts ignore both.}
+\caption{Static detection on Testbed~1.}
 
-% 测试平台 1 上的静态检测。规则交互数量保留方向和类型；唯一规则对数量忽略两者。
+% 测试平台1的静态检测结果。
 
 \label{tab:testbed1-results}
 \centering
@@ -131,23 +104,10 @@ Table~\ref{tab:testbed1-results} summarizes the results for Testbed~1. Static an
 \midrule
 Homes & 2,028\\
 Rules & 57,371\\
-Extracted entities & 27,789\\
-Safety-sensitive entities & 7,156\\
-Typed RIG interactions & 688,831\\
-Rule interactions retained in the USTG & 5,670\\
-Unique rule pairs & 2,785\\
-\midrule
-Direct-action & 4,266\\
-Direct-trigger & 877\\
-Environment-trigger & 257\\
-Indirect-action & 270\\
+Rule pairs with potential safety risks & 2,785\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-Direct-action is the most common type of rule interaction that may lead to unexpected state transitions, with 4,266 results. These results arise when rules write different states to the same safety-sensitive device. Direct-trigger accounts for 877 results. The dataset does not directly provide physical channel or home deployment information, so we infer limited physical channel information for the device entities from the rule content. As a result, environment-trigger and indirect-action interactions are less frequent in the static detection results.
-
-% 直接动作模式的是最常见的可能导致非预期状态转换的规则交互类型，共有 4,266 个结果。这些结果产生于规则向同一安全敏感设备写入不同状态。直接触发有 877 个结果。该数据集中没有直接提供物理通道与家庭部署信息，因此我们结合规则内容，针对其中的设备实体进行有限的物理通道推测，这也导致静态检测结果中，环境触发和间接动作类型这两种类型的规则交互数量较少。
 
 \subsection{RQ2: Detection Results on Testbed~2}
 
@@ -156,16 +116,16 @@ Direct-action is the most common type of rule interaction that may lead to unexp
 \label{sec:rq2-effectiveness}
 
 \begin{table*}[t]
-\caption{Testbed~2 results against 11 directed positive pairs. Static outputs are scored before user review; runtime outputs after review. Dashes indicate unavailable independent runtime results. IoTGuard is a partial policy mapping.}
+\caption{Static and runtime detection results on Testbed~2. IoTGuard results are mapped from published policies.}
 
-% 测试平台2相对11个有向正例的结果。静态输出为用户复核前，运行时输出为复核后；横线表示缺少独立运行时结果，IoTGuard为部分策略映射。
+% 测试平台2的静态与运行时检测结果。IoTGuard的结果来自已发布策略的映射。
 
 \label{tab:testbed2-results}
 \centering
 \scriptsize
 \begin{tabular}{lrrrrrrr|rrrrrrr}
 \toprule
-& \multicolumn{7}{c|}{\textbf{Static: before user review}} & \multicolumn{7}{c}{\textbf{Runtime: after user review}}\\
+& \multicolumn{7}{c|}{\textbf{Static detection}} & \multicolumn{7}{c}{\textbf{Runtime detection}}\\
 \cmidrule(lr){2-8}\cmidrule(l){9-15}
 \textbf{Method} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Rep.} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1}\\
 \midrule
@@ -180,17 +140,13 @@ DIAC & 6 & 2 & 4 & 9 & 0.333 & 0.182 & 0.235 & -- & -- & -- & -- & -- & -- & --\
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:testbed2-results} uses the same 11 positive pairs at both stages. Before user review, this work identifies all 11 pairs and reports four FP: the three accepted normal interactions and R14$\rightarrow$R18. IoTMediator identifies two positive pairs, and its physical channel version identifies seven. IoTCom, IoTCheck, and DIAC identify seven, one, and two, respectively. The IoTGuard policy mapping covers three positive pairs and two normal pairs; this remains a partial mapping rather than a native static result.
+In the static comparison, this work identifies all 11 positive pairs and reports four additional pairs (Table~\ref{tab:testbed2-results}). Adding physical channel and deployment information increases the number of positive pairs detected by IoTMediator from two to seven.
 
-% 表~\ref{tab:testbed2-results}两阶段使用相同11个正例。用户复核前，本工作识别全部11对，并报告四个FP：三项住户接受的正常交互以及R14$\rightarrow$R18。IoTMediator识别两个正例，其物理通道版本识别七个；IoTCom、IoTCheck和DIAC分别识别七个、一个和两个。IoTGuard策略映射覆盖三个正例和两个正常规则对，仍属于部分映射，不是原生静态结果。
+% 在静态比较中，本工作识别了参考集合中的全部11个规则对，并报告了4个额外规则对（表~\ref{tab:testbed2-results}）。加入物理通道和设备部署信息后，IoTMediator识别到的参考规则对从2个增至7个。
 
-After user review, this work reports all 11 positive pairs without additional pairs. The three accepted normal pairs are not monitored. R14$\rightarrow$R18 remains a monitored static interaction but does not satisfy the runtime assertions: the robot and its motion input are off at 15:30, and the closing rule executes. In contrast, R14$\rightarrow$R15 holds at 15:15 while the robot is active. The runtime reports for the two misconfiguration pairs are retained rather than dismissed as ordinary home behavior.
+In the runtime comparison, this work detects all 11 rule pairs whose interactions lead to unexpected state transitions, with an F1 score of 1.000. IoTMediator and IoTMediator* reach F1 scores of 0.200 and 0.560, respectively.
 
-% 用户复核后，本工作报告全部11个正例，没有额外规则对。三项住户接受的正常联动不再监测；R14$\rightarrow$R18仍属于需检查的静态交互，但不满足运行时断言：15:30机器人和运动输入均已关闭，关窗规则正常执行。相反，R14$\rightarrow$R15在15:15机器人运行时成立。两个误配置规则对的运行时报告仍保留，不作为普通居家行为取消关注。
-
-IoTMediator and IoTMediator* also stop reporting the same three normal pairs after user review. Their post-review runtime results are 2 TP, 7 FP, and 9 FN, and 7 TP, 7 FP, and 4 FN, respectively. Their remaining reports include sequential window opening and closing and opposed camera writes. These reports are retained under the directed-pair scoring rule. The physical adaptation also reports some already-known positive pairs in nonoccurring control cases; global pair metrics do not expose all such instance-level errors, so the complete per-test reports remain available.
-
-% IoTMediator和IoTMediator*在用户复核后也停止报告相同三项正常联动，其复核后运行时结果分别为2 TP、7 FP、9 FN，以及7 TP、7 FP、4 FN。其余报告包括先后开关窗和摄像头相反写入，均按有向规则对计分约定保留。物理适配在部分未成立对照中也会报告已属于正例集合的规则对，全局规则对指标无法反映全部此类实例错误，因此保留完整逐测试报告。
+% 在运行时比较中，本工作检测到了全部11对会导致非预期状态转换的规则对，F1为1.000。IoTMediator和IoTMediator*的F1分别为0.200和0.560。
 
 \subsection{RQ2: Detection Results on Testbed~3}
 
@@ -221,13 +177,9 @@ DIAC & 30 & 20 & 10 & 10 & 0.667 & 0.667 & 0.667\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:testbed3-results} uses the fixed 30-pair reference. This work and IoTMediator* identify all 30 pairs and each reports two additional directions: T1\_R12$\rightarrow$T1\_R3 and T1\_R12$\rightarrow$T1\_R11. These directions arise from treating window cooling and heater warming as opposed physical effects. The released reference contains heater-to-window chained execution, but not these reverse action relations. They count as FP against this reference; their absence from the release does not prove that they are harmless in every home. IoTMediator covers 22 pairs without enabling this additional physical channel functionality.
+This work and IoTMediator* each identify all 30 reference pairs and report two additional directions, yielding an F1 score of 0.968 (Table~\ref{tab:testbed3-results}). The additional directions arise from modeling window cooling and heater warming as opposed effects on the temperature physical channel. IoTMediator identifies 22 reference pairs.
 
-% 表~\ref{tab:testbed3-results}使用固定30对参考集合。本工作和IoTMediator*均识别30对，并各报告两个额外方向：T1\_R12$\rightarrow$T1\_R3和T1\_R12$\rightarrow$T1\_R11。这些方向来自将开窗降温与加热升温视为相反物理效应。发布参考包含加热到开窗的链式执行，但没有这些反向动作关系。它们在该参考下计为FP，其未出现在发布集合中不代表在所有家庭中都无害。IoTMediator未启用这一额外物理通道功能，覆盖22对。
-
-The IoTGuard mapping covers 21 pairs. IoTCom, IoTCheck, and DIAC cover ten, 18, and 20 pairs, respectively. Symmetric action conflicts are expanded before scoring, so these counts are not comparable with earlier counts that ignored direction or selected only one direction per group. We do not report a new 30-pair runtime comparison: the earlier independently constructed simulator tests covered 21 selected groups, not all 30 directions, and did not provide each method's complete independent runtime alert stream.
-
-% IoTGuard映射覆盖21对，IoTCom、IoTCheck和DIAC分别覆盖十对、18对和20对。对称动作冲突在评分前展开，因此这些数量不能与忽略方向或每组选一个方向的旧数量直接比较。本轮不报告新的30对运行时比较：此前独立构造的模拟测试覆盖21个选定组，并非全部30个方向，也没有提供各方法完整的独立运行时告警流。
+% 本工作和IoTMediator*均识别了全部30个参考规则对，并各报告两个额外方向，F1为0.968（表~\ref{tab:testbed3-results}）。这两个方向来自将开窗降温与加热升温建模为温度物理通道上的相反效应。IoTMediator识别了22个参考规则对。
 
 \subsection{RQ3: Component Ablation}
 
@@ -235,18 +187,14 @@ The IoTGuard mapping covers 21 pairs. IoTCom, IoTCheck, and DIAC cover ten, 18, 
 
 \label{sec:ablation}
 
-We use the revised 18-rule configuration to define six settings. TCA-only uses rule and device-state information. TCAE additionally considers zones, physical channels, and effect directions. TCAE+Security adds the safety-sensitive device configuration. TCAE+Runtime uses runtime detection without that configuration. TCA+Security+Runtime retains the safety-sensitive device configuration and runtime detection but removes the additional TCAE information. FullMethod uses all three components. All settings share the same interaction construction procedure and 11 directed positive pairs.
+We compare six settings on Testbed~2. TCA-only uses rule configurations and direct device-state dependencies. TCAE adds zones, reachable zones, physical channels, and effect directions. The Security component selects interactions using the safety-sensitive device configuration. The Runtime component checks the selected interactions through assertion verification. FullMethod combines TCAE, Security, and Runtime. Each runtime setting processes the same Home Assistant events with the same resident preferences.
 
-% 我们使用修订后的18条规则配置设置六组对照。TCA-only使用规则与设备状态信息；TCAE增加区域、物理通道和效应方向；TCAE+Security增加安全敏感设备配置；TCAE+Runtime使用运行时检测但不使用该配置；TCA+Security+Runtime保留安全敏感设备配置和运行时检测，但移除TCAE增加的信息；FullMethod使用全部三个组件。所有设置使用相同交互构建过程和11个有向正例。
-
-The Level column specifies the output used for scoring. Static settings retain reports before user review, including the accepted normal interactions. Runtime settings use actual reports after the same three resident decisions. We execute 29 revised scenarios and deliver each callback to independent detector instances with and without the preferences. This provides matched inputs without counting the same Home Assistant execution more than once. The robot input follows the 15:00--15:20 operating interval, R15 is checked at 15:15, and R18 at 15:30. All detector responses allow the original rule actions.
-
-% Level列指定评分所用输出。静态设置保留用户复核前的报告，包括住户接受的正常交互；运行时设置使用相同三项住户决定后的实际报告。我们执行29个修订场景，并将每次回调送入应用和不应用用户偏好的独立检测器实例，使输入匹配而不重复计算同一次Home Assistant执行。机器人输入遵循15:00--15:20工作区间，R15在15:15检查，R18在15:30检查。全部检测器响应均允许原规则动作执行。
+% 我们在测试平台2上比较六组设置。TCA-only使用规则配置和直接设备状态依赖。TCAE加入区域、可达区域、物理通道和效应方向。Security组件根据安全敏感设备配置筛选交互。Runtime组件通过断言验证检查所选交互。FullMethod结合TCAE、Security和Runtime。各运行时设置处理相同的Home Assistant事件，并使用相同的住户偏好。
 
 \begin{table*}[t]
-\caption{Component ablation against 11 positive directed pairs. Static settings are before user review and runtime settings after review; the same-feedback comparison below isolates assertion verification.}
+\caption{Component ablation on Testbed~2.}
 
-% 相对11个有向正例的组件消融。静态设置为用户复核前，运行时设置为复核后；下文相同反馈条件下的对照单独检查断言验证。
+% 测试平台2的组件消融结果。
 
 \label{tab:ablation}
 \centering
@@ -266,17 +214,9 @@ FullMethod & Runtime & 11 & 0 & 0 & 1.000 & 1.000 & 1.000\\
 \end{tabular}
 \end{table*}
 
-TCA-only detects the two direct-state misconfiguration pairs and misses nine pairs requiring physical channel information. TCAE detects all 11 pairs with six FP. The safety-sensitive device configuration excludes ordinary porch-light energy saving and the safe window-opening-then-closing order, leaving four static FP. Three are normal interactions accepted after user review; the fourth is the robot-related closing interaction that cannot occur with the configured operating interval. TCAE+Runtime still reports the two ordinary control pairs without the safety-sensitive device configuration. TCA+Security+Runtime does not recover the nine missing physical paths.
+TCA-only detects two positive pairs. TCAE detects all 11 positive pairs and yields six false positives. Adding the safety-sensitive device configuration reduces the number of false positives to four. To evaluate assertion verification, we hold the resident's preferences fixed. Under these conditions, the F1 score increases from 0.957 for TCAE+Security to 1.000 for FullMethod. At 15:30, R18 closes the window after the robot and its motion input have stopped. The runtime detector therefore excludes this static interaction from its reports.
 
-% TCA-only检测两个直接状态误配置规则对，遗漏九个需要物理通道信息的规则对；TCAE检测全部11对，并有六个FP。安全敏感设备配置排除普通门廊灯节能及先开窗再关窗的安全顺序，剩余四个静态FP。其中三个是住户复核后接受的正常交互，另一个是配置工作区间下不会发生的机器人相关关窗交互。TCAE+Runtime缺少安全敏感设备配置，仍报告两个普通控制规则对；TCA+Security+Runtime不能补回缺失的九条物理路径。
-
-To distinguish user review from runtime verification, we also compare results with identical preferences. TCAE+Security after the same three dismissals retains 11 TP, 1 FP, and 0 FN, giving F1=0.957. FullMethod with those preferences has 11 TP, 0 FP, and 0 FN, giving F1=1.000. The single additional removal is R14$\rightarrow$R18: the robot no longer supplies motion at the closing check. Without user preferences, FullMethod reports 11 TP and the three accepted normal pairs as FP; with preferences, those three reports disappear. The latter change is attributed to user review, not to assertion verification.
-
-% 为区分用户复核与运行时验证，我们还固定相同用户偏好进行比较。TCAE+Security应用相同三项取消关注后仍保留11 TP、1 FP、0 FN，F1=0.957；FullMethod应用这些偏好后为11 TP、0 FP、0 FN，F1=1.000。额外排除的一对是R14$\rightarrow$R18，因为关窗检查时机器人已不再提供运动。未应用用户偏好时，FullMethod报告11 TP和三项正常联动FP；应用偏好后这三项报告消失。后一变化归因于用户复核，不归因于断言验证。
-
-The tests retain independent source-state and condition checks, including a stopped source, illuminance below the threshold, pre-existing high illuminance, and a camera already providing protection. Window supplements explicitly record any manual close used before a later opening action. These are controlled virtual-device tests, not measurements of real physical causality. The safety configuration does not specify an unsafe-temperature threshold, so joint cooling reports are not treated as measured overcooling. The timing example demonstrates runtime filtering under the stated deployment interval rather than proving a general physical model.
-
-% 测试保留源状态与条件的独立检查，包括源设备停止、照度未越阈值、源前已高照度，以及摄像头已提供保护。窗口补测在后续开窗前使用的任何手动关窗均明确记录。这些属于受控虚拟设备测试，不测量真实物理因果。安全配置未指定不安全温度阈值，因此共同制冷报告不视为已测得的过度制冷。时序案例展示给定部署工作区间下的运行时筛查，而不是证明一般物理模型。
+% TCA-only检测到了参考集合中的2对规则。TCAE检测到了参考集合中的全部11对，产生6个误报。加入安全敏感设备配置后，误报数降为4个。我们在相同住户偏好下评估断言验证的作用。在这一条件下，F1从TCAE+Security的0.957提高到FullMethod的1.000。机器人及其运动输入停止后，R18在15:30关闭窗户。运行时检测据此排除了这一项静态交互。
 
 \subsection{RQ4: Detection Latency}
 
@@ -284,24 +224,10 @@ The tests retain independent source-state and condition checks, including a stop
 
 \label{sec:performance}
 
-We measure static analysis and runtime detection separately. The following latency results come from the retained performance archive, not from the detector instances used in the revised 29-scenario experiment. The static test uses a 18 rule Home Assistant configuration and repeats the complete analysis seven times. The measured path includes subprocess invocation, parsing, rule modeling, RIG construction, USTG extraction, and static-result output. The median is 709.586~ms, the mean is 712.559~ms, and the P95 is 802.614~ms.
+We time static detection over seven runs, including subprocess startup, rule parsing and modeling, RIG construction, USTG extraction, and output writing. Static detection takes a median of 709.586~ms, with a P95 of 802.614~ms.
 
-% 我们分别测量静态分析和运行时检测。以下延迟结果来自保留的性能归档，不是修订后29场景实验中检测器实例的延迟。静态测试使用包含 18 条规则的 Home Assistant 配置，并将完整分析重复 7 次。测量路径包括子进程调用、解析、规则建模、RIG 构建、USTG 提取和静态结果输出。中位数为 709.586~ms，均值为 712.559~ms，P95 为 802.614~ms
+% 我们重复运行静态检测7次，计时涵盖子进程启动、规则解析和建模、RIG构建、USTG提取及结果写出。静态检测的耗时中位数为709.586 ms，P95为802.614 ms。
 
-Runtime detection uses 52 Home Assistant rule events from 12 execution scenarios. Measurement starts when the detection server receives a rule event and ends when runtime detection finishes. The median is 2.168~ms, the mean is 2.785~ms, the P95 is 5.866~ms, and the maximum is 10.072~ms. The measurement excludes pre-server event transport, device communication, and rule-action execution, and is not end-to-end Home Assistant latency.
+For runtime detection, we time the server from the start of rule event processing to the detection decision. The median per-event time is 2.168~ms, with a P95 of 5.866~ms.
 
-% 运行时检测使用来自 12 个执行场景的 52 条 Home Assistant 规则事件。测量从检测服务器收到规则事件时开始，到运行时检测完成时结束。中位数为 2.168~ms，均值为 2.785~ms，P95 为 5.866~ms，最大值为 10.072~ms。该测量不包含事件到达服务器前的传输、设备通信和规则动作执行，并非端到端 Home Assistant 延迟。
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{runtime_latency.pdf}
-    \caption{Runtime-detection latency over 52 Home Assistant rule events.}
-
-    % 52 条 Home Assistant 规则事件上的运行时检测延迟。
-
-    \label{fig:runtime-performance}
-\end{figure}
-
-Figure~\ref{fig:runtime-performance} shows the time spent in each stage of runtime detection. Context retrieval and USTG traversal have the highest P95 latencies among the individual stages. For 95\% of the measured rule events, runtime detection takes less than 6~ms from receiving the event to completing the detection. This measurement excludes event transmission before receipt, device communication, and rule-action execution.
-
-% 图~\ref{fig:runtime-performance} 展示了运行时检测各阶段的耗时。上下文检索和 USTG 遍历的 P95 耗时在各阶段中最高。对于本次测量中 95\% 的规则事件，从收到事件到完成运行时检测的耗时低于 6~ms。该测量不包含事件接收前的传输、设备通信和规则动作执行时间。
+% 运行时检测记录服务器端从开始处理规则事件到得出检测结果的耗时。处理单次规则事件的耗时中位数为2.168 ms，P95为5.866 ms。

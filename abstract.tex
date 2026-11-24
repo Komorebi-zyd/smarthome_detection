@@ -1,18 +1,18 @@
 \begin{abstract}
 Residents use automation rules to control devices in smart home systems. The action of one rule can affect another rule by changing a device state or a physical quantity such as temperature or illuminance. For example, a bedroom light can raise the illuminance measured on a balcony and prevent a scheduled rule from starting an outdoor camera. If the camera stays off when night monitoring is required, the interaction leads to an unexpected state transition.
 
-% 住户在智能家居系统中使用自动化规则控制设备。一条规则的动作可以通过改变设备状态或温度、光照强度等物理量，影响另一条规则。例如，卧室灯可能提高阳台传感器测得的照度，阻止定时规则启动室外摄像头。如果需要夜间监控时摄像头仍处于关闭状态，这一交互就会导致非预期状态转换。
+% 住户在智能家居系统中使用自动化规则控制设备。一条规则的动作可以通过改变设备状态或温度、光照强度等物理量，影响另一条规则。例如，卧室灯可能提高阳台传感器测得的光照强度，阻止定时规则启动室外摄像头。如果需要夜间监控时摄像头仍处于关闭状态，这一交互就会导致非预期状态转换。
 
 Existing approaches use code analysis or runtime detection to identify rule interactions. They use interaction patterns or safety policies to assess whether these interactions could lead to unexpected state transitions. Some approaches account for physical channels without modeling which zones a device can affect. This makes it difficult to determine whether devices in different zones can affect each other through a shared physical channel. Safety policies that require expert input are also difficult for residents to configure and keep up to date as devices or rules change, increasing the effort needed to deploy and maintain these systems in individual homes.
 
 % 已有工作通过代码分析或运行时检测识别规则交互，并根据交互模式或安全策略判断这些交互是否可能引发非预期状态转换。部分方法虽然考虑了物理通道，却没有描述设备的影响能到达哪些区域，因而难以判断不同区域的设备能否通过同一物理通道相互影响。此外，当安全策略需要专家编写和调整时，普通住户很难自行完成配置，也难以在设备或规则变更后及时更新策略。这增加了方案在家庭中的部署和维护成本。
 
-We combine rule configurations and device deployment information in a Trigger-Condition-Action-Environment (TCAE) model and construct a rule interaction graph (RIG). The safety-sensitive device configuration specifies the expected device states and when they are required. We use it to extract an unexpected state transition graph (USTG), retaining interactions that could change a required device state or block a protective action. For each retained interaction, the runtime detector checks the relevant rule events and device states through assertion verification.
+We combine rule configurations and device deployment information in a Trigger--Condition--Action--Environment (TCAE) model and construct a rule interaction graph (RIG). The safety-sensitive device configuration specifies the expected device states and when they are required. We use it to extract an unexpected state transition graph (USTG), retaining interactions that could change a required device state or block a protective action. For each retained interaction, the runtime detector checks the relevant rule events and device states through assertion verification.
 
 % 我们将规则配置和设备部署信息结合到触发器-条件-动作-环境（TCAE）模型中，并构建规则交互图（RIG）。安全敏感设备配置规定设备的预期状态，以及何时需要维持这些状态。我们据此提取非预期状态转换图（USTG），保留可能使设备偏离所需状态或阻止保护动作的交互。对于每项保留的交互，运行时检测通过断言验证检查相应的规则事件和设备状态。
 
-We analyzed 57,371 automation rules from 2,028 real homes in a publicly available dataset and identified 2,785 rule pairs whose interactions could pose safety risks. In tests on an 18-rule Home Assistant testbed, we detected all 11 rule pairs whose interactions lead to unexpected state transitions. In the performance tests, the median static detection time was 709.586~ms, with a P95 of 802.614~ms. The shared runtime detection server took a median of 2.168~ms per rule event to reach a detection decision, with a P95 of 5.866~ms.
+We analyzed 57,371 automation rules from 2,028 real households in a publicly available dataset and identified 2,785 rule pairs whose interactions could pose safety risks. In tests on an 18-rule Home Assistant testbed, we detected all 11 rule pairs whose interactions lead to unexpected state transitions. In separate performance tests, static detection took a median of 709.586~ms (P95: 802.614~ms). The runtime detection server reached a decision in a median of 2.168~ms per rule event (P95: 5.866~ms).
 
-% 我们对公开数据集中来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能产生安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，我们检测到了全部 11 对会导致非预期状态转换的规则对。性能测试中，静态检测运行耗时的中位数为 709.586 ms，P95 为 802.614 ms。运行时检测中，共用检测服务器处理单次规则事件并得出检测结果的耗时中位数为 2.168 ms，P95 为 5.866 ms。
+% 我们对公开数据集中来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能产生安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，我们检测到了全部 11 对会导致非预期状态转换的规则交互。在单独的性能测试中，静态检测耗时的中位数为 709.586 ms，P95 为 802.614 ms。运行时检测服务器处理单次规则事件并得出检测结果的耗时中位数为 2.168 ms，P95 为 5.866 ms。
 
 \end{abstract}
