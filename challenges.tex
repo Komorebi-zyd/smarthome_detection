@@ -4,30 +4,22 @@
 
 \label{sec:challenges}
 
-The motivating example shows that detecting unexpected state transitions requires both an analysis of possible rule interactions and a check of their safety consequences during execution. We discuss three challenges that connect these requirements to the system design.
+Detecting unexpected state transitions caused by rule interactions presents two challenges.
 
-% 动机示例表明，检测非预期状态转换既需要分析可能的规则交互，也需要检查其在执行过程中的安全后果。下面讨论将这些要求落实到系统设计时面临的三项挑战。
+% 检测由规则交互引发的非预期状态转换面临两项挑战。
 
-\paragraph{Representing rule interactions across devices and physical channels.}
+\paragraph{How to identify all rule interaction patterns?}
 
-% 表示跨设备和物理通道的规则交互。
+% 如何识别所有的规则交互模式？
 
-Rule configurations describe triggers, conditions, and actions, but do not directly describe the physical effects of device actions. In the motivating example, the bedroom light and balcony sensor use different device states, while the light's reachable zone and positive illuminance effect connect Rule A to Rule B's condition. A detector must represent this information together with direct device-state dependencies and distinguish effects on triggers, conditions, and actions. Simply grouping devices by physical channel can introduce interactions between devices that cannot affect one another. The representation must preserve the zone, reachability, and effect direction needed to explain each interaction, while allowing the deployment information to be updated when devices or layouts change.
+Detection based on safety policies can miss unexpected state transitions caused by rule interactions that the policies do not cover. It also relies heavily on security experts to design those policies. Methods based on interaction patterns report conflicts that match specific patterns, so they can miss interactions outside those patterns. For example, IoTCheck checks for conflicts involving access to the same device or a shared global variable. For interactions through physical channels, it issues warnings without determining whether they constitute conflicts~\cite{trimananda2020understanding}. IoTMediator accounts for physical channel effects in chained execution. Its taxonomy does not distinguish patterns such as actions on different devices with opposed or cumulative effects on the same physical channel~\cite{chi2023detecting}.
 
-% 规则配置描述触发器、条件和动作，但不直接描述设备动作的物理效应。在动机示例中，卧室灯与阳台传感器使用不同的设备状态，而灯光的可达区域和正向光照强度效应将规则 A 与规则 B 的条件联系起来。检测器需要将这些信息与直接设备状态依赖共同表示，并区分对触发器、条件和动作的影响。仅按物理通道对设备分组，可能在无法相互影响的设备之间引入交互。因此，表示中必须保留解释每条交互所需的区域、可达性和效应方向，同时允许在设备或布局改变时更新部署信息。
+% 依赖安全策略的检测难以发现策略未覆盖的规则交互所引发的非预期状态转换，而且高度依赖安全专家设计策略。基于规则交互模式的方案将符合特定模式的交互识别为规则冲突，因此可能漏掉这些模式之外的交互。例如，IoTCheck 检查涉及同一设备或共享全局变量的访问冲突。对于通过物理通道发生的交互，它只提示可能存在交互，不判断是否构成冲突~\cite{trimananda2020understanding}。IoTMediator 在链式执行中考虑了物理通道效应。其分类没有区分不同设备的动作对同一物理通道产生相反或累积效应等交互模式~\cite{chi2023detecting}。
 
-\paragraph{Distinguishing ordinary interactions from safety risks.}
+\paragraph{How to select interactions that may lead to unexpected state transitions from a large set of rule interactions?}
 
-% 区分普通交互与安全风险。
+% 如何从大量规则交互中筛选出可能导致非预期状态转换的交互？
 
-Identifying a rule interaction does not by itself establish an unexpected state transition. Lighting changes and coordinated device control can be ordinary household behavior. In the motivating example, increasing balcony illuminance becomes a safety concern because it can prevent a camera from providing required night monitoring, not merely because the two rules share the illuminance physical channel. A detector must relate an interaction to the expected state or protection function of a safety-sensitive device under the applicable context. This judgment must consider both actions that move devices away from expected states and interactions that block protective actions. It must also distinguish an execution order that violates the expected state from one that restores it.
+Rule interactions are common in homes, and many are part of normal operation. For example, residents may use several rules to adjust lighting. Different rules can turn the same light on and off, and these actions can also change the illuminance in different zones. A setup like this can produce many rule interactions, so the challenge is to determine which of them may lead to unexpected state transitions. Treating every rule pair that matches a predefined interaction pattern as a conflict can produce many false positives.
 
-% 识别出规则交互本身并不能说明存在非预期状态转换。照明变化和设备之间的协同控制都可能属于普通家庭行为。在动机示例中，提高阳台光照强度之所以与安全有关，是因为它可能阻止摄像头提供所需的夜间监控，而不仅仅因为两条规则共享光照强度物理通道。检测器需要在适用上下文中，将交互与安全敏感设备的预期状态或保护功能联系起来。判断时既要考虑使设备偏离预期状态的动作，也要考虑阻止保护动作的交互；还需要区分违反预期状态的执行顺序与恢复预期状态的执行顺序。
-
-\paragraph{Checking whether a selected interaction occurs during execution.}
-
-% 检查所选交互是否在执行过程中发生。
-
-Static analysis describes what rules may do, but not which relevant events and states occur together in a particular execution. The bedroom light may be turned off before 19:00, or its effect may not make the balcony illuminance exceed the threshold. In either case, the static interaction does not establish that camera activation is prevented. Runtime detection must check the source execution, the persistence of its relevant effects, the target trigger or condition, and the required safety context. It also needs to distinguish a condition blocked by the selected interaction from an unrelated condition failure. Checking only interactions selected by static analysis avoids comparing every event with every installed rule, but requires the static result to retain the evidence needed for assertion verification.
-
-% 静态分析描述规则可能产生的行为，但不能确定某次执行中哪些相关事件和状态会共同出现。卧室灯可能在 19:00 前关闭，或其效应未使阳台光照强度超过阈值。在这两种情况下，静态交互都不能说明摄像头启动受到了阻止。运行时检测需要检查源规则执行、相关效应是否持续、目标触发器或条件，以及所需的安全上下文；还需要区分由所选交互阻止的条件与无关原因造成的条件失败。只检查静态分析选出的交互，可以避免将每个事件与全部已安装规则进行比较，但也要求静态结果保留断言验证所需的证据。
+% 规则交互在家庭中很常见，其中许多属于正常行为。例如，住户可以用多条规则调节灯光，由不同规则控制同一盏灯的开和关。这些动作也会影响不同区域的光照强度。这样的配置会产生大量规则交互，如何从中筛选出可能导致非预期状态转换的交互是一项挑战。若把所有符合预定义规则交互模式的规则对都作为冲突报告，就可能产生大量误报。
