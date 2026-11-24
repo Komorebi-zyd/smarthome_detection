@@ -52,7 +52,7 @@ In summary, we make the following contributions.
 
 % 我们设计一种运行时检测机制，监测规则事件和设备状态，通过断言验证检查 USTG 中保留的交互，并生成包含相关规则、安全要求和执行证据的可审查报告。
 
-    \item We analyzed 57,371 automation rules from 2,028 real homes and identified 2,785 rule pairs whose interactions could pose safety risks. In tests on an 18-rule Home Assistant testbed, we detected all 11 positive directed rule pairs. In the performance tests, the median static detection time was 709.586~ms, with a P95 of 802.614~ms. The shared runtime detection server took a median of 2.168~ms per rule event to reach a detection decision, with a P95 of 5.866~ms.
+    \item We analyzed 57,371 automation rules from 2,028 real homes and identified 2,785 rule pairs whose interactions could pose safety risks. In tests on an 18-rule Home Assistant testbed, we detected all 11 rule pairs whose interactions lead to unexpected state transitions. In the performance tests, the median static detection time was 709.586~ms, with a P95 of 802.614~ms. The shared runtime detection server took a median of 2.168~ms per rule event to reach a detection decision, with a P95 of 5.866~ms.
 
-% 我们对来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能带来安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，我们测试并发现了全部 11 个有向正例规则对。性能测试中，静态检测运行耗时的中位数为 709.586 ms，P95 为 802.614 ms。运行时检测中，共用检测服务器处理单次规则事件并得出检测结果的耗时中位数为 2.168 ms，P95 为 5.866 ms。
+% 我们对来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能带来安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，我们检测到了全部 11 对会导致非预期状态转换的规则对。性能测试中，静态检测运行耗时的中位数为 709.586 ms，P95 为 802.614 ms。运行时检测中，共用检测服务器处理单次规则事件并得出检测结果的耗时中位数为 2.168 ms，P95 为 5.866 ms。
 \end{itemize}
