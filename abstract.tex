@@ -7,9 +7,9 @@ Existing approaches use code analysis or runtime detection to identify rule inte
 
 % 已有工作通过代码分析或运行时检测识别规则交互，并根据交互模式或安全策略判断这些交互是否可能引发非预期状态转换。部分方法虽然考虑了物理通道，却没有描述设备的影响能到达哪些区域，因而难以判断不同区域的设备能否通过同一物理通道相互影响。此外，当安全策略需要专家编写和调整时，普通住户很难自行完成配置，也难以在设备或规则变更后及时更新策略。这增加了方案在家庭中的部署和维护成本。
 
-We combine rule configurations and device deployment information in a Trigger--Condition--Action--Environment (TCAE) model and construct a rule interaction graph (RIG). The safety-sensitive device configuration specifies the expected device states and when they are required. We use it to extract an unexpected state transition graph (USTG), retaining interactions that could change a required device state or block a protective action. For each retained interaction, the runtime detector checks the relevant rule events and device states through assertion verification.
+We combine rule configurations and device deployment information in a Trigger--Condition--Action--Environment (TCAE) model and construct a rule interaction graph (RIG). The safety-sensitive device configuration specifies the expected device states and when they are required. We use it to extract an unexpected state transition graph (USTG), retaining interactions that could leave a device in a state that differs from its expected state. For each retained interaction, the runtime detector checks the relevant rule events and device states through assertion verification.
 
-% 我们将规则配置和设备部署信息结合到触发器-条件-动作-环境（TCAE）模型中，并构建规则交互图（RIG）。安全敏感设备配置规定设备的预期状态，以及何时需要维持这些状态。我们据此提取非预期状态转换图（USTG），保留可能使设备偏离所需状态或阻止保护动作的交互。对于每项保留的交互，运行时检测通过断言验证检查相应的规则事件和设备状态。
+% 我们将规则配置和设备部署信息结合到触发器-条件-动作-环境（TCAE）模型中，并构建规则交互图（RIG）。安全敏感设备配置规定设备的预期状态，以及何时需要维持这些状态。我们据此提取非预期状态转换图（USTG），保留可能使设备偏离预期状态的交互。对于每项保留的交互，运行时检测通过断言验证检查相应的规则事件和设备状态。
 
 We analyzed 57,371 automation rules from 2,028 real households in a publicly available dataset and identified 2,785 rule pairs whose interactions could pose safety risks. In tests on an 18-rule Home Assistant testbed, we detected all 11 rule pairs whose interactions lead to unexpected state transitions. In separate performance tests, static detection took a median of 709.586~ms (P95: 802.614~ms). The runtime detection server reached a decision in a median of 2.168~ms per rule event (P95: 5.866~ms).
 

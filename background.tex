@@ -26,9 +26,9 @@ We consider smart home systems in which residents configure rules or install rul
 
 % 我们考虑住户自行配置规则或从公共规则平台安装规则的智能家居系统。住户可能组合单独看来合理的规则，却未考虑它们的联合作用，从而造成非预期状态转换。我们还考虑攻击者通过公共规则平台注入或推广恶意规则，供住户下载和安装。这种规则单独看来可能是良性的，且仅使用其宣称功能所需的权限。其风险在于与家庭中已部署规则发生交互后才会显现~\cite{chi2023detecting}。我们假设设备和自动化平台按配置运行。
 
-We detect unexpected state transitions caused by interactions between automation rules. The analysis uses rule configurations, device deployment information, and the safety-sensitive device configuration to identify interactions that can change a required device state or block a protective action, such as starting a camera or maintaining the water supply for fire protection.
+We detect unexpected state transitions caused by interactions between automation rules. The analysis uses rule configurations, device deployment information, and the safety-sensitive device configuration to identify interactions that can leave a device outside its expected state, such as a camera staying off during scheduled monitoring or a water valve closing while the sprinkler is active.
 
-% 我们检测自动化规则交互引发的非预期状态转换。分析根据规则配置、设备部署信息和安全敏感设备配置，识别可能改变设备所需状态或阻止保护动作的交互，例如阻止摄像头启动或影响消防供水。
+% 我们检测自动化规则交互引发的非预期状态转换。分析根据规则配置、设备部署信息和安全敏感设备配置，识别可能使设备偏离预期状态的交互，例如摄像头在预定监控时段仍处于关闭状态，或水阀在喷淋器运行期间关闭。
 
 \subsection{Motivating Example}
 
@@ -38,9 +38,9 @@ Figure~\ref{fig:motivating-example} shows the same lighting and camera rules int
 
 % 图~\ref{fig:motivating-example} 展示了前文介绍的照明与摄像头规则。规则 A 在卧室运动传感器被触发时打开卧室灯。规则 B 在 19:00 被触发，并在阳台光照强度低于配置阈值时启动室外摄像头。住户要求摄像头提供夜间监控。初始时，摄像头关闭，阳台光照强度低于阈值，因此规则 B 正常情况下会启动摄像头。两条规则既不写入同一设备，也没有直接的设备状态依赖关系。
 
-In this deployment, the bedroom light can illuminate the balcony and has a positive effect on the illuminance physical channel there. If Rule A turns on the light before 19:00 and the resulting illuminance is at or above the threshold when Rule B is evaluated, Rule B's condition is false. The camera-start action is not executed, and the camera remains off instead of providing the required night monitoring. The rule executions follow their own configurations, but their interaction prevents the expected protective action:
+In this deployment, the bedroom light can illuminate the balcony and has a positive effect on the illuminance physical channel there. If Rule A turns on the light before 19:00 and the resulting illuminance is at or above the threshold when Rule B is evaluated, Rule B's condition is false. Rule B skips its action, so the outdoor camera remains off when the resident expects it to be on:
 
-% 在这一部署中，卧室灯能够照到阳台，并对该区域的光照强度物理通道产生正向效应。如果规则 A 在 19:00 前打开灯，且规则 B 求值时光照强度达到或超过阈值，规则 B 的条件便不成立。摄像头启动动作不会执行，摄像头保持关闭，而没有提供所需的夜间监控。两条规则各自遵循其配置，但它们的交互阻止了预期保护动作：
+% 在这一部署中，卧室灯能够照到阳台，并对该区域的光照强度物理通道产生正向效应。如果规则 A 在 19:00 前打开灯，且规则 B 求值时光照强度达到或超过阈值，规则 B 的条件便不成立。规则 B 跳过启动动作，室外摄像头在住户预期开启的时段仍处于关闭状态：
 
 \[
 \begin{aligned}
