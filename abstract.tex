@@ -11,8 +11,8 @@ We combine rule configurations and device deployment information in a Trigger-Co
 
 % 我们将规则配置和设备部署信息结合到触发器-条件-动作-环境（TCAE）模型中，并构建规则交互图（RIG）。安全敏感设备配置规定设备的预期状态，以及何时需要维持这些状态。我们据此提取非预期状态转换图（USTG），保留可能使设备偏离所需状态或阻止保护动作的交互。对于每项保留的交互，运行时检测通过断言验证检查相应的规则事件和设备状态。
 
-We analyzed 57,371 automation rules from 2,028 real homes in a publicly available dataset and identified 2,785 rule pairs whose interactions could pose safety risks. On an 18-rule Home Assistant testbed, our runtime detector reported all 11 directed rule pairs labeled in the reference set as leading to unexpected state transitions. In separate timing tests, static analysis of a 16-rule configuration had a median latency of 709.586 ms and a P95 latency of 802.614 ms. Across 52 Home Assistant rule callbacks, the shared detection server took a median of 2.168 ms and a P95 of 5.866 ms per callback to reach a detection decision.
+We analyzed 57,371 automation rules from 2,028 real homes in a publicly available dataset and identified 2,785 rule pairs whose interactions could pose safety risks. On an 18-rule Home Assistant testbed, our runtime detector reported all 11 directed rule pairs labeled in the reference set as leading to unexpected state transitions. In the performance tests, the median static detection time was 709.586~ms, with a P95 of 802.614~ms. The shared runtime detection server took a median of 2.168~ms per rule event to reach a detection decision, with a P95 of 5.866~ms.
 
-% 我们对公开数据集中来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能产生安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，运行时检测报告了参考集合中被标为会引起非预期状态转换的全部 11 个有向规则对。在单独的性能测试中，分析 16 条规则的静态耗时中位数为 709.586 ms，P95 为 802.614 ms。对 52 次 Home Assistant 规则回调，共用检测服务器处理单次回调并完成检测判断的耗时中位数为 2.168 ms，P95 为 5.866 ms。
+% 我们对公开数据集中来自 2,028 个真实家庭的 57,371 条自动化规则进行静态检测，发现了 2,785 对可能产生安全风险的规则交互。在包含 18 条规则的 Home Assistant 测试环境中，运行时检测报告了参考集合中被标为会引起非预期状态转换的全部 11 个有向规则对。性能测试中，静态检测运行耗时的中位数为 709.586 ms，P95 为 802.614 ms。运行时检测中，共用检测服务器处理单次规则事件并得出检测结果的耗时中位数为 2.168 ms，P95 为 5.866 ms。
 
 \end{abstract}
