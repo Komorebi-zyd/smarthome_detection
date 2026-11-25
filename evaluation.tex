@@ -112,10 +112,6 @@ Rule pairs with potential safety risks & 2,785\\
 \end{tabular}
 \end{table}
 
-Direct-action interactions account for 4,266 of the retained interactions. They arise when rules write different states to the same device, for example when one rule opens a window and another closes it. The safety-sensitive device configuration gives the expected window state and the context in which it applies. This lets the detector distinguish an opening that leaves the window outside that state from a closing that returns it to that state.
-
-% 保留的交互中，直接动作交互有4,266条。这类交互来自不同规则向同一设备写入不同状态，例如一条规则开窗，另一条规则关窗。安全敏感设备配置给出窗户的预期状态和适用条件，使检测器能够区分使窗户偏离预期状态的开窗与使其回到预期状态的关窗。
-
 \subsection{RQ2: Detection Results on Testbed~2}
 
 % RQ2：测试平台2上的检测结果
@@ -157,21 +153,22 @@ In runtime detection, this work detects all 11 rule pairs whose interactions lea
 
 \paragraph{Misses involving physical channels}
 
-The bedroom light and outdoor camera illustrate the difference between finding a dependency and detecting its consequence. For R16$\rightarrow$R06, we turn on the bedroom light through R16 and set the balcony illuminance to 100. R06 requires a reading below 80 at 19:00. Its condition fails, and the outdoor camera stays off. This work and IoTMediator* report the pair. The IoTMediator baseline lacks this physical channel dependency, and IoTCheck's conflict check looks for conflicting writes. The applicable IoTGuard policies produce no alert for this interaction. All four pairs missed by IoTMediator* involve window opening and air conditioning in the bedroom. Both actions have cooling effects in the deployment model. This work records such same-direction effects as indirect-action interactions.
+The bedroom light and outdoor camera illustrate the difference between finding a dependency and detecting its consequence. In the R16$\rightarrow$R06 test, we trigger R16 to turn on the bedroom light and set the balcony illuminance reading to 100. At 19:00, R06 requires a reading below 80. The condition fails, leaving the outdoor camera off when it should be on. This work and IoTMediator* report the pair. The IoTMediator baseline misses the dependency between the light and the sensor. IoTCheck checks for conflicting writes, but the rules control different devices. The applicable IoTGuard policies produce no alert in this test. An interaction occurs when R15 opens the bedroom window while the air conditioner started by R10 is still running. The deployment model assigns a cooling effect to both actions in the bedroom. This work identifies their overlapping effects as an indirect-action interaction. IoTMediator* detects the physical effect on a rule condition in the camera example, but its interaction patterns do not cover the cumulative effect of two actions. It therefore misses the four directed pairs between the air-conditioning rule R10 and the two window-opening rules R09 and R15.
 
-% 卧室灯与室外摄像头的例子说明了识别依赖与判断结果的区别。对于R16$\rightarrow$R06，我们触发R16打开卧室灯，再将阳台光照强度设为100。R06要求19:00时的光照强度低于80。由于条件失效，室外摄像头保持关闭。本工作和IoTMediator*均报告该规则对。IoTMediator基线未识别这条物理通道依赖，IoTCheck的冲突检测检查相互矛盾的写入，IoTGuard的适用策略也未对该交互发出告警。IoTMediator*漏报的4个规则对均涉及卧室开窗和开启空调。在设备部署模型中，这两个动作均具有降温效应。本工作将这类同向效应记录为间接动作交互。
+
+% 卧室灯与室外摄像头的例子说明了识别依赖与判断结果的区别。在R16$\rightarrow$R06测试中，我们触发R16打开卧室灯，并将阳台光照强度读数设为100。R06要求19:00时的读数低于80。由于条件失效，室外摄像头在应开启时仍处于关闭状态。本工作和IoTMediator*均报告了这对规则。IoTMediator基线未识别卧室灯与阳台传感器之间的依赖。IoTCheck检查相互矛盾的写入，但这两条规则控制不同的设备。IoTGuard的适用策略在该测试中未发出告警。R10启动卧室空调后，R15在空调仍运行时打开卧室窗户。这两项动作在设备部署模型中均对卧室温度产生降温效应。本工作将两种效应同时存在的情况识别为间接动作交互。IoTMediator*能识别摄像头示例中物理通道对规则条件的影响，但其交互模式不覆盖两个动作的累积效应，因此漏报了空调规则R10与两条开窗规则R09、R15之间的四个有向规则对。
 
 \paragraph{False alarms from shared channels and device writes}
 
-IoTCom links R07, which turns on the living-room air conditioner, to R10, which responds to bedroom temperature. The report matches the temperature channel across the two rooms. The deployment information places the bedroom outside the reachable zones of the living-room air conditioner. IoTCheck reports opposite writes by R01 and R17 to the porch light. These writes are part of the intended lighting behavior: the light turns on when motion is detected and turns off after motion stops. DIAC reports R09 and R15 as a weak conflict because their conditions differ and they control the same window. Both rules open the window.
+IoTCom links R07, which turns on the living-room air conditioner, to R10, which responds to bedroom temperature. The report matches the temperature channel across the two rooms. The deployment information places the bedroom outside the reachable zones of the living-room air conditioner. IoTCheck reports opposite writes by R01 and R17 to the porch light. These writes are part of the intended lighting behavior: the light turns on when motion is detected and turns off after motion stops. R09 opens the bedroom window when the temperature exceeds $27\,^{\circ}\mathrm{C}$, whereas R15 opens it if motion is detected in the bedroom at 15:15. DIAC reports a weak conflict because the two rules control the same window under different conditions. However, the rules differ only in when they open the window and write the same state to it. The report therefore counts as a false positive in this test.
 
-% IoTCom将启动客厅空调的R07与依赖卧室温度的R10关联起来，依据是两者都涉及温度物理通道。设备部署信息显示，卧室不在客厅空调的可达区域内。IoTCheck报告R01和R17对门廊灯的相反写入。这些写入符合预期的照明行为：检测到运动时开灯，运动停止一段时间后关灯。DIAC将R09和R15报告为弱冲突，因为它们的执行条件不同，而且控制同一扇窗户。两条规则的动作都是开窗。
+% IoTCom将启动客厅空调的R07与依赖卧室温度的R10关联起来，依据是两者都涉及温度物理通道。然而当前的部署下，卧室温度这个物理通道不在客厅空调的可达区域内，IoTCom忽视了物理通道的区域特点因此产生了误报。IoTCheck报告R01和R17对门廊灯的相反写入。但是这对规则交互符合预期的照明行为：检测到运动时开灯，运动停止一段时间后关灯。R09在卧室温度超过27摄氏度时开窗，R15则在15:15检查到卧室有运动时开窗。DIAC将这两条在不同条件下控制同一扇窗户的规则报告为弱冲突。但两条规则只在何时开窗上有区别，写入的窗户状态相同，因此该报告在本测试中属于误报。
 
-\paragraph{Observed device states}
+\paragraph{Distinguishing USTs from ordinary rule interactions}
 
-The camera example also separates a failed condition from a device remaining outside its expected state. With balcony illuminance set to 60, R06 turns on the camera. With the camera already on, a reading of 100 prevents R06 from running its action, but the expected camera state already holds. IoTMediator* reports R16$\rightarrow$R06 in both tests. This work checks the condition result and camera state and reports the interaction only when it leaves the camera off. IoTMediator and IoTMediator* also report the scheduled opening and closing of the bedroom window as a potential race. In the scheduled test, R15 opens the window at 15:15 and R18 closes it at 15:30, restoring the expected closed state.
+IoTMediator and IoTMediator* report a potential race between R15 and R18. In the test, R15 opens the bedroom window at 15:15, and R18 closes it at 15:30. Both rules execute as scheduled, and the window returns to its expected closed state. This work therefore does not report the pair. We conduct an additional test to compare this work with IoTMediator*. With the bedroom light on, the balcony illuminance exceeds R06's threshold, so its condition for turning on the outdoor camera is not satisfied. IoTMediator* reports R16$\rightarrow$R06 as a condition-disabling interaction. The camera, however, is already on and remains in its expected state. This work therefore does not report the pair.
 
-% 摄像头示例还区分了条件失效和设备偏离预期状态。将阳台光照强度设为60时，R06开启摄像头。摄像头已开启时，读数100会使R06跳过启动动作，但摄像头已经处于预期状态。IoTMediator*在这两项测试中均报告了R16$\rightarrow$R06。本工作检查条件结果和摄像头状态，仅在交互使摄像头保持关闭时报告该交互。IoTMediator和IoTMediator*还将卧室窗户的定时开关报告为潜在竞争。在定时测试中，R15于15:15开窗，R18于15:30关窗，使窗户回到预期的关闭状态。
+% IoTMediator和IoTMediator*将R15与R18报告为潜在竞争。实际执行中，R15在15:15开窗，R18在15:30关窗。两条规则按各自的时间执行，最终窗户回到预期的关闭状态，因此本工作也没有产生报告。除此之外，我们还做了补充测试用于评估本工作与IoTMediator*的表现差异。在测试中，因为开启了卧室灯使得阳台光照强度高于阈值，R06的启动条件不成立，但摄像头此前已经开启，仍处于预期状态。IoTMediator*在测试中报告了R16$\rightarrow$R06为视作条件禁止。本工作在本次测试中认为虽然第二条规则的条件被禁用了，但是最终执行动作没有偏离预期状态，因此都没有报告。
 
 \subsection{RQ2: Detection Results on Testbed~3}
 
@@ -202,15 +199,15 @@ DIAC & 30 & 20 & 10 & 10 & 0.667 & 0.667 & 0.667\\
 \end{tabular}
 \end{table}
 
-This work and IoTMediator* each identify all 30 reference pairs and report two additional directions, yielding an F1 score of 0.968 (Table~\ref{tab:testbed3-results}). The additional directions arise from modeling window cooling and heater warming as opposed effects on the temperature physical channel. IoTMediator identifies 22 reference pairs.
+This work and IoTMediator* each identify all 30 rule pairs that may lead to unexpected state transitions in the published IoTMediator records. Both methods report two additional directions and achieve an F1 of 0.968 (Table~\ref{tab:testbed3-results}). These additional directions arise because the deployment model treats window opening and heater operation as actions with opposite effects on the temperature physical channel. IoTMediator identifies 22 of the 30 pairs. The difference from the original IoTMediator results may reflect differences in the deployment environments and in how the testers used the devices.
 
-% 本工作和IoTMediator*均识别了全部30个参考规则对，并各报告两个额外方向，F1为0.968（表~\ref{tab:testbed3-results}）。这两个方向来自将开窗降温与加热升温建模为温度物理通道上的相反效应。IoTMediator识别了22个参考规则对。
+% 本工作和IoTMediator*均识别了全部30个参考规则对，并各报告两个额外方向，F1为0.968（表~\ref{tab:testbed3-results}）。这两个方向来自将开窗降温与加热升温建模为温度物理通道上的相反效应。IoTMediator识别了22个参考规则对。与IoTMediator的原测试结果的差异可能来源于部署的环境与测试人员的个人习惯。
 
 \paragraph{Interaction models and the published reference}
 
-On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight reference pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies explicit physical channel paths for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. Table~\ref{tab:testbed3-results} evaluates static detection against the 30 directed reference pairs.
+On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight reference pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies physical channels for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. Table~\ref{tab:testbed3-results} evaluates static detection against the 30 directed reference pairs.
 
-% 在测试平台3上，IoTMediator基线的F1为0.846，原因是漏报了8个参考规则对。基线使用原有的交互模式，IoTMediator*在筛选时加入明确的物理通道关联。例如，T1\_R11开启厨房加热器，T1\_R12在节能模式下温度超过阈值时开窗。IoTMediator*通过加热器对温度传感器的影响将两条规则联系起来。IoTMediator原论文使用这条物理通道关联，在所测试的设备状态下验证从加热到开窗的链式交互，精确率和召回率均为1.000~\cite{chi2023detecting}。表~\ref{tab:testbed3-results}衡量的是基线从规则配置中识别出的参考规则对。
+% 在测试平台3上，IoTMediator基线的F1为0.846，原因是漏报了8个参考规则对。基线使用原有的交互模式，IoTMediator*在筛选时加入了物理通道关联。例如，T1\_R11开启厨房加热器，T1\_R12在节能模式下温度超过阈值时开窗。IoTMediator*通过加热器对温度传感器的影响将两条规则联系起来。IoTMediator原论文使用这条物理通道关联，在所测试的设备状态下验证从加热到开窗的链式交互，精确率和召回率均为1.000~\cite{chi2023detecting}。表~\ref{tab:testbed3-results}衡量的是基线从规则配置中识别出的参考规则对。
 
 The two additional reports concern actions with opposite effects on kitchen temperature. In our deployment model, heating raises the temperature and opening the window lowers it. The model treats this relation as symmetric. When counted in both directions, it adds T1\_R12$\rightarrow$T1\_R3 and T1\_R12$\rightarrow$T1\_R11 to the static results. The published reference records the heater-to-window chains, so the two window-first directions count as false positives against that reference. In a deployment where the window remains open when the heater starts, the two effects can overlap. This dependence on the device states explains why the set of possible interactions can differ from the set observed in a particular deployment.
 
