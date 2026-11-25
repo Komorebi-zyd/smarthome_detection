@@ -1,6 +1,16 @@
 # IoTJ 论文关键表述表
 
-> 写作时以本文件为准。每次术语、数字、能力边界或实验口径发生变化，都必须先更新本文件，再更新论文正文。
+> 写作以本文件的现行约定、当前主稿和对应实验记录为准。下方旧方案、旧计分及旧路径仅供追溯。术语、数字或实验口径有变化时，同步更新本文件、工作簿和正文。
+
+## 当前写作与评估口径（2026-11-25）
+
+- 主稿呈现完整的研究：背景、启发、设计、实验设置和结果。修改过程、告警逐项归类和统计中间操作留在工作记录。正文只保留理解实验和结果所需的计量单位、测试条件和案例解释。
+- 评估中使用“静态检测”（`static detection`）和“动态检测”（`runtime detection`）。比较多种方法时明确写“比较各方法的检测结果”。Design 中 `static analysis` 仍指构建 RIG 和提取 USTG 的分析阶段。
+- 用“使设备偏离预期状态”描述检测对象。条件禁用时，写清条件为何失效及设备实际保持在哪个状态。正文、图表与中文注释不用“保护动作”或 `protective action`，也不用“映射”或 `map`、`mapped`、`mapping` 来代称实验操作。中文计分表述用“参考集合中的规则对”，不用“正例”。
+- Testbed 1 的单房间布局、规则阈值及统计见本文件 [Testbed 1](#testbed-1仅静态检测)。温度示例采用归档输入中的 **高于 28°C**。该值由实验设置，不是从原家庭采集的阈值。
+- Testbed 2 按 11 个有向参考规则对评估，在 Home Assistant 上手动触发 29 个场景。动态检测结果来自本工作、IoTMediator 和 IoTMediator* 实际生成的报告。IoTCom、IoTCheck、DIAC 提供静态检测结果。IoTGuard 使用已发布的适用策略检查设备操作和状态，表中只统计可根据测试记录确定所涉规则对的策略告警。
+- Testbed 3 用 30 个有向参考规则对评估静态检测，另手动触发 21 组规则交互并记录执行和状态。21 组的覆盖数指各方法的静态报告包含多少组已触发的规则交互，不写成各方法的动态检测结果。正文分别说明 IoTMediator 基线的 8 对漏报，以及本工作与 IoTMediator* 各自多报的两个开窗在先方向。
+- 性能图为 `figure/runtime_latency_testbed2.pdf`，图注写 Testbed 2，不列事件总数。静态中位数/P95 为 709.586/802.614 ms，动态为 2.168/5.866 ms。动态计时从服务器开始处理规则事件到得出检测结果。静态归档使用 16 条规则，不将其写成 18 条规则的复测数据。
 
 ## A. 名称与对象
 
@@ -8,14 +18,14 @@
 |---|---|---|---|
 | 系统 | **this work** | 本文提出的检测框架 | 论文中不用 HomeAgent 名称；不引入 agent 概念。 |
 | 智能家居系统 | **smart home system** | 由设备、自动化规则和运行状态组成的智能家居系统 | 正文中“智能家居系统”统一使用 `smart home system`；按语境使用复数 `smart home systems`。`smart home` 仅用于指代智能家居/家庭、标题或一般居住场景，不能替代 system。 |
-| 规则交互 | **rule interaction** | 一条规则的动作与另一条规则的触发器、条件或动作之间形成的直接/环境交互 | 本文静态分析的基础对象。本文统一使用 rule interaction。 |
+| 规则交互 | **rule interaction** | 一条规则通过设备状态或物理通道影响另一条规则的触发器、条件或动作 | 本文静态分析的基础对象。本文统一使用 rule interaction。 |
 | 风险相关规则交互 | **risk-relevant rule interaction** | 由 the safety-sensitive device configuration 从 rule interactions 中筛出的、需要运行时确认的关联子集 | 静态检测的目标对象；覆盖 safety 和 security 语义。 |
-| 非预期状态转换 | **unexpected state transition** | risk-relevant rule interaction 在观测轨迹中被激活时呈现的状态结果 | 用于描述 runtime incident 的运行时表现，而非静态检测的总对象。 |
+| 非预期状态转换 | **unexpected state transition** | 规则交互使安全敏感设备偏离预期状态，包括设备在应达到预期状态时仍停留在另一状态 | 静态检测识别可能导致这种结果的交互，动态检测判断这种结果是否在本次执行中发生。 |
 | 非预期状态转换图 | **unexpected state transition graph (USTG)** | the safety-sensitive device configuration 从 RIG 导出的、承载 risk-relevant rule interactions 的有向、带类型关系图 | 图和输出称 USTG / static detection results；不称 USTG candidates。 |
 | 规则交互图 | **rule interaction graph (RIG)** | 静态分析中承载全部 rule interactions 的有向带类型图 | 不使用 RIDG。 |
 | TCAE | **Trigger--Condition--Action--Environment (TCAE)** | 扩展规则模型 | 环境部分含 zone、channel、direction/effect。 |
-| 安全敏感设备配置 | **the safety-sensitive device configuration** | 描述对安全行为更敏感的设备及其预期状态、保护功能和适用上下文的配置 | 本论文特定表述；正文统一使用 the safety-sensitive device configuration；小节标题可使用 Safety-Sensitive Device Configuration。该配置不将所有实体视为同等安全敏感，而是标记需要保持预期状态或保护功能的设备。 |
-| 断言验证 | **assertion verification** | 基于规则事件与设备状态验证关联是否在运行时轨迹中成立 | 本论文动态检测的固定表述；不改称 assertion-based monitor。 |
+| 安全敏感设备配置 | **the safety-sensitive device configuration** | 描述安全敏感设备的预期状态及适用上下文的配置 | 本论文特定表述；正文统一使用 the safety-sensitive device configuration；小节标题可使用 Safety-Sensitive Device Configuration。该配置用于从 RIG 中选出可能使设备偏离预期状态的交互。 |
+| 断言验证 | **assertion verification** | 根据规则事件与设备状态验证交互是否在本次执行中成立 | 本论文动态检测的固定表述；不改称 assertion-based monitor。 |
 | 静态结果 | **static detection results** | USTG 中输出的交互 | 禁止称“unexpected-state-transition candidates”。 |
 | 运行时非预期状态转换 | **runtime unexpected state transition** | 运行时评估中发生并需要检测的非预期状态转换 | 以当前实验协议为计数依据；原始归档中的 incident 不翻译为“突发事件”，也不把不同归档的计数单位混合。 |
 
@@ -116,7 +126,7 @@
 
 ## A.1 Confirmed title
 
-`Hybrid Detection of Risk-Relevant Rule Interactions in Smart Homes`
+`Hybrid Detection of Risk-Relevant Rule Interactions in Smart Home Systems`
 
 ## A.1.1 章节叙事与示例编号
 
@@ -132,7 +142,7 @@
 - Introduction按安全问题、已有分析能力、具体案例、检测不足、关键观察、混合检测方案和贡献展开。静态分析、形式化验证、物理通道、安全策略与运行时监测是互补能力，不宣称这些能力互斥，也不宣称混合检测本身首次提出。
 - 前置章节统一以“卧室灯影响阳台光照强度，阻止室外摄像头夜间启动”为动机。Rule A为运动触发开灯；Rule B严格保持19:00时间触发、低光照强度为条件，不能改成低照度直接触发。适用上下文明确为需要夜间监控且摄像头尚未开启。
 - 动机图在Introduction出现一次，复用已有motivating_example_figure.png；fig:introduction-example与fig:motivating-example指向同一图。Background只展开同一案例，不再引入robot作为第二个主例子。未被主文输入的motivated_example.tex和原图文件不删除。
-- Challenges按表示直接/物理交互、区分普通交互与安全风险、确认当前执行三项组织，对应TCAE/RIG、the safety-sensitive device configuration/USTG、runtime detection/assertion verification。Design使用这些已有术语衔接，不新增机制或公式。
+- 当前 Challenges 仅讨论两项问题：如何识别各类规则交互，以及如何筛选可能导致非预期状态转换的交互。Introduction 保留三个检测判断，Design 用卧室灯与室外摄像头贯穿 TCAE、RIG、USTG 和断言验证。
 - 复用作者现有描述，少用自行压缩的复合词。smart home、physical channel、device deployment information继续无额外连字符；必要类型名及safety-sensitive、post-execution等保留。
 - 公允描述已有能力：IoTMediator原文允许兼容物理交互关系与动态验证，但本次两版本设置以A.0.5为准：原版复现不加入额外物理扩展，IoTMediator*接入扩展。不要把“未启用扩展”写成“不兼容”，也不要用包含扩展的发布实现覆盖原版复现结果。避免未经逐条验证就声称其他方法不能处理动机案例。
 - 实验有效性核查尚未完成。前置章节只保留已核对的数据规模，不写入暂定15/30正例表、消融满分或未经复测的动态改善结论。本次不修改Evaluation数值、公式、断言表和实现。
@@ -174,23 +184,21 @@ The paper must present the following rule-interaction types as a contribution of
 4. 论文不以无向图作为模型或主要结果；历史的“untyped undirected pairs”仅在必要时作为派生统计，不在方法定义中使用。
 5. `R03` 和 `R04` 合并为 `I03 HVAC counter-control`；不是两起独立现实事故。
 
-## C. 当前评估口径（2026-10-28 核验，替代旧评估记录）
+## C. Testbed 1 与早期评估记录
 
-### 唯一材料入口与优先级
+### 材料入口与优先级
 
-- 整理后的结果位于 `E:\School\CST\3-论文\1-规则冲突检测\IoTJ\实验结果`（相对于本目录为 `../../实验结果/`）。不得恢复或使用已删除的 `参考/实验结果/`。
-- 核对依据：该目录的 Testbed1.md、Testbed2.md、Testbed3.md 及其列出的原始 JSON 和评估脚本。历史写作记录不得覆盖本节。
+- 现行实验材料见 [统一实验结果索引](../../../实验结果/00_索引/最新结果.md)。本节更新了 Testbed 1 的设置，其后的 Testbed 2、Testbed 3、消融及性能旧记录仅供追溯，以文首现行口径为准。
 - 七个方法统一命名：this work、IoTMediator、IoTMediator*、IoTGuard、IoTCom、IoTCheck、DIAC。IoTMediator* 为添加 physical channel 和 Zone 信息的外部适配版本；历史 +E、+C+Z、+Channel+Zone 名称不再用于正文。
 - 只有本工作和 IoTMediator* 额外使用 Zone / reachable-zone 信息。IoTGuard 与 IoTCom 各审核 36 条策略/断言；N/A 不计作 TP、FP、FN。
 
-### Testbed1：仅静态检测
+### Testbed 1：仅静态检测
 
-- 2,028 个家庭，57,371 条规则；27,789 个提取实体，7,156 个被归档为安全敏感的实体条目。
-- RIG：688,831 个有向类型化交互；USTG：5,670 个有向类型化结果；忽略方向和类型后为 2,785 个唯一规则对。
-- USTG 中记录的、可能导致非预期状态转换的规则交互类型分布：direct-action 4,266；direct-trigger 877；environment-trigger 257；indirect-action 270；合计 5,670。
-- 摘要保留作者选择的简洁表述“识别出 2,785 个存在非预期状态转换的规则对”，不得换回旧数字 2,765。静态统计不声称已在真实家庭动态复现。
-- 该数据使用合成 `whole_home` Zone，没有真实空间真值或完整人工正负标注；不报告 Precision/Recall/F1，不据此宣称验证了真实跨区域可达性。
-- 原始来源：`Large_Scale_Testing/reports/FINAL_REPORT.json` 与 `PAPER_USTG_RULE_PAIR_STATISTICS.json`。
+- 使用 RuleRecommendation 的子集，包含 2,028 个家庭的 57,371 条规则。按家庭分别分析。由于发布数据未提供房间布局和规则阈值，将每个家庭视为单房间布局，归档中用 `whole_home` 表示。根据规则语义补充阈值，例如归档中的高温触发器使用 `above: 28`，正文写“温度高于 28°C”。
+- 门、窗和加热器等安全敏感设备依据已有工作的通用安全策略选取。共提取 27,789 个实体，其中 7,156 个为安全敏感实体。
+- RIG 记录 688,831 条交互，USTG 保留 5,670 条，二者都按方向和类型统计。USTG 中 direct-action 为 4,266 条，direct-trigger 为 877 条，environment-trigger 为 257 条，indirect-action 为 270 条。按家庭合并相同两条规则之间的方向和类型后，得到 **2,785 对可能产生安全风险的规则交互**。
+- 正文可保留安全敏感实体及两图的中间统计，摘要和结论用 2,785 对表达最终结果。这个测试仅做静态检测，不报告 Precision、Recall 或 F1，不将单房间假设或补充阈值写成原住户的真实部署信息。
+- 归档依据：[输入配置](../../../实验结果/02_Testbed1/Large_Scale_Testing/input_packages/)、[最终报告](../../../实验结果/02_Testbed1/Large_Scale_Testing/reports/FINAL_REPORT.json)和[规则对统计](../../../实验结果/02_Testbed1/Large_Scale_Testing/reports/PAPER_USTG_RULE_PAIR_STATISTICS.json)。
 
 ### Testbed2：七方法主比较（以下旧归档数值已被A.0.4新口径替代，勿直接用于新表）
 
