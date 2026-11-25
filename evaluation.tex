@@ -22,14 +22,14 @@ We evaluate static detection on rules from real households in Testbed~1. We comp
 
 % \textbf{测试平台1。}我们使用RuleRecommendation数据集~\cite{wyzelabs2026rulerecommendation}的一个子集，包含来自2,028个家庭的57,371条规则。我们按家庭分别分析规则。由于数据集未提供家庭布局和规则中使用的阈值，我们将每个家庭视为单房间布局，并根据规则语义设置阈值。例如，将高温触发器设为温度高于28摄氏度。安全敏感设备配置根据已有工作的通用安全策略选取门、窗和加热器等设备。
 
-\textbf{Testbed~2.} We use a Home Assistant testbed with 18 rules, 22 physical entities, one home mode state, and five zones. Its five physical channels are temperature, illuminance, motion, smoke, and water flow. The safety-sensitive device configuration covers six devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera. Table~\ref{tab:interaction-cases} lists the 11 reference pairs whose interactions lead to unexpected state transitions.
+\textbf{Testbed~2.} We use a Home Assistant testbed with 18 rules, 22 physical entities, one home mode state, and five zones. Its five physical channels are temperature, illuminance, motion, smoke, and water flow. The safety-sensitive device configuration covers six devices: the porch camera, main water valve, outdoor camera, living-room heater, bedroom window, and living-room camera. Table~\ref{tab:interaction-cases} lists the 11 rule pairs whose interactions lead to unexpected state transitions.
 
-% \textbf{测试平台2。}我们使用一个包含18条规则、22个物理实体、一个家庭模式和五个区域的Home Assistant测试平台。五类物理通道分别是温度、光照强度、运动、烟雾和水流。安全敏感设备配置涵盖六个设备：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。表~\ref{tab:interaction-cases}列出了参考集合中会导致非预期状态转换的11对规则。
+% \textbf{测试平台2。}我们使用一个包含18条规则、22个物理实体、一个家庭模式和五个区域的Home Assistant测试平台。五类物理通道分别是温度、光照强度、运动、烟雾和水流。安全敏感设备配置涵盖六个设备：门廊摄像头、主水阀、室外摄像头、客厅加热器、卧室窗户和客厅摄像头。表~\ref{tab:interaction-cases}列出了11对会导致非预期状态转换的规则。
 
 \begin{table*}[t]
-\caption{Reference rule pairs and their consequences in Testbed~2.}
+\caption{Rule pairs that lead to unexpected state transitions in Testbed~2.}
 
-% 测试平台2的参考规则对及其交互后果。
+% 测试平台2中会导致非预期状态转换的规则对。
 
 \label{tab:interaction-cases}
 \centering
@@ -53,9 +53,9 @@ We evaluate static detection on rules from real households in Testbed~1. We comp
 \end{tabular}
 \end{table*}
 
-\textbf{Testbed~3.} We use the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. We retain the directions of trigger and condition interactions and count both directions of race and potential-race interactions. After merging repeated pairs across interaction types, we use 30 directed reference pairs to evaluate static detection.
+\textbf{Testbed~3.} We use the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. We retain the directions of trigger and condition interactions and count both directions of race and potential-race interactions. Under this convention, the published records yield 30 distinct directed rule pairs that may lead to unexpected state transitions.
 
-% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。触发和条件交互保留原方向，竞争和潜在竞争交互按两个方向计数。合并不同交互类型中重复的规则对后，我们使用30个有向参考规则对评估静态检测。
+% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。触发和条件交互保留原方向，竞争和潜在竞争交互按两个方向计数。按此口径，公开记录包含30个不同的有向规则对，这些规则对可能导致非预期状态转换。
 
 \subsubsection{Methods}
 
@@ -72,9 +72,9 @@ On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test sc
 
 % 指标
 
-Testbeds~2 and~3 use distinct directed rule pairs as the unit of evaluation. Trigger and condition interactions retain their original directions, and symmetric action conflicts count in both directions. In Testbed~2, static and runtime detection use the same reference set. $TP$ counts detected reference pairs, $FP$ counts reported pairs outside the reference set, and $FN$ counts missed reference pairs.
+Testbeds~2 and~3 use distinct directed rule pairs as the unit of evaluation. Trigger and condition interactions retain their original directions, and symmetric action conflicts count in both directions. In Testbed~2, we evaluate static and runtime detection against the same 11 rule pairs. Among the rule pairs defined for each testbed, those detected count as $TP$ and those missed count as $FN$. Reports of any other pair count as $FP$.
 
-% 测试平台2和3以有向规则对为评估单位，同一方向的同一规则对只统计一次。触发和条件交互保留原方向，对称的动作冲突按两个方向统计。测试平台2的静态检测和动态检测使用同一个参考集合。$TP$为检测到的参考规则对，$FP$为报告的参考集合外规则对，$FN$为遗漏的参考规则对。
+% 测试平台2和3以有向规则对为评估单位，同一方向的同一规则对只统计一次。触发和条件交互保留原方向，对称的动作冲突按两个方向统计。测试平台2使用相同的11对规则评估静态检测和动态检测。对每个测试平台，检测到的上述规则对计为$TP$，未检测到的计为$FN$，报告的其他规则对计为$FP$。
 
 \begin{align}
  \mathit{Precision}&=\frac{TP}{TP+FP},\\
@@ -143,9 +143,9 @@ DIAC & 6 & 2 & 4 & 9 & 0.333 & 0.182 & 0.235 & -- & -- & -- & -- & -- & -- & --\
 \end{tabular}
 \end{table*}
 
-In static detection, this work identifies all 11 positive pairs and reports four additional pairs (Table~\ref{tab:testbed2-results}). Adding physical channel and deployment information increases the number of positive pairs detected by IoTMediator from two to seven.
+In static detection, this work identifies all 11 rule pairs that may lead to unexpected state transitions and reports four additional pairs (Table~\ref{tab:testbed2-results}). Adding physical channel and deployment information increases the number of these pairs detected by IoTMediator from two to seven.
 
-% 在静态检测中，本工作识别了参考集合中的全部11个规则对，并报告了4个额外规则对（表~\ref{tab:testbed2-results}）。加入物理通道和设备部署信息后，IoTMediator识别到的参考规则对从2个增至7个。
+% 在静态检测中，本工作识别了全部11对可能导致非预期状态转换的规则，并报告了4对额外规则（表~\ref{tab:testbed2-results}）。加入物理通道和设备部署信息后，IoTMediator检测到的此类规则对从2对增至7对。
 
 In runtime detection, this work detects all 11 rule pairs whose interactions lead to unexpected state transitions, with an F1 score of 1.000. IoTMediator and IoTMediator* reach F1 scores of 0.200 and 0.560, respectively.
 
@@ -177,9 +177,9 @@ IoTMediator and IoTMediator* report a potential race between R15 and R18. In the
 \label{sec:iotmediator-cross-dataset}
 
 \begin{table}[t]
-\caption{Static detection results on Testbed~3 against 30 directed reference pairs.}
+\caption{Static detection results on Testbed~3 for 30 directed rule pairs that may lead to unexpected state transitions.}
 
-% 在测试平台3上根据30个有向参考规则对评估得到的静态检测结果。
+% 测试平台3中30对可能导致非预期状态转换的有向规则对的静态检测结果。
 
 \label{tab:testbed3-results}
 \centering
@@ -199,23 +199,23 @@ DIAC & 30 & 20 & 10 & 10 & 0.667 & 0.667 & 0.667\\
 \end{tabular}
 \end{table}
 
-This work and IoTMediator* each identify all 30 rule pairs that may lead to unexpected state transitions in the published IoTMediator records. Both methods report two additional directions and achieve an F1 of 0.968 (Table~\ref{tab:testbed3-results}). These additional directions arise because the deployment model treats window opening and heater operation as actions with opposite effects on the temperature physical channel. IoTMediator identifies 22 of the 30 pairs. The difference from the original IoTMediator results may reflect differences in the deployment environments and in how the testers used the devices.
+This work and IoTMediator* each identify all 30 rule pairs from the published IoTMediator records that may lead to unexpected state transitions. Both methods report two additional directions and achieve an F1 of 0.968 (Table~\ref{tab:testbed3-results}). These additional directions arise because the deployment model treats window opening and heater operation as actions with opposite effects on the temperature physical channel. IoTMediator identifies 22 of the 30 pairs. The difference from the original IoTMediator results may reflect differences in the deployment environments and in how the testers used the devices.
 
-% 本工作和IoTMediator*均识别了全部30个参考规则对，并各报告两个额外方向，F1为0.968（表~\ref{tab:testbed3-results}）。这两个方向来自将开窗降温与加热升温建模为温度物理通道上的相反效应。IoTMediator识别了22个参考规则对。与IoTMediator的原测试结果的差异可能来源于部署的环境与测试人员的个人习惯。
+% 本工作和IoTMediator*均识别了IoTMediator公开记录中可能导致非预期状态转换的全部30对规则，并各报告两个额外方向，F1为0.968（表~\ref{tab:testbed3-results}）。这两个方向来自将开窗降温与加热升温建模为温度物理通道上的相反效应。IoTMediator识别了其中22对。与IoTMediator的原测试结果的差异可能来源于部署的环境与测试人员的个人习惯。
 
-\paragraph{Interaction models and the published reference}
+\paragraph{Interaction models and published results}
 
-On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight reference pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies physical channels for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. Table~\ref{tab:testbed3-results} evaluates static detection against the 30 directed reference pairs.
+On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight of the 30 rule pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies physical channels for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. Our evaluation reports static detection results for the 30 rule pairs from the published records.
 
-% 在测试平台3上，IoTMediator基线的F1为0.846，原因是漏报了8个参考规则对。基线使用原有的交互模式，IoTMediator*在筛选时加入了物理通道关联。例如，T1\_R11开启厨房加热器，T1\_R12在节能模式下温度超过阈值时开窗。IoTMediator*通过加热器对温度传感器的影响将两条规则联系起来。IoTMediator原论文使用这条物理通道关联，在所测试的设备状态下验证从加热到开窗的链式交互，精确率和召回率均为1.000~\cite{chi2023detecting}。表~\ref{tab:testbed3-results}衡量的是基线从规则配置中识别出的参考规则对。
+% 在测试平台3上，IoTMediator基线的F1为0.846，原因是漏报了其中8对规则。基线使用原有的交互模式，IoTMediator*在筛选时加入了物理通道关联。例如，T1\_R11开启厨房加热器，T1\_R12在节能模式下温度超过阈值时开窗。IoTMediator*通过加热器对温度传感器的影响将两条规则联系起来。IoTMediator原论文使用这条物理通道关联，在所测试的设备状态下验证从加热到开窗的链式交互，精确率和召回率均为1.000~\cite{chi2023detecting}。本实验报告的是对公开记录中这30对规则的静态检测结果。
 
-The two additional reports concern actions with opposite effects on kitchen temperature. In our deployment model, heating raises the temperature and opening the window lowers it. The model treats this relation as symmetric. When counted in both directions, it adds T1\_R12$\rightarrow$T1\_R3 and T1\_R12$\rightarrow$T1\_R11 to the static results. The published reference records the heater-to-window chains, so the two window-first directions count as false positives against that reference. In a deployment where the window remains open when the heater starts, the two effects can overlap. This dependence on the device states explains why the set of possible interactions can differ from the set observed in a particular deployment.
+The two additional reports concern actions with opposite effects on kitchen temperature. In our deployment model, heating raises the temperature and opening the window lowers it. The model treats this relation as symmetric. When counted in both directions, it adds T1\_R12$\rightarrow$T1\_R3 and T1\_R12$\rightarrow$T1\_R11 to the static results. The published records include the heater-to-window chains but not the two window-first directions. The two additional directions therefore count as false positives in this evaluation. In a deployment where the window remains open when the heater starts, the two effects can overlap. This dependence on the device states explains why the set of possible interactions can differ from the set observed in a particular deployment.
 
-% 两个额外报告涉及对厨房温度产生相反影响的动作。在本文的设备部署模型中，加热使温度升高，开窗使温度降低。模型将这种关系视为对称关系。双向计数后，静态结果增加了T1\_R12$\rightarrow$T1\_R3和T1\_R12$\rightarrow$T1\_R11。公开参考记录了从加热到开窗的链式交互，因此这两个先开窗的方向按该参考计为误报。如果加热器启动时窗户仍然开启，两种效应便可能同时存在。交互取决于执行时的设备状态，因此静态识别的可能交互与特定部署中观测到的交互可以不同。
+% 两个额外报告涉及对厨房温度产生相反影响的动作。在本文的设备部署模型中，加热使温度升高，开窗使温度降低。模型将这种关系视为对称关系。双向计数后，静态结果增加了T1\_R12$\rightarrow$T1\_R3和T1\_R12$\rightarrow$T1\_R11。IoTMediator的公开记录包含从加热到开窗的链式交互，未收录这两个先开窗的方向，因此本实验将这两个额外方向计为误报。如果加热器启动时窗户仍然开启，两种效应便可能同时存在。交互取决于执行时的设备状态，因此静态识别的可能交互与特定部署中观测到的交互可以不同。
 
-Other methods show the effect of matching a narrower rule pattern. DIAC reports both directions between T1\_R3 and T1\_R11 because they can turn on the same heater under different conditions. The commands agree on the heater state. IoTCheck finds 18 reference pairs involving device writes, but misses the heating-to-window chain because the two rules use different devices. IoTCom reports repeated writes to the bedroom light under T1\_R9 and T1\_R10. The reference records condition bypass in one direction: T1\_R10 can turn the light on outside T1\_R9's permitted hours. Counting the repeated write in both directions adds a report outside the reference set.
+Other methods show the effect of matching a narrower rule pattern. DIAC reports both directions between T1\_R3 and T1\_R11 because they can turn on the same heater under different conditions. The commands agree on the heater state. IoTCheck identifies 18 of the 30 rule pairs, but misses the heating-to-window chain because the two rules use different devices. IoTCom reports repeated writes to the bedroom light under T1\_R9 and T1\_R10. The published records identify condition bypass in one direction: T1\_R10 can turn the light on outside T1\_R9's permitted hours. IoTCom reports both directions, including one absent from the published records.
 
-% 其他方法的结果反映了规则模式匹配的范围。DIAC报告T1\_R3与T1\_R11之间的两个方向，因为它们能在不同条件下开启同一个加热器，而这两个动作写入的是相同的设备状态。IoTCheck识别出18个涉及设备写入的参考规则对，但加热和开窗使用不同设备，因此它漏报了这条链式交互。IoTCom报告T1\_R9与T1\_R10对卧室灯的重复写入。参考集合记录的是单向的条件绕过：T1\_R10可在T1\_R9允许的时段之外开灯。双向计入重复写入会多出一个参考集合之外的报告。
+% 其他方法的结果反映了规则模式匹配的范围。DIAC报告T1\_R3与T1\_R11之间的两个方向，因为它们能在不同条件下开启同一个加热器，而这两个动作写入的是相同的设备状态。IoTCheck识别出了其中18对规则，但加热和开窗使用不同设备，因此它漏报了这条链式交互。IoTCom报告T1\_R9与T1\_R10对卧室灯的重复写入。IoTMediator公开记录中的条件绕过只有一个方向：T1\_R10可在T1\_R9允许的时段之外开灯。IoTCom报告了两个方向，其中一个未收录在公开记录中。
 
 \paragraph{Coverage of manually triggered interactions}
 
@@ -258,9 +258,9 @@ FullMethod & Runtime & 11 & 0 & 0 & 1.000 & 1.000 & 1.000\\
 
 \paragraph{Physical channel information}
 
-Adding TCAE increases the number of detected reference pairs from two to 11. TCA-only identifies the rules that reopen a closed bedroom window and the dependency between security mode and the living-room camera. The remaining nine reference pairs require physical channel information. For example, R16 writes the bedroom light state while R06 reads balcony illuminance. The TCAE representation connects these rules through the light's effect in the balcony zone. The runtime setting without TCAE also identifies two reference pairs because the other dependencies are absent from its static input.
+Adding TCAE increases the number of detected rule pairs that may lead to unexpected state transitions from two to 11. TCA-only identifies the rules that reopen a closed bedroom window and the dependency between security mode and the living-room camera. The other nine pairs require physical channel information. For example, R16 writes the bedroom light state while R06 reads balcony illuminance. The TCAE representation connects these rules through the light's effect in the balcony zone. The runtime setting without TCAE also identifies only those two pairs because the other dependencies are absent from its static input.
 
-% 加入TCAE后，检测到的参考规则对从2个增至11个。TCA-only识别了关窗后重新开窗的规则对，以及安防模式和客厅摄像头之间的依赖。其余9个规则对需要物理通道信息。例如，R16改变卧室灯的状态，R06读取阳台光照强度。TCAE通过卧室灯作用于阳台区域的光照强度联系两条规则。缺少TCAE的运行时设置也只识别了2个参考规则对，因为其静态输入未包含其余依赖关系。
+% 加入TCAE后，检测到的可能导致非预期状态转换的规则对从2对增至11对。TCA-only识别了关窗后重新开窗的规则对，以及安防模式和客厅摄像头之间的依赖。其余9对规则需要物理通道信息。例如，R16改变卧室灯的状态，R06读取阳台光照强度。TCAE通过卧室灯作用于阳台区域的光照强度联系两条规则。缺少TCAE的动态检测也只识别出这2对规则，因为其静态输入未包含其余依赖关系。
 
 \paragraph{Expected device states}
 
@@ -270,9 +270,9 @@ The safety-sensitive device configuration reduces static false positives from si
 
 \paragraph{Assertion verification}
 
-With resident preferences fixed, assertion verification reduces the number of false positives from one to zero while retaining all 11 reference pairs. Under these preferences, F1 increases from 0.957 for TCAE+Security to 1.000 for FullMethod. The additional static report links the robot's motion to the window-closing rule. In the test, the robot stops and motion input ends at 15:20. The window-closing rule checks the motion state at 15:30 and closes the window. The runtime detector reads that state at rule evaluation and confirms that the window reaches its expected closed state.
+With resident preferences fixed, assertion verification reduces the number of false positives from one to zero while still detecting all 11 rule pairs that lead to unexpected state transitions. Under these preferences, F1 increases from 0.957 for TCAE+Security to 1.000 for FullMethod. The additional static report links the robot's motion to the window-closing rule. In the test, the robot stops and motion input ends at 15:20. The window-closing rule checks the motion state at 15:30 and closes the window. The runtime detector reads that state at rule evaluation and confirms that the window reaches its expected closed state.
 
-% 固定住户偏好后，断言验证将误报从1个减至0个，并保留全部11个参考规则对。在相同偏好下，F1从TCAE+Security的0.957提高到FullMethod的1.000。静态分析的这一项额外报告将机器人的运动与关窗规则关联。在测试中，机器人于15:20停止，运动输入同时结束。关窗规则在15:30检查运动状态并关闭窗户。运行时检测以规则求值时的运动状态为依据，确认窗户达到预期的关闭状态。
+% 固定住户偏好后，断言验证将误报从1个减至0个，同时仍检测到全部11对会导致非预期状态转换的规则。在相同偏好下，F1从TCAE+Security的0.957提高到FullMethod的1.000。静态分析的这一项额外报告将机器人的运动与关窗规则关联。在测试中，机器人于15:20停止，运动输入同时结束。关窗规则在15:30检查运动状态并关闭窗户。运行时检测以规则求值时的运动状态为依据，确认窗户达到预期的关闭状态。
 
 \subsection{RQ4: Detection Latency}
 
