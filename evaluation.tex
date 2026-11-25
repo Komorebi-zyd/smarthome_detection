@@ -72,9 +72,9 @@ On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test sc
 
 % 指标
 
-We count directed rule pairs in Testbeds~2 and~3. Multiple reports of the same source and target pair count once. Trigger and condition reports retain their direction. We expand originally symmetric action-conflict reports into both directions before deduplication. Testbed~2 uses the same reference set for static and runtime detection. We score static reports as generated and runtime reports with the resident's preferences applied. $TP$ counts detected reference pairs, $FP$ counts reported pairs outside the reference set, and $FN$ counts missed reference pairs.
+Testbeds~2 and~3 use distinct directed rule pairs as the unit of evaluation. Trigger and condition interactions retain their original directions, and symmetric action conflicts count in both directions. In Testbed~2, static and runtime detection use the same reference set. $TP$ counts detected reference pairs, $FP$ counts reported pairs outside the reference set, and $FN$ counts missed reference pairs.
 
-% 测试平台2和3以有向规则对为单位。同一源规则和目标规则之间的多次报告只计一次。触发和条件报告保留原方向。原本对称的动作冲突报告先展开为两个方向，再去重。测试平台2的静态分析和运行时检测使用相同的参考集合。静态分析按其原始报告计分，运行时检测按应用住户偏好后的报告计分。$TP$为检测到的参考规则对，$FP$为报告的参考集合外规则对，$FN$为遗漏的参考规则对。
+% 测试平台2和3以有向规则对为评估单位，同一方向的同一规则对只统计一次。触发和条件交互保留原方向，对称的动作冲突按两个方向统计。测试平台2的静态检测和动态检测使用同一个参考集合。$TP$为检测到的参考规则对，$FP$为报告的参考集合外规则对，$FN$为遗漏的参考规则对。
 
 \begin{align}
  \mathit{Precision}&=\frac{TP}{TP+FP},\\
@@ -208,7 +208,7 @@ This work and IoTMediator* each identify all 30 reference pairs and report two a
 
 \paragraph{Interaction models and the published reference}
 
-On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight reference pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies explicit physical channel paths for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. The score in Table~\ref{tab:testbed3-results} instead measures how many reference pairs the baseline identifies from the rule configurations.
+On Testbed~3, the IoTMediator baseline reaches an F1 score of 0.846 because it misses eight reference pairs. The baseline uses the original interaction patterns, while IoTMediator* supplies explicit physical channel paths for candidate screening. For example, T1\_R11 turns on the kitchen heater, and T1\_R12 opens the window when the temperature exceeds its threshold in saving mode. IoTMediator* links the two rules through the heater's effect on the temperature sensor. IoTMediator's original evaluation supplies this physical relation and reports a precision and recall of 1.000 when verifying the heating-to-window chain for the tested device states~\cite{chi2023detecting}. Table~\ref{tab:testbed3-results} evaluates static detection against the 30 directed reference pairs.
 
 % 在测试平台3上，IoTMediator基线的F1为0.846，原因是漏报了8个参考规则对。基线使用原有的交互模式，IoTMediator*在筛选时加入明确的物理通道关联。例如，T1\_R11开启厨房加热器，T1\_R12在节能模式下温度超过阈值时开窗。IoTMediator*通过加热器对温度传感器的影响将两条规则联系起来。IoTMediator原论文使用这条物理通道关联，在所测试的设备状态下验证从加热到开窗的链式交互，精确率和召回率均为1.000~\cite{chi2023detecting}。表~\ref{tab:testbed3-results}衡量的是基线从规则配置中识别出的参考规则对。
 
