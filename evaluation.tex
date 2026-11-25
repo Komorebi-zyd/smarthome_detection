@@ -60,9 +60,9 @@ We evaluate static detection on rules from real households in Testbed~1. We comp
 \subsubsection{Methods}
 
 
-We evaluate two IoTMediator settings. IoTMediator uses the original interaction patterns as the baseline, and IoTMediator* adds explicit modeling of physical channels, zones, reachable zones, and effect directions. We use the IoTCom, IoTCheck, and DIAC adapters to generate static rule-pair reports. For IoTGuard, we map applicable published policies to rule pairs. The static detection results include the rule pairs from these four methods. On Testbed~2, this work, IoTMediator, and IoTMediator* process Home Assistant rule events and produce runtime detection reports.
+We evaluate two IoTMediator settings. IoTMediator uses the original interaction patterns as the baseline, and IoTMediator* adds explicit modeling of physical channels, zones, reachable zones, and effect directions. We use the IoTCom, IoTCheck, and DIAC adapters for static detection. We evaluate IoTGuard by checking device operations and states against its applicable published policies. For IoTGuard, we count policy alerts for which the test records identify the two rules involved. On Testbed~2, this work, IoTMediator, and IoTMediator* process Home Assistant rule events and produce runtime detection reports.
 
-% 我们评估IoTMediator的两种设置。IoTMediator采用原有的交互模式作为基线，IoTMediator*在此基础上显式建模物理通道、区域、可达区域和效应方向。我们用IoTCom、IoTCheck和DIAC的适配实现生成静态规则对报告，并将IoTGuard适用的已发布策略映射到规则对。静态检测结果包含这四种方法给出的规则对。在测试平台2上，本工作、IoTMediator和IoTMediator*处理Home Assistant规则事件，生成动态检测报告。
+% 我们评估IoTMediator的两种设置。IoTMediator采用原有的交互模式作为基线，IoTMediator*在此基础上显式建模物理通道、区域、可达区域和效应方向。我们用IoTCom、IoTCheck和DIAC的适配实现进行静态检测，并根据IoTGuard已发布的适用策略检查测试中的设备操作和状态。IoTGuard一栏统计可根据测试记录确定所涉规则对的策略告警。在测试平台2上，本工作、IoTMediator和IoTMediator*处理Home Assistant规则事件，生成动态检测报告。
 
 On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test scenarios and record the detection results. This work, IoTMediator, and IoTMediator* use the same resident preferences during runtime detection. In the robot test, we start the robot at 15:00 and provide motion input until it stops at 15:20. R15 checks motion at 15:15, and R18 checks it at 15:30. On Testbed~3, we manually trigger 21 selected rule interactions. For each test, we record the rule executions and device states and check which methods identify that rule pair in their static reports.
 
@@ -123,9 +123,9 @@ Direct-action interactions account for 4,266 of the retained interactions. They 
 \label{sec:rq2-effectiveness}
 
 \begin{table*}[t]
-\caption{Static and runtime detection results on Testbed~2. IoTGuard results are mapped from published policies.}
+\caption{Static and runtime detection results on Testbed~2.}
 
-% 测试平台2的静态与运行时检测结果。IoTGuard的结果来自已发布策略的映射。
+% 测试平台2的静态与运行时检测结果。
 
 \label{tab:testbed2-results}
 \centering
@@ -139,7 +139,7 @@ Direct-action interactions account for 4,266 of the retained interactions. They 
 This work & 15 & 11 & 4 & 0 & 0.733 & 1.000 & 0.846 & 11 & 11 & 0 & 0 & 1.000 & 1.000 & 1.000\\
 IoTMediator & 12 & 2 & 10 & 9 & 0.167 & 0.182 & 0.174 & 9 & 2 & 7 & 9 & 0.222 & 0.182 & 0.200\\
 IoTMediator* & 17 & 7 & 10 & 4 & 0.412 & 0.636 & 0.500 & 14 & 7 & 7 & 4 & 0.500 & 0.636 & 0.560\\
-IoTGuard (mapping) & 5 & 3 & 2 & 8 & 0.600 & 0.273 & 0.375 & -- & -- & -- & -- & -- & -- & --\\
+IoTGuard & 5 & 3 & 2 & 8 & 0.600 & 0.273 & 0.375 & -- & -- & -- & -- & -- & -- & --\\
 IoTCom & 22 & 7 & 15 & 4 & 0.318 & 0.636 & 0.424 & -- & -- & -- & -- & -- & -- & --\\
 IoTCheck & 8 & 1 & 7 & 10 & 0.125 & 0.091 & 0.105 & -- & -- & -- & -- & -- & -- & --\\
 DIAC & 6 & 2 & 4 & 9 & 0.333 & 0.182 & 0.235 & -- & -- & -- & -- & -- & -- & --\\
@@ -157,15 +157,15 @@ In runtime detection, this work detects all 11 rule pairs whose interactions lea
 
 \paragraph{Misses involving physical channels}
 
-The bedroom light and outdoor camera illustrate the difference between finding a dependency and detecting its consequence. For R16$\rightarrow$R06, we turn on the bedroom light through R16 and set the balcony illuminance to 100. R06 requires a reading below 80 at 19:00. Its condition fails, and the outdoor camera stays off. This work and IoTMediator* report the pair. The IoTMediator baseline lacks this physical channel dependency, and IoTCheck's conflict check looks for conflicting writes. The applicable IoTGuard policy mapping also leaves this pair uncovered. All four pairs missed by IoTMediator* involve window opening and air conditioning in the bedroom. Both actions have cooling effects in the deployment model. This work records such same-direction effects as indirect-action interactions.
+The bedroom light and outdoor camera illustrate the difference between finding a dependency and detecting its consequence. For R16$\rightarrow$R06, we turn on the bedroom light through R16 and set the balcony illuminance to 100. R06 requires a reading below 80 at 19:00. Its condition fails, and the outdoor camera stays off. This work and IoTMediator* report the pair. The IoTMediator baseline lacks this physical channel dependency, and IoTCheck's conflict check looks for conflicting writes. The applicable IoTGuard policies produce no alert for this interaction. All four pairs missed by IoTMediator* involve window opening and air conditioning in the bedroom. Both actions have cooling effects in the deployment model. This work records such same-direction effects as indirect-action interactions.
 
-% 卧室灯与室外摄像头的例子说明了识别依赖与判断结果的区别。对于R16$\rightarrow$R06，我们触发R16打开卧室灯，再将阳台光照强度设为100。R06要求19:00时的光照强度低于80。由于条件失效，室外摄像头保持关闭。本工作和IoTMediator*均报告该规则对。IoTMediator基线未识别这条物理通道依赖，IoTCheck的冲突检测检查相互矛盾的写入，IoTGuard适用策略的映射也未覆盖该规则对。IoTMediator*漏报的4个规则对均涉及卧室开窗和开启空调。在设备部署模型中，这两个动作均具有降温效应。本工作将这类同向效应记录为间接动作交互。
+% 卧室灯与室外摄像头的例子说明了识别依赖与判断结果的区别。对于R16$\rightarrow$R06，我们触发R16打开卧室灯，再将阳台光照强度设为100。R06要求19:00时的光照强度低于80。由于条件失效，室外摄像头保持关闭。本工作和IoTMediator*均报告该规则对。IoTMediator基线未识别这条物理通道依赖，IoTCheck的冲突检测检查相互矛盾的写入，IoTGuard的适用策略也未对该交互发出告警。IoTMediator*漏报的4个规则对均涉及卧室开窗和开启空调。在设备部署模型中，这两个动作均具有降温效应。本工作将这类同向效应记录为间接动作交互。
 
 \paragraph{False alarms from shared channels and device writes}
 
-IoTCom links R07, which turns on the living-room air conditioner, to R10, which responds to bedroom temperature. The report matches the temperature channel across the two rooms. The deployment information places the bedroom outside the reachable zones of the living-room air conditioner. IoTCheck reports opposite writes by R01 and R17 to the porch light. These writes are part of the intended lighting behavior: the light turns on when motion is detected and turns off after motion stops. DIAC reports R09 and R15 as a weak conflict because their conditions differ and they control the same window. Both rules open the window. IoTGuard also maps an alert to the transition from arrival to turning off the living-room camera, an expected outcome when the resident is home.
+IoTCom links R07, which turns on the living-room air conditioner, to R10, which responds to bedroom temperature. The report matches the temperature channel across the two rooms. The deployment information places the bedroom outside the reachable zones of the living-room air conditioner. IoTCheck reports opposite writes by R01 and R17 to the porch light. These writes are part of the intended lighting behavior: the light turns on when motion is detected and turns off after motion stops. DIAC reports R09 and R15 as a weak conflict because their conditions differ and they control the same window. Both rules open the window.
 
-% IoTCom将启动客厅空调的R07与依赖卧室温度的R10关联起来，依据是两者都涉及温度物理通道。设备部署信息显示，卧室不在客厅空调的可达区域内。IoTCheck报告R01和R17对门廊灯的相反写入。这些写入符合预期的照明行为：检测到运动时开灯，运动停止一段时间后关灯。DIAC将R09和R15报告为弱冲突，因为它们的执行条件不同，而且控制同一扇窗户。两条规则的动作都是开窗。IoTGuard还将一项告警映射到住户到家后关闭客厅摄像头的交互，这符合住户在家时的设备预期状态。
+% IoTCom将启动客厅空调的R07与依赖卧室温度的R10关联起来，依据是两者都涉及温度物理通道。设备部署信息显示，卧室不在客厅空调的可达区域内。IoTCheck报告R01和R17对门廊灯的相反写入。这些写入符合预期的照明行为：检测到运动时开灯，运动停止一段时间后关灯。DIAC将R09和R15报告为弱冲突，因为它们的执行条件不同，而且控制同一扇窗户。两条规则的动作都是开窗。
 
 \paragraph{Observed device states}
 
@@ -180,9 +180,9 @@ The camera example also separates a failed condition from a device remaining out
 \label{sec:iotmediator-cross-dataset}
 
 \begin{table}[t]
-\caption{Static results on Testbed~3 against 30 directed reference pairs. IoTGuard uses a partial published-policy mapping.}
+\caption{Static detection results on Testbed~3 against 30 directed reference pairs.}
 
-% 测试平台3相对30个有向参考规则对的静态结果，IoTGuard使用部分已发布策略映射。
+% 在测试平台3上根据30个有向参考规则对评估得到的静态检测结果。
 
 \label{tab:testbed3-results}
 \centering
@@ -194,7 +194,7 @@ The camera example also separates a failed condition from a device remaining out
 This work & 32 & 30 & 2 & 0 & 0.938 & 1.000 & 0.968\\
 IoTMediator & 22 & 22 & 0 & 8 & 1.000 & 0.733 & 0.846\\
 IoTMediator* & 32 & 30 & 2 & 0 & 0.938 & 1.000 & 0.968\\
-IoTGuard (mapping) & 23 & 21 & 2 & 9 & 0.913 & 0.700 & 0.792\\
+IoTGuard & 23 & 21 & 2 & 9 & 0.913 & 0.700 & 0.792\\
 IoTCom & 15 & 10 & 5 & 20 & 0.667 & 0.333 & 0.444\\
 IoTCheck & 18 & 18 & 0 & 12 & 1.000 & 0.600 & 0.750\\
 DIAC & 30 & 20 & 10 & 10 & 0.667 & 0.667 & 0.667\\
