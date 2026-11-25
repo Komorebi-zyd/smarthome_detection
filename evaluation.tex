@@ -53,20 +53,20 @@ We evaluate static detection on rules from real households in Testbed~1. We comp
 \end{tabular}
 \end{table*}
 
-\textbf{Testbed~3.} We use the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. We retain the directions of trigger and condition interactions and count both directions of race and potential-race interactions. After merging repeated pairs across interaction types, the static comparison uses 30 directed reference pairs.
+\textbf{Testbed~3.} We use the 14 rules and 25 released Cross-App Interaction (CAI) records from IoTMediator T1~\cite{chi2023detecting}. We retain the directions of trigger and condition interactions and count both directions of race and potential-race interactions. After merging repeated pairs across interaction types, we use 30 directed reference pairs to evaluate static detection.
 
-% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。触发和条件交互保留原方向，竞争和潜在竞争交互按两个方向计数。合并不同交互类型中重复的规则对后，静态比较使用30个有向参考规则对。
+% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。触发和条件交互保留原方向，竞争和潜在竞争交互按两个方向计数。合并不同交互类型中重复的规则对后，我们使用30个有向参考规则对评估静态检测。
 
 \subsubsection{Methods}
 
 
-We evaluate two IoTMediator settings. IoTMediator uses the original interaction patterns as the baseline, and IoTMediator* adds explicit modeling of physical channels, zones, reachable zones, and effect directions. We use the IoTCom, IoTCheck, and DIAC adapters to generate static rule-pair reports. For IoTGuard, we map applicable published policies to rule pairs. These four methods contribute rule-pair reports to the static comparison. The runtime comparison on Testbed~2 uses the reports generated from the Home Assistant rule events by this work and both IoTMediator settings.
+We evaluate two IoTMediator settings. IoTMediator uses the original interaction patterns as the baseline, and IoTMediator* adds explicit modeling of physical channels, zones, reachable zones, and effect directions. We use the IoTCom, IoTCheck, and DIAC adapters to generate static rule-pair reports. For IoTGuard, we map applicable published policies to rule pairs. The static detection results include the rule pairs from these four methods. On Testbed~2, this work, IoTMediator, and IoTMediator* process Home Assistant rule events and produce runtime detection reports.
 
-% 我们评估IoTMediator的两种设置。IoTMediator采用原有的交互模式作为基线，IoTMediator*在此基础上显式建模物理通道、区域、可达区域和效应方向。我们用IoTCom、IoTCheck和DIAC的适配实现生成静态规则对报告，并将IoTGuard适用的已发布策略映射到规则对。这四种方法用于静态比较。测试平台2的运行时比较采用本工作和两种IoTMediator设置根据Home Assistant规则事件生成的报告。
+% 我们评估IoTMediator的两种设置。IoTMediator采用原有的交互模式作为基线，IoTMediator*在此基础上显式建模物理通道、区域、可达区域和效应方向。我们用IoTCom、IoTCheck和DIAC的适配实现生成静态规则对报告，并将IoTGuard适用的已发布策略映射到规则对。静态检测结果包含这四种方法给出的规则对。在测试平台2上，本工作、IoTMediator和IoTMediator*处理Home Assistant规则事件，生成动态检测报告。
 
-On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test scenarios and record the detection results. This work, IoTMediator, and IoTMediator* use the same resident preferences in the runtime comparison. In the robot test, we start the robot at 15:00 and provide motion input until it stops at 15:20. R15 checks motion at 15:15, and R18 checks it at 15:30. On Testbed~3, we manually trigger 21 selected rule interactions. For each test, we record the rule executions and device states and check which methods identify that rule pair in their static reports.
+On Testbed~2, we manually trigger rule interactions in 29 Home Assistant test scenarios and record the detection results. This work, IoTMediator, and IoTMediator* use the same resident preferences during runtime detection. In the robot test, we start the robot at 15:00 and provide motion input until it stops at 15:20. R15 checks motion at 15:15, and R18 checks it at 15:30. On Testbed~3, we manually trigger 21 selected rule interactions. For each test, we record the rule executions and device states and check which methods identify that rule pair in their static reports.
 
-% 在测试平台2上，我们在Home Assistant的29个测试场景中手动触发规则交互，并记录检测结果。运行时比较中，本工作、IoTMediator和IoTMediator*使用相同的住户偏好。在机器人测试中，我们于15:00启动机器人并提供运动输入，至15:20结束运行和运动输入。R15在15:15检查运动状态，R18在15:30检查运动状态。在测试平台3上，我们选取21组规则交互进行手动触发测试。每次测试记录规则执行和设备状态，并检查哪些方法在其静态报告中识别了相应的规则对。
+% 在测试平台2上，我们在Home Assistant的29个测试场景中手动触发规则交互，并记录检测结果。在动态检测中，本工作、IoTMediator和IoTMediator*使用相同的住户偏好。在机器人测试中，我们于15:00启动机器人并提供运动输入，至15:20结束运行和运动输入。R15在15:15检查运动状态，R18在15:30检查运动状态。在测试平台3上，我们选取21组规则交互进行手动触发测试。每次测试记录规则执行和设备状态，并检查哪些方法在其静态报告中识别了相应的规则对。
 
 \subsubsection{Metrics}
 
@@ -147,13 +147,13 @@ DIAC & 6 & 2 & 4 & 9 & 0.333 & 0.182 & 0.235 & -- & -- & -- & -- & -- & -- & --\
 \end{tabular}
 \end{table*}
 
-In the static comparison, this work identifies all 11 positive pairs and reports four additional pairs (Table~\ref{tab:testbed2-results}). Adding physical channel and deployment information increases the number of positive pairs detected by IoTMediator from two to seven.
+In static detection, this work identifies all 11 positive pairs and reports four additional pairs (Table~\ref{tab:testbed2-results}). Adding physical channel and deployment information increases the number of positive pairs detected by IoTMediator from two to seven.
 
-% 在静态比较中，本工作识别了参考集合中的全部11个规则对，并报告了4个额外规则对（表~\ref{tab:testbed2-results}）。加入物理通道和设备部署信息后，IoTMediator识别到的参考规则对从2个增至7个。
+% 在静态检测中，本工作识别了参考集合中的全部11个规则对，并报告了4个额外规则对（表~\ref{tab:testbed2-results}）。加入物理通道和设备部署信息后，IoTMediator识别到的参考规则对从2个增至7个。
 
-In the runtime comparison, this work detects all 11 rule pairs whose interactions lead to unexpected state transitions, with an F1 score of 1.000. IoTMediator and IoTMediator* reach F1 scores of 0.200 and 0.560, respectively.
+In runtime detection, this work detects all 11 rule pairs whose interactions lead to unexpected state transitions, with an F1 score of 1.000. IoTMediator and IoTMediator* reach F1 scores of 0.200 and 0.560, respectively.
 
-% 在运行时比较中，本工作检测到了全部11对会导致非预期状态转换的规则对，F1为1.000。IoTMediator和IoTMediator*的F1分别为0.200和0.560。
+% 在动态检测中，本工作检测到了全部11对会导致非预期状态转换的规则对，F1为1.000。IoTMediator和IoTMediator*的F1分别为0.200和0.560。
 
 \paragraph{Misses involving physical channels}
 
