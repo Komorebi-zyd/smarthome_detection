@@ -8,6 +8,6 @@ We combine static analysis with runtime detection to identify rule interactions 
 
 % 我们将静态分析与运行时检测相结合，检测智能家居系统中会导致非预期状态转换的规则交互。TCAE模型描述直接设备状态依赖及通过物理通道产生的交互。静态分析将交互记录在RIG中，并根据安全敏感设备配置提取USTG。运行时检测通过断言验证检查所选交互对应的规则事件和设备状态。
 
-Static analysis of 57,371 automation rules from 2,028 real households identifies 2,785 rule pairs whose interactions could pose safety risks. On the 18-rule Home Assistant testbed, the runtime detector identifies all 11 rule pairs whose interactions lead to unexpected state transitions. On the released IoTMediator T1 configuration, static analysis identifies all 30 rule pairs from the published records that may lead to unexpected state transitions and reports two additional directions, yielding an F1 of 0.968.
+Static analysis of 57,371 automation rules from 2,028 real households identifies 2,785 rule pairs whose interactions could pose safety risks. On the 18-rule Home Assistant testbed, the runtime detector identifies all 11 rule pairs whose interactions lead to unexpected state transitions. On Testbed~3, static detection identifies all 31 rule pairs that may lead to unexpected state transitions under the evaluated device-state requirements. The assertion verification module reports 18 of the 19 tested interactions during execution.
 
-% 我们对来自2,028个真实家庭的57,371条自动化规则进行静态检测，发现2,785对可能带来安全风险的规则交互。在包含18条规则的Home Assistant测试平台上，运行时检测识别了全部11对会导致非预期状态转换的规则交互。在IoTMediator公开的T1配置上，静态分析识别了公开记录中可能导致非预期状态转换的全部30对规则，并报告两个额外方向，F1为0.968。
+% 我们对来自2,028个真实家庭的57,371条自动化规则进行静态检测，发现2,785对可能带来安全风险的规则交互。在包含18条规则的Home Assistant测试平台上，运行时检测识别了全部11对会导致非预期状态转换的规则交互。在测试平台3上，静态检测识别了在所评估的设备状态要求下可能导致非预期状态转换的全部31对规则。断言验证模块在执行过程中报告了19组测试交互中的18组。
