@@ -2,9 +2,9 @@
 
 \label{sec:evaluation}
 
-We evaluate static detection on rules from real households in Testbed~1. We compare the static results of seven methods on an 18-rule Home Assistant testbed (Testbed~2) and the released IoTMediator T1 rule dataset (Testbed~3)~\cite{chi2023detecting}. The comparison includes this work, IoTMediator, IoTMediator*, IoTGuard~\cite{celik2019iotguard}, IoTCom~\cite{alhanahnah2022iotcom}, IoTCheck~\cite{trimananda2020understanding}, and DIAC~\cite{li2020diac}. On Testbed~2, we compare runtime detection for this work and the two IoTMediator variants, evaluate the contribution of each component, and measure detection time. On Testbed~3, we also test runtime detection for the assertion verification module of this work and the two IoTMediator variants.
+We evaluate static detection using rules from real households in Testbed~1. We compare the detection effectiveness of seven methods on an 18-rule Home Assistant testbed (Testbed~2) and the released IoTMediator T1 rule dataset (Testbed~3)~\cite{chi2023detecting}: this work, IoTMediator, IoTMediator*, IoTGuard~\cite{celik2019iotguard}, IoTCom~\cite{alhanahnah2022iotcom}, IoTCheck~\cite{trimananda2020understanding}, and DIAC~\cite{li2020diac}.
 
-% 我们在测试平台1上使用真实家庭的规则评估静态检测。在包含18条规则的Home Assistant测试平台（测试平台2）和IoTMediator公开的T1规则数据集（测试平台3）~\cite{chi2023detecting}上，我们比较七种方法的静态检测结果，包括本工作、IoTMediator、IoTMediator*、IoTGuard~\cite{celik2019iotguard}、IoTCom~\cite{alhanahnah2022iotcom}、IoTCheck~\cite{trimananda2020understanding}和DIAC~\cite{li2020diac}。我们还在测试平台2上比较本工作与两个IoTMediator版本的运行时检测结果，开展组件消融并测量检测耗时。在测试平台3上，我们还测试本工作的断言验证模块和两个IoTMediator版本的动态检测。
+% 我们在测试平台1上使用真实家庭的规则评估静态检测。在包含18条规则的Home Assistant测试平台（测试平台2）和IoTMediator公开的T1规则数据集（测试平台3）~\cite{chi2023detecting}上，我们比较七种方法的检测效果，包括本工作、IoTMediator、IoTMediator*、IoTGuard~\cite{celik2019iotguard}、IoTCom~\cite{alhanahnah2022iotcom}、IoTCheck~\cite{trimananda2020understanding}和DIAC~\cite{li2020diac}。
 
 \textbf{RQ1}: Which rule interactions may lead to unexpected state transitions in real-world smart home system configurations? \textbf{RQ2}: How do the methods perform on the Home Assistant testbed and the released IoTMediator T1 configuration? \textbf{RQ3}: How do TCAE, the safety-sensitive device configuration, and assertion verification affect detection? \textbf{RQ4}: How long do static analysis and runtime detection take?
 
