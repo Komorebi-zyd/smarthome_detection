@@ -2,6 +2,10 @@
 
 \label{sec:evaluation}
 
+% 在\ref{sec:setup}中，我们描述了三个用于评估本工作的智能家居测试床。在\ref{sec:large-scale}我们展示了本工作在网络收集到的多个家庭的自动化规则数据集中发现的可能会导致非预期状态转换的规则交互，这些规则交互广泛存在于真实的用户家庭中。在\ref{sec:rq2-effectiveness}和\ref{sec:iotmediator-cross-dataset}中
+
+% 第6.2节和第6.3节中分别展示了IOTMEDIATOR在交互威胁检测与处理方面的性能表现。第6.4节则探讨了IOTMEDIATOR所带来的延迟问题。
+
 We evaluate static detection using rules from real households in Testbed~1. We compare the detection effectiveness of seven methods on an 18-rule Home Assistant testbed (Testbed~2) and the released IoTMediator T1 rule dataset (Testbed~3)~\cite{chi2023detecting}: this work, IoTMediator, IoTMediator*, IoTGuard~\cite{celik2019iotguard}, IoTCom~\cite{alhanahnah2022iotcom}, IoTCheck~\cite{trimananda2020understanding}, and DIAC~\cite{li2020diac}.
 
 % 我们在测试平台1上使用真实家庭的规则评估静态检测。在包含18条规则的Home Assistant测试平台（测试平台2）和IoTMediator公开的T1规则数据集（测试平台3）~\cite{chi2023detecting}上，我们比较七种方法的检测效果，包括本工作、IoTMediator、IoTMediator*、IoTGuard~\cite{celik2019iotguard}、IoTCom~\cite{alhanahnah2022iotcom}、IoTCheck~\cite{trimananda2020understanding}和DIAC~\cite{li2020diac}。
@@ -53,24 +57,13 @@ We evaluate static detection using rules from real households in Testbed~1. We c
 \end{tabular}
 \end{table*}
 
-\textbf{Testbed~3.} We use the 14 rules and 25 Cross-App Interaction (CAI) records released for IoTMediator T1~\cite{chi2023detecting}. The static evaluation covers 31 directed rule pairs: 29 from the published records and two identified by applying IoTGuard's requirement that the window remain closed while the heater is on~\cite{celik2019iotguard}. The evaluation focuses on interactions in which one rule affects the execution or outcome of another. R9 and R10 are an example of condition bypass outside this scope: R10 turns on the light outside the hours specified by R9 without affecting R9's execution.
+\textbf{Testbed~3.} We compare the detection results of the methods using the 14 rules and 25 Cross-App Interaction (CAI) records released for IoTMediator T1~\cite{chi2023detecting}. We also identify rule interactions that may lead to unexpected state transitions and are not documented in the released dataset. Differences in deployment and in how testers use the devices may account for differences in which interactions are reported. We exclude condition bypass as defined by IoTMediator. When two rules share a trigger and an action, the action can execute if either rule's conditions hold. In effect, the conditions are combined with a logical OR, allowing residents to perform the same action under different conditions in response to the same event. If the action is unsafe under one of those conditions, the risk comes from the rule that permits it, not from an interaction between the two rules.
 
-% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}。静态检测评估31对有向规则，其中29对来自公开记录，两对依据IoTGuard提出的设备状态要求确定，即加热器开启时窗户应保持关闭~\cite{celik2019iotguard}。评估关注一条规则影响另一条规则执行或结果的交互。R9和R10的条件绕过不属于这一范围：R10在R9规定的时段之外开灯，但不影响R9的执行。
+% \textbf{测试平台3。}我们使用IoTMediator T1公开的14条规则和25条跨应用交互（CAI）记录~\cite{chi2023detecting}，比较各方法的检测结果。我们还发现了原数据集未收录的、可能导致非预期状态转换的规则交互。部署场景和测试人员使用设备的习惯不同，可能导致报告的交互有所差异。本文不研究IoTMediator提出的条件绕过。两条规则具有相同的触发事件和动作时，只要其中一条的条件成立，该动作就可以执行。这相当于对两条规则的条件进行逻辑或运算，使住户能够在同一事件发生时的不同条件下执行相同的动作。如果该动作在某个条件下存在风险，风险来自允许该动作执行的单条规则，而非两条规则之间的交互。
 
-\subsubsection{Methods}
+IoTMediator* extends the IoTMediator baseline with information on physical channels, zones, reachable zones, and effect directions. We use the IoTCom, IoTCheck, and DIAC adapters to analyze the rule configurations. For IoTGuard, we check device operations and states against its applicable published policies. To evaluate runtime detection, we manually trigger rules in Home Assistant to exercise each interaction type covered by the evaluation. We observe the rule executions and device states to determine whether the interaction occurs, then compare these observations with the reports from this work, IoTMediator, and IoTMediator*.
 
-
-We evaluate IoTMediator and IoTMediator*, which adds physical channel, zone, reachability, and effect-direction information to the baseline. We use the IoTCom, IoTCheck, and DIAC adapters for static detection. We evaluate IoTGuard using its applicable published policies and include alerts for which the test records identify both rules.
-
-% 我们评估IoTMediator及其扩展版本IoTMediator*。后者在基线的基础上加入物理通道、区域、可达范围和效应方向信息。我们使用IoTCom、IoTCheck和DIAC的适配实现进行静态检测。IoTGuard采用适用的已发布策略，结果包含测试记录中能够确定所涉两条规则的告警。
-
-For runtime detection, we manually trigger rule interactions in Home Assistant across 29 scenarios on Testbed~2 and 19 interaction scenarios and five control scenarios on Testbed~3. This work and both IoTMediator variants each produce reports from the rule events and device states. On Testbed~3, this work uses its assertion verification module with the static detection results as input.
-
-% 在动态检测实验中，我们在Home Assistant中手动触发规则交互。测试平台2包含29个测试场景，测试平台3包含19组交互场景和5组对照场景。本工作和两个IoTMediator版本各自根据规则事件和设备状态生成报告。在测试平台3上，本工作的断言验证模块以静态检测结果为输入。
-
-\subsubsection{Metrics}
-
-% 指标
+% IoTMediator*在IoTMediator基线的基础上加入物理通道、区域、可达区域和效应方向信息。我们使用IoTCom、IoTCheck和DIAC的适配实现分析规则配置，并依据IoTGuard适用的已发布策略检查设备操作和状态。为评估动态检测，我们在Home Assistant中手动触发规则，测试评估范围内的各类规则交互。我们根据规则执行情况和设备状态判断交互是否发生，再将观察结果与本工作、IoTMediator和IoTMediator*的检测报告对照。
 
 We count distinct directed rule pairs for static detection. Trigger and condition interactions retain their original directions, and symmetric action conflicts count in both directions. In Testbed~2, we evaluate static and runtime detection against the same 11 rule pairs. A detected pair counts as $TP$, a missed pair as $FN$, and any other reported pair as $FP$. For runtime detection in Testbed~3, each scenario is evaluated on its designated pair. A report of that pair counts as $TP$ in an interaction scenario or as $FP$ in a control scenario. A missed designated pair in an interaction scenario counts as $FN$.
 
@@ -91,9 +84,9 @@ The USTG retains 5,670 interactions, about 0.8\% of the 688,831 interactions in 
 % USTG保留了5,670条交互，约占RIG中688,831条交互的0.8\%。这些交互涉及2,785对可能产生安全风险的规则（表~\ref{tab:testbed1-results}）。
 
 \begin{table}[htbp]
-\caption{Static detection on Testbed~1. The graph counts distinguish direction and interaction type. The final row counts each rule pair once within its household.}
+\caption{Static detection on Testbed~1. The graph counts distinguish direction and interaction type.}
 
-% 测试平台1的静态检测结果。图中的交互按方向和类型区分。最后一行在每个家庭内将同两条规则计为一对。
+% 测试平台1的静态检测结果。图中的交互按方向和类型区分。
 
 \label{tab:testbed1-results}
 \centering
@@ -202,8 +195,6 @@ This work and IoTMediator* identify all 31 rule pairs that may lead to unexpecte
 
 % 本工作和IoTMediator*均识别了全部31对可能导致非预期状态转换的规则，静态检测的F1均为1.000（表~\ref{tab:testbed3-results}）。例如，R12打开厨房窗户后，R3或R11可能在窗户仍开启时启动加热器。R12$\rightarrow$R3和R12$\rightarrow$R11与IoTMediator公开记录中的相反执行顺序违反同一项设备状态要求。
 
-\paragraph{Interaction models and published results}
-
 The IoTMediator baseline identifies 21 of the 31 pairs. Eight of the pairs it misses come from the published records and involve physical channel dependencies. For example, R11 turns on the kitchen heater at 18:00 when the home is outside saving mode. If the heater is still on after the home enters saving mode, the temperature can rise above $75\,^{\circ}\mathrm{F}$ and trigger R12 to open the window. IoTMediator* uses the temperature physical channel to identify this interaction.
 
 % IoTMediator基线识别了31对规则中的21对。漏报的规则中有8对来自公开记录，均涉及物理通道依赖。例如，R11在18:00且家庭不处于节能模式时开启厨房加热器。如果家庭进入节能模式后加热器仍在运行，温度可能超过75华氏度，触发R12开窗。IoTMediator*根据温度物理通道识别了这一交互。
@@ -211,8 +202,6 @@ The IoTMediator baseline identifies 21 of the 31 pairs. Eight of the pairs it mi
 DIAC reports a weak conflict between R3 and R11 because they control the same heater under different conditions, even though both turn it on. IoTCheck identifies 18 of the 31 pairs but misses R11$\rightarrow$R12, whose two rules control different devices.
 
 % DIAC将R3和R11报告为弱冲突，因为它们在不同条件下控制同一台加热器，而两条规则的动作均为开启加热器。IoTCheck识别了31对规则中的18对，但漏报了控制不同设备的R11$\rightarrow$R12。
-
-\paragraph{Runtime detection}
 
 The assertion verification module reports 18 of the 19 tested interactions. IoTMediator and IoTMediator* report 11 and 19, respectively. In two control scenarios, R2 turns on the ceiling light when the front door opens, and R14 turns on several lights when the home enters party mode. In both scenarios, the illuminance remains below R1's threshold, so R1 passes its condition and executes its actions. IoTMediator* reports condition disabling in both cases, giving two false positives.
 
@@ -299,4 +288,4 @@ For runtime detection, we time the server from the start of rule event processin
 
 Figure~\ref{fig:runtime-performance} shows the mean and P95 for each measured step. Candidate matching has the highest stage P95, at 3.247~ms, while the clock query has the highest stage mean, at 1.191~ms. Reading the incoming event is timed separately. The server's detection decision time covers the clock query, condition checks, candidate matching, and source action observation.
 
-% 图~\ref{fig:runtime-performance}展示了各计时步骤的均值和P95。候选交互匹配的P95最高，为3.247 ms，时钟查询的平均耗时最高，为1.191 ms。事件读取单独计时。服务器得出检测结果的耗时涵盖时钟查询、条件检查、候选交互匹配和源动作观测。
+% 图~\ref{fig:runtime-performance}展示了各计时步骤的均值和P95。候选交互匹配的P95最高，为3.247 ms，时钟查询的平均耗时最高，为1.191 ms。事件读取单独计时，服务器得出检测结果的耗时涵盖时钟查询、条件检查、候选交互匹配和源动作观测。
